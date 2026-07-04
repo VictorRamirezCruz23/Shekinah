@@ -1,9 +1,13 @@
-/* FILE: loginPlanet.js */
-/* SHEKINAH - Planeta 3D para la pantalla de Login */
+/* FILE: loginController.js */
+/* SHEKINAH - Login SOLO Administradores */
+
+// ========================================================
+// PLANETA 3D
+// ========================================================
 
 let planetInitialized = false;
 
-export function initLoginPlanet() {
+function initLoginPlanet() {
     if (planetInitialized) return;
     planetInitialized = true;
 
@@ -38,9 +42,6 @@ function createLoginGlobe() {
         return;
     }
 
-    // ========================================================
-    // ESCENA
-    // ========================================================
     const scene = new THREE.Scene();
     scene.background = null;
 
@@ -56,9 +57,6 @@ function createLoginGlobe() {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // ========================================================
-    // LUCES
-    // ========================================================
     const ambient = new THREE.AmbientLight(0x1a4763, 0.4);
     scene.add(ambient);
 
@@ -74,15 +72,11 @@ function createLoginGlobe() {
     backLight.position.set(0, 1, -3);
     scene.add(backLight);
 
-    // ========================================================
-    // GRUPO DEL PLANETA
-    // ========================================================
     const earthGroup = new THREE.Group();
     scene.add(earthGroup);
 
     const geo = new THREE.SphereGeometry(1, 128, 128);
 
-    // Océano
     const oceanMat = new THREE.MeshStandardMaterial({
         color: 0x0a2a3a,
         emissive: 0x031a22,
@@ -93,7 +87,6 @@ function createLoginGlobe() {
     const ocean = new THREE.Mesh(geo, oceanMat);
     earthGroup.add(ocean);
 
-    // Tierra
     const loader = new THREE.TextureLoader();
     const landMap = loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
     const landMat = new THREE.MeshStandardMaterial({
@@ -108,7 +101,6 @@ function createLoginGlobe() {
     land.scale.set(1.002, 1.002, 1.002);
     earthGroup.add(land);
 
-    // Wireframe sutil
     const wireMat = new THREE.MeshBasicMaterial({
         color: 0x2a6a8a,
         wireframe: true,
@@ -119,7 +111,6 @@ function createLoginGlobe() {
     wire.scale.set(1.008, 1.008, 1.008);
     earthGroup.add(wire);
 
-    // Nubes
     const cloudTex = loader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
     const cloudMat = new THREE.MeshPhongMaterial({
         map: cloudTex,
@@ -131,7 +122,6 @@ function createLoginGlobe() {
     const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 96), cloudMat);
     earthGroup.add(clouds);
 
-    // Anillo decorativo
     const ringPts = [];
     for (let i = 0; i <= 360; i += 6) {
         const rad = i * Math.PI / 180;
@@ -142,7 +132,6 @@ function createLoginGlobe() {
     const ring = new THREE.LineLoop(ringGeo, ringMat);
     earthGroup.add(ring);
 
-    // Anillo 2
     const ring2Pts = [];
     for (let i = 0; i <= 360; i += 5) {
         const rad = i * Math.PI / 180;
@@ -153,9 +142,6 @@ function createLoginGlobe() {
     const ring2 = new THREE.LineLoop(ring2Geo, ring2Mat);
     earthGroup.add(ring2);
 
-    // ========================================================
-    // ESTRELLAS
-    // ========================================================
     const starGeo = new THREE.BufferGeometry();
     const starCount = 1800;
     const positions = new Float32Array(starCount * 3);
@@ -174,9 +160,6 @@ function createLoginGlobe() {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // ========================================================
-    // ANIMACIÓN
-    // ========================================================
     let autoRotationSpeed = 0.0012;
 
     const resizeHandler = () => {
@@ -200,4 +183,144 @@ function createLoginGlobe() {
 
     animate();
     planetInitialized = true;
+}
+
+// ========================================================
+// LOGIN - SOLO INICIA Y REDIRIGE
+// ========================================================
+
+function setupLoginForm() {
+    console.log('🔧 Configurando formulario de login...');
+
+    const form = document.getElementById('loginForm');
+    const emailInput = document.getElementById('loginUser');
+    const passwordInput = document.getElementById('loginPassword');
+    const btn = document.getElementById('loginBtn');
+    const btnText = document.querySelector('#loginBtn .login-btn-text');
+    const btnLoader = document.getElementById('loginLoader');
+    const error = document.getElementById('loginError');
+    const errorMessage = document.getElementById('loginErrorMessage');
+    const togglePassword = document.getElementById('togglePassword');
+
+    if (!form) {
+        console.error('❌ Formulario de login NO encontrado');
+        return;
+    }
+
+    console.log('✅ Formulario de login encontrado');
+
+    if (togglePassword && passwordInput) {
+        togglePassword.addEventListener('click', () => {
+            const type = passwordInput.type === 'password' ? 'text' : 'password';
+            passwordInput.type = type;
+            const icon = togglePassword.querySelector('.material-symbols-outlined');
+            if (icon) icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+        });
+    }
+
+    // ========================================
+    // HANDLE LOGIN - SOLO INICIA Y REDIRIGE
+    // ========================================
+
+    form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        console.log('📤 Formulario enviado');
+
+        error.style.display = 'none';
+        error.classList.remove('show');
+
+        const email = emailInput?.value?.trim() || '';
+        const password = passwordInput?.value || '';
+
+        console.log('📧 Email:', email);
+
+        if (!email) {
+            showError(error, errorMessage, 'Por favor ingresa tu correo electrónico');
+            emailInput?.focus();
+            return;
+        }
+
+        if (!email.includes('@') || !email.includes('.')) {
+            showError(error, errorMessage, 'Por favor ingresa un correo electrónico válido');
+            emailInput?.focus();
+            return;
+        }
+
+        if (!password || password.length < 6) {
+            showError(error, errorMessage, 'La contraseña debe tener al menos 6 caracteres');
+            passwordInput?.focus();
+            return;
+        }
+
+        btn.classList.add('loading');
+        if (btnText) btnText.style.display = 'none';
+        if (btnLoader) btnLoader.style.display = 'flex';
+        btn.disabled = true;
+
+        try {
+            // 1. IMPORTAR AdminService
+            const { AdminService } = await import('../../../services/adminService.js');
+            
+            console.log('🔍 Intentando login como Administrador...');
+            
+            // 2. EL SERVICE VALIDA Y GUARDA LA SESIÓN
+            const result = await AdminService.login(email, password);
+            
+            console.log('✅ Login exitoso');
+            console.log('👤 Administrador:', result.adminData);
+            console.log('💾 Sesión guardada en localStorage');
+            
+            // 3. REDIRIGIR AL DASHBOARD
+            window.location.href = '/dashboard';
+
+        } catch (err) {
+            console.error('❌ Error en el login:', err);
+            
+            let errorMsg = err.message || 'Error al iniciar sesión';
+            
+            if (err.code === 'auth/user-not-found') {
+                errorMsg = 'No existe un administrador con este correo electrónico';
+            } else if (err.code === 'auth/wrong-password') {
+                errorMsg = 'Contraseña incorrecta. Por favor intenta nuevamente';
+            } else if (err.code === 'auth/invalid-email') {
+                errorMsg = 'Correo electrónico inválido';
+            } else if (err.code === 'auth/too-many-requests') {
+                errorMsg = 'Demasiados intentos. Intenta más tarde';
+            } else if (err.code === 'auth/network-request-failed') {
+                errorMsg = 'Error de conexión. Verifica tu internet';
+            }
+            
+            showError(error, errorMessage, errorMsg);
+        } finally {
+            btn.classList.remove('loading');
+            if (btnText) btnText.style.display = 'inline';
+            if (btnLoader) btnLoader.style.display = 'none';
+            btn.disabled = false;
+        }
+    });
+
+    console.log('✅ Login configurado correctamente');
+}
+
+function showError(error, errorMessage, message) {
+    if (error) {
+        error.style.display = 'flex';
+        error.classList.add('show');
+    }
+    if (errorMessage) {
+        errorMessage.textContent = message;
+    }
+}
+
+// ========================================================
+// EXPORTACIÓN ÚNICA
+// ========================================================
+
+export function initLoginController() {
+    console.log('🚀 Inicializando Login Controller...');
+    
+    setupLoginForm();
+    initLoginPlanet();
+    
+    console.log('✅ Login Controller inicializado correctamente');
 }

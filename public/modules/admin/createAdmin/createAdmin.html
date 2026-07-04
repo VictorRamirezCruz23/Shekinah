@@ -1,0 +1,238 @@
+<!-- FILE: createAdmin.html -->
+<!-- SHEKINAH CREATE ADMIN - Crear cuenta de Administrador con Planeta 3D -->
+
+<div class="create-admin-page">
+    <!-- Contenedor del planeta 3D -->
+    <div id="create-admin-three-canvas" class="create-admin-planet-container"></div>
+    
+    <!-- Glow decorativo -->
+    <div class="create-admin-glow"></div>
+
+    <!-- Contenedor principal del registro -->
+    <div class="create-admin-wrapper">
+        <!-- Card de Registro -->
+        <div class="create-admin-card shekinah-glass-card">
+            <div class="create-admin-card-header">
+                <div class="create-admin-back-btn">
+                    <a href="/dashboard" data-link class="create-admin-back-link">
+                        <span class="material-symbols-outlined">arrow_back</span>
+                        Volver al Dashboard
+                    </a>
+                </div>
+                <h2>Registrar Administrador</h2>
+                <p>Gestiona el equipo administrativo de SHEKINAH</p>
+                <div class="create-admin-divider"></div>
+            </div>
+
+            <!-- Formulario -->
+            <form class="create-admin-form" id="createAdminForm" autocomplete="off" novalidate>
+                
+                <!-- ======================================== -->
+                <!-- AVATAR CON PREVIEW DE IMAGEN -->
+                <!-- ======================================== -->
+                <div class="create-admin-avatar-section">
+                    <div class="create-admin-avatar-wrapper">
+                        <div class="create-admin-avatar" id="createAdminAvatar">
+                            <img 
+                                id="createAdminAvatarPreview" 
+                                src="" 
+                                alt="Avatar" 
+                                style="display:none;"
+                            >
+                            <div class="create-admin-avatar-placeholder" id="createAdminAvatarPlaceholder">
+                                <span class="material-symbols-outlined">admin_panel_settings</span>
+                            </div>
+                        </div>
+                        <div class="create-admin-avatar-actions">
+                            <label for="createAdminPhotoInput" class="create-admin-avatar-btn">
+                                <span class="material-symbols-outlined">upload</span>
+                                Subir foto
+                            </label>
+                            <input 
+                                type="file" 
+                                id="createAdminPhotoInput" 
+                                accept="image/*"
+                                style="display:none;"
+                            >
+                            <button 
+                                type="button" 
+                                class="create-admin-avatar-btn remove-btn" 
+                                id="createAdminAvatarRemove"
+                                style="display:none;"
+                            >
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="create-admin-avatar-hint">JPG, PNG o GIF • Máximo 5MB</p>
+                </div>
+
+                <!-- ======================================== -->
+                <!-- Campos del formulario -->
+                <!-- ======================================== -->
+
+                <!-- Campo: Nombre -->
+                <div class="create-admin-field">
+                    <div class="create-admin-field-icon">
+                        <span class="material-symbols-outlined">badge</span>
+                    </div>
+                    <div class="create-admin-field-input">
+                        <input 
+                            type="text" 
+                            id="createAdminFirstName" 
+                            name="firstName"
+                            placeholder=" " 
+                            required
+                            autocomplete="given-name"
+                            minlength="2"
+                            maxlength="50"
+                        >
+                        <label for="createAdminFirstName">Nombre</label>
+                    </div>
+                </div>
+
+                <!-- Campo: Apellido -->
+                <div class="create-admin-field">
+                    <div class="create-admin-field-icon">
+                        <span class="material-symbols-outlined">badge</span>
+                    </div>
+                    <div class="create-admin-field-input">
+                        <input 
+                            type="text" 
+                            id="createAdminLastName" 
+                            name="lastName"
+                            placeholder=" " 
+                            required
+                            autocomplete="family-name"
+                            minlength="2"
+                            maxlength="50"
+                        >
+                        <label for="createAdminLastName">Apellido</label>
+                    </div>
+                </div>
+
+                <!-- Campo: Email -->
+                <div class="create-admin-field">
+                    <div class="create-admin-field-icon">
+                        <span class="material-symbols-outlined">email</span>
+                    </div>
+                    <div class="create-admin-field-input">
+                        <input 
+                            type="email" 
+                            id="createAdminEmail" 
+                            name="email"
+                            placeholder=" " 
+                            required
+                            autocomplete="email"
+                        >
+                        <label for="createAdminEmail">Correo electrónico</label>
+                    </div>
+                </div>
+
+                <!-- Campo: Teléfono -->
+                <div class="create-admin-field">
+                    <div class="create-admin-field-icon">
+                        <span class="material-symbols-outlined">phone</span>
+                    </div>
+                    <div class="create-admin-field-input">
+                        <input 
+                            type="tel" 
+                            id="createAdminPhone" 
+                            name="phone"
+                            placeholder=" " 
+                            autocomplete="tel"
+                        >
+                        <label for="createAdminPhone">Teléfono (opcional)</label>
+                    </div>
+                </div>
+
+                <!-- Campo: Contraseña -->
+                <div class="create-admin-field">
+                    <div class="create-admin-field-icon">
+                        <span class="material-symbols-outlined">lock</span>
+                    </div>
+                    <div class="create-admin-field-input">
+                        <input 
+                            type="password" 
+                            id="createAdminPassword" 
+                            name="password"
+                            placeholder=" " 
+                            required
+                            autocomplete="new-password"
+                            minlength="6"
+                        >
+                        <label for="createAdminPassword">Contraseña (mínimo 6 caracteres)</label>
+                    </div>
+                    <button type="button" class="create-admin-password-toggle" id="createAdminTogglePassword">
+                        <span class="material-symbols-outlined">visibility</span>
+                    </button>
+                </div>
+
+                <!-- Campo: Confirmar contraseña -->
+                <div class="create-admin-field">
+                    <div class="create-admin-field-icon">
+                        <span class="material-symbols-outlined">lock_outline</span>
+                    </div>
+                    <div class="create-admin-field-input">
+                        <input 
+                            type="password" 
+                            id="createAdminConfirmPassword" 
+                            name="confirmPassword"
+                            placeholder=" " 
+                            required
+                            autocomplete="new-password"
+                            minlength="6"
+                        >
+                        <label for="createAdminConfirmPassword">Confirmar contraseña</label>
+                    </div>
+                    <button type="button" class="create-admin-password-toggle" id="createAdminToggleConfirm">
+                        <span class="material-symbols-outlined">visibility</span>
+                    </button>
+                </div>
+
+                <!-- Términos y condiciones -->
+                <div class="create-admin-terms">
+                    <label class="create-admin-checkbox">
+                        <input type="checkbox" id="createAdminTerms" required>
+                        <span class="create-admin-checkmark"></span>
+                        <span class="create-admin-terms-text">
+                            Acepto los <a href="#" class="create-admin-terms-link">Términos y Condiciones</a> 
+                            y la <a href="#" class="create-admin-terms-link">Política de Privacidad</a>
+                        </span>
+                    </label>
+                </div>
+
+                <!-- Botón de registro -->
+                <button type="submit" class="create-admin-btn" id="createAdminBtn">
+                    <span class="create-admin-btn-text">Registrar Administrador</span>
+                    <span class="create-admin-btn-loader" id="createAdminLoader" style="display:none;">
+                        <span class="loader-spinner"></span>
+                    </span>
+                </button>
+
+                <!-- Separador -->
+                <div class="create-admin-separator">
+                    <span>¿Ya tienes cuenta de administrador?</span>
+                </div>
+
+                <!-- Botón de login -->
+                <button type="button" class="create-admin-btn-login" id="createAdminLoginBtn">
+                    Iniciar sesión como Administrador
+                </button>
+            </form>
+
+            <!-- Mensaje de error -->
+            <div class="create-admin-error" id="createAdminError" style="display:none;">
+                <span class="material-symbols-outlined">error_outline</span>
+                <span id="createAdminErrorMessage">Error en el registro</span>
+            </div>
+
+            <!-- Mensaje de éxito -->
+            <div class="create-admin-success" id="createAdminSuccess" style="display:none;">
+                <span class="material-symbols-outlined">check_circle</span>
+                <span id="createAdminSuccessMessage">¡Administrador registrado exitosamente!</span>
+            </div>
+        </div>
+        <!-- FIN DE LA CARD -->
+    </div>
+</div>

@@ -1,6 +1,6 @@
 /* ========================================
    SHEKINAH FOOTER CONTROLLER
-   Controlador del footer - SOLO EN CONTACTO
+   Controlador del footer - SOLO EN CONTACTO Y LOGIN
    ======================================== */
 
 let isFooterLoaded = false;
@@ -11,7 +11,7 @@ let footerHTML = null;
    FUNCIÓN PRINCIPAL - EXPORTADA
    ======================================== */
 export async function footerController() {
-  // Escuchar cambios de slide
+  // Escuchar cambios de slide (solo para home)
   document.addEventListener('slide:changed', (e) => {
     if (e.detail && e.detail.index !== undefined) {
       currentSlide = e.detail.index;
@@ -27,13 +27,20 @@ export async function footerController() {
     }
   });
 
+  // Escuchar cambios de ruta (para login, crearColaborador, etc.)
+  document.addEventListener('route:changed', (e) => {
+    if (e.detail && e.detail.path) {
+      handleRouteFooter(e.detail.path);
+    }
+  });
+
   // Cargar el HTML del footer una sola vez
   await loadFooterHTML();
 
   // Inicializar visibilidad (oculto por defecto)
   handleFooterVisibility(0);
 
-  console.log('🏠 SHEKINAH Footer controller inicializado (solo visible en Contacto)');
+  console.log('🏠 SHEKINAH Footer controller inicializado');
 }
 
 /* ========================================
@@ -53,7 +60,7 @@ async function loadFooterHTML() {
 }
 
 /* ========================================
-   MANEJA LA VISIBILIDAD DEL FOOTER
+   MANEJA LA VISIBILIDAD DEL FOOTER (por slide)
    ======================================== */
 function handleFooterVisibility(slideIndex) {
   const footerContainer = document.getElementById('footer');
@@ -63,30 +70,57 @@ function handleFooterVisibility(slideIndex) {
   const shouldShow = slideIndex === 4;
 
   if (shouldShow) {
-    // Si no está cargado, lo insertamos
-    if (!isFooterLoaded && footerHTML) {
-      footerContainer.innerHTML = footerHTML;
-      isFooterLoaded = true;
-      
-      // Inicializar eventos del footer después de insertarlo
-      setTimeout(() => {
-        initFooterEvents();
-      }, 50);
-    }
-    
-    // Mostrar el footer
-    footerContainer.classList.add('footer-active');
+    showFooter(footerContainer);
   } else {
-    // Ocultar el footer
-    footerContainer.classList.remove('footer-active');
-    
-    // Opcional: Eliminar el footer del DOM cuando no se usa
-    // (comentado para mantener eventos, pero puedes descomentar si quieres)
-    // if (isFooterLoaded) {
-    //   footerContainer.innerHTML = '';
-    //   isFooterLoaded = false;
-    // }
+    hideFooter(footerContainer);
   }
+}
+
+/* ========================================
+   MANEJA LA VISIBILIDAD DEL FOOTER (por ruta)
+   ======================================== */
+function handleRouteFooter(path) {
+  const footerContainer = document.getElementById('footer');
+  if (!footerContainer) return;
+
+  // Rutas donde queremos que se vea el footer
+  const routesWithFooter = [
+    '/iniciarSesion',
+    '/crearColaborador',
+    '/'
+  ];
+
+  const shouldShow = routesWithFooter.includes(path);
+
+  if (shouldShow) {
+    showFooter(footerContainer);
+  } else {
+    hideFooter(footerContainer);
+  }
+}
+
+/* ========================================
+   MOSTRAR FOOTER
+   ======================================== */
+function showFooter(footerContainer) {
+  // Si no está cargado, lo insertamos
+  if (!isFooterLoaded && footerHTML) {
+    footerContainer.innerHTML = footerHTML;
+    isFooterLoaded = true;
+    
+    setTimeout(() => {
+      initFooterEvents();
+    }, 50);
+  }
+  
+  footerContainer.classList.add('footer-active');
+}
+
+/* ========================================
+   OCULTAR FOOTER
+   ======================================== */
+function hideFooter(footerContainer) {
+  footerContainer.classList.remove('footer-active');
 }
 
 /* ========================================

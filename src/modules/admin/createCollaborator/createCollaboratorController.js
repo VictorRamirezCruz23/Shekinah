@@ -1,9 +1,15 @@
-/* FILE: createCollaboratorPlanet.js */
-/* SHEKINAH - Planeta 3D para la pantalla de Crear Colaborador */
+/* FILE: createCollaboratorController.js */
+/* SHEKINAH - Controlador para la creación de colaboradores */
+
+import { CollaboratorService, ROLES } from '../../../services/collaboratorService.js';
+
+// ========================================================
+// PLANETA 3D - Función local
+// ========================================================
 
 let planetInitialized = false;
 
-export function initCreateCollaboratorPlanet() {
+function initCreateCollaboratorPlanet() {
     if (planetInitialized) return;
     planetInitialized = true;
 
@@ -200,4 +206,457 @@ function createCollaboratorGlobe() {
 
     animate();
     planetInitialized = true;
+}
+
+// ========================================================
+// ESTADO
+// ========================================================
+
+const state = {
+    isSubmitting: false,
+    isSuccess: false,
+    error: null,
+    photoDataURL: null,
+    photoFile: null
+};
+
+// ========================================================
+// DOM REFS - CON VERIFICACIÓN
+// ========================================================
+
+function getDOMRefs() {
+    return {
+        form: document.getElementById('createCollaboratorForm'),
+        firstName: document.getElementById('createCollaboratorFirstName'),
+        lastName: document.getElementById('createCollaboratorLastName'),
+        email: document.getElementById('createCollaboratorEmail'),
+        password: document.getElementById('createCollaboratorPassword'),
+        confirmPassword: document.getElementById('createCollaboratorConfirmPassword'),
+        role: document.getElementById('createCollaboratorRole'),
+        terms: document.getElementById('createCollaboratorTerms'),
+        btn: document.getElementById('createCollaboratorBtn'),
+        btnText: document.querySelector('#createCollaboratorBtn .create-collaborator-btn-text'),
+        btnLoader: document.getElementById('createCollaboratorLoader'),
+        error: document.getElementById('createCollaboratorError'),
+        errorMessage: document.getElementById('createCollaboratorErrorMessage'),
+        success: document.getElementById('createCollaboratorSuccess'),
+        successMessage: document.getElementById('createCollaboratorSuccessMessage'),
+        togglePassword: document.getElementById('createCollaboratorTogglePassword'),
+        toggleConfirm: document.getElementById('createCollaboratorToggleConfirm'),
+        loginBtn: document.getElementById('createCollaboratorLoginBtn'),
+        
+        // Avatar
+        avatar: document.getElementById('createCollaboratorAvatar'),
+        avatarPreview: document.getElementById('createCollaboratorAvatarPreview'),
+        avatarPlaceholder: document.getElementById('createCollaboratorAvatarPlaceholder'),
+        photoInput: document.getElementById('createCollaboratorPhotoInput'),
+        avatarRemove: document.getElementById('createCollaboratorAvatarRemove'),
+    };
+}
+
+// ========================================================
+// VALIDACIONES
+// ========================================================
+
+const validations = {
+    firstName(value) {
+        const trimmed = value?.trim() || '';
+        if (trimmed.length < 2) return { valid: false, message: 'El nombre debe tener al menos 2 caracteres' };
+        if (trimmed.length > 50) return { valid: false, message: 'El nombre no puede tener más de 50 caracteres' };
+        return { valid: true };
+    },
+
+    lastName(value) {
+        const trimmed = value?.trim() || '';
+        if (trimmed.length < 2) return { valid: false, message: 'El apellido debe tener al menos 2 caracteres' };
+        if (trimmed.length > 50) return { valid: false, message: 'El apellido no puede tener más de 50 caracteres' };
+        return { valid: true };
+    },
+
+    email(value) {
+        const trimmed = value?.trim() || '';
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(trimmed)) return { valid: false, message: 'Correo electrónico inválido' };
+        return { valid: true };
+    },
+
+    password(value) {
+        if (!value || value.length < 6) {
+            return { valid: false, message: 'La contraseña debe tener al menos 6 caracteres' };
+        }
+        return { valid: true };
+    },
+
+    confirmPassword(value, password) {
+        if (value !== password) return { valid: false, message: 'Las contraseñas no coinciden' };
+        return { valid: true };
+    },
+
+    terms(value) {
+        if (!value) return { valid: false, message: 'Debes aceptar los términos y condiciones' };
+        return { valid: true };
+    },
+
+    photo(file) {
+        if (!file) return { valid: true };
+        
+        const validTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
+        if (!validTypes.includes(file.type)) {
+            return { valid: false, message: 'Formato de imagen no soportado. Usa JPG, PNG, GIF o WEBP' };
+        }
+        if (file.size > 5 * 1024 * 1024) {
+            return { valid: false, message: 'La imagen no puede superar los 5MB' };
+        }
+        return { valid: true };
+    }
+};
+
+// ========================================================
+// FUNCIONES DE UI
+// ========================================================
+
+function showError(DOM, message) {
+    if (!DOM.error) return;
+    DOM.error.style.display = 'flex';
+    DOM.errorMessage.textContent = message;
+    if (DOM.success) DOM.success.style.display = 'none';
+    DOM.error.scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function showSuccess(DOM, message) {
+    if (!DOM.success) return;
+    DOM.success.style.display = 'flex';
+    DOM.successMessage.textContent = message || '¡Colaborador registrado exitosamente!';
+    if (DOM.error) DOM.error.style.display = 'none';
+}
+
+function hideMessages(DOM) {
+    if (DOM.error) DOM.error.style.display = 'none';
+    if (DOM.success) DOM.success.style.display = 'none';
+}
+
+function setLoading(DOM, isLoading) {
+    state.isSubmitting = isLoading;
+    
+    if (!DOM.btn) return;
+    
+    if (isLoading) {
+        DOM.btn.classList.add('loading');
+        if (DOM.btnText) DOM.btnText.style.display = 'none';
+        if (DOM.btnLoader) DOM.btnLoader.style.display = 'flex';
+        DOM.btn.disabled = true;
+    } else {
+        DOM.btn.classList.remove('loading');
+        if (DOM.btnText) DOM.btnText.style.display = 'inline';
+        if (DOM.btnLoader) DOM.btnLoader.style.display = 'none';
+        DOM.btn.disabled = false;
+    }
+}
+
+function resetForm(DOM) {
+    if (DOM.form) DOM.form.reset();
+    hideMessages(DOM);
+    state.isSuccess = false;
+    state.error = null;
+    state.photoDataURL = null;
+    state.photoFile = null;
+    if (DOM.avatarPreview) DOM.avatarPreview.src = '';
+    if (DOM.avatarPreview) DOM.avatarPreview.style.display = 'none';
+    if (DOM.avatarPlaceholder) DOM.avatarPlaceholder.style.display = 'flex';
+    if (DOM.avatarRemove) DOM.avatarRemove.style.display = 'none';
+}
+
+// ========================================================
+// MANEJO DE AVATAR
+// ========================================================
+
+function setupAvatar(DOM) {
+    if (!DOM.photoInput) {
+        console.warn('⚠️ photoInput no encontrado, omitiendo setupAvatar');
+        return;
+    }
+
+    // Subir foto
+    DOM.photoInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const validation = validations.photo(file);
+        if (!validation.valid) {
+            showError(DOM, validation.message);
+            DOM.photoInput.value = '';
+            return;
+        }
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+            state.photoDataURL = event.target.result;
+            state.photoFile = file;
+            
+            if (DOM.avatarPreview) {
+                DOM.avatarPreview.src = state.photoDataURL;
+                DOM.avatarPreview.style.display = 'block';
+            }
+            if (DOM.avatarPlaceholder) DOM.avatarPlaceholder.style.display = 'none';
+            if (DOM.avatarRemove) DOM.avatarRemove.style.display = 'flex';
+            hideMessages(DOM);
+        };
+        reader.readAsDataURL(file);
+    });
+
+    // Eliminar foto
+    if (DOM.avatarRemove) {
+        DOM.avatarRemove.addEventListener('click', () => {
+            state.photoDataURL = null;
+            state.photoFile = null;
+            if (DOM.photoInput) DOM.photoInput.value = '';
+            if (DOM.avatarPreview) {
+                DOM.avatarPreview.src = '';
+                DOM.avatarPreview.style.display = 'none';
+            }
+            if (DOM.avatarPlaceholder) DOM.avatarPlaceholder.style.display = 'flex';
+            if (DOM.avatarRemove) DOM.avatarRemove.style.display = 'none';
+        });
+    }
+}
+
+// ========================================================
+// TOGGLE PASSWORD
+// ========================================================
+
+function setupPasswordToggles(DOM) {
+    if (DOM.togglePassword && DOM.password) {
+        DOM.togglePassword.addEventListener('click', () => {
+            const type = DOM.password.type === 'password' ? 'text' : 'password';
+            DOM.password.type = type;
+            const icon = DOM.togglePassword.querySelector('.material-symbols-outlined');
+            if (icon) icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+        });
+    }
+
+    if (DOM.toggleConfirm && DOM.confirmPassword) {
+        DOM.toggleConfirm.addEventListener('click', () => {
+            const type = DOM.confirmPassword.type === 'password' ? 'text' : 'password';
+            DOM.confirmPassword.type = type;
+            const icon = DOM.toggleConfirm.querySelector('.material-symbols-outlined');
+            if (icon) icon.textContent = type === 'password' ? 'visibility' : 'visibility_off';
+        });
+    }
+}
+
+// ========================================================
+// REGISTRO DE COLABORADOR
+// ========================================================
+
+function handleSubmit(DOM) {
+    return async function(e) {
+        e.preventDefault();
+        
+        if (state.isSubmitting) return;
+        hideMessages(DOM);
+
+        // ========================================================
+        // 1. RECOLECTAR DATOS
+        // ========================================================
+        const formData = {
+            firstName: DOM.firstName?.value?.trim() || '',
+            lastName: DOM.lastName?.value?.trim() || '',
+            email: DOM.email?.value?.trim() || '',
+            role: DOM.role?.value || 'collaborator', // ✅ CAMBIADO de 'user' a 'collaborator'
+            password: DOM.password?.value || '',
+            confirmPassword: DOM.confirmPassword?.value || '',
+            terms: DOM.terms?.checked || false,
+            photoFile: state.photoFile,
+            photoDataURL: state.photoDataURL
+        };
+
+        console.log('📝 Registrando colaborador con rol:', formData.role); // Debug
+
+        // ========================================================
+        // 2. VALIDAR CAMPOS
+        // ========================================================
+        
+        const firstNameValidation = validations.firstName(formData.firstName);
+        if (!firstNameValidation.valid) {
+            showError(DOM, firstNameValidation.message);
+            if (DOM.firstName) DOM.firstName.focus();
+            return;
+        }
+
+        const lastNameValidation = validations.lastName(formData.lastName);
+        if (!lastNameValidation.valid) {
+            showError(DOM, lastNameValidation.message);
+            if (DOM.lastName) DOM.lastName.focus();
+            return;
+        }
+
+        const emailValidation = validations.email(formData.email);
+        if (!emailValidation.valid) {
+            showError(DOM, emailValidation.message);
+            if (DOM.email) DOM.email.focus();
+            return;
+        }
+
+        const passwordValidation = validations.password(formData.password);
+        if (!passwordValidation.valid) {
+            showError(DOM, passwordValidation.message);
+            if (DOM.password) DOM.password.focus();
+            return;
+        }
+
+        const confirmValidation = validations.confirmPassword(formData.confirmPassword, formData.password);
+        if (!confirmValidation.valid) {
+            showError(DOM, confirmValidation.message);
+            if (DOM.confirmPassword) DOM.confirmPassword.focus();
+            return;
+        }
+
+        const termsValidation = validations.terms(formData.terms);
+        if (!termsValidation.valid) {
+            showError(DOM, termsValidation.message);
+            if (DOM.terms) DOM.terms.focus();
+            return;
+        }
+
+        // ========================================================
+        // 3. ENVIAR REGISTRO
+        // ========================================================
+        
+        setLoading(DOM, true);
+
+        try {
+            const collaboratorData = {
+                firstName: formData.firstName,
+                lastName: formData.lastName,
+                email: formData.email,
+                photoURL: formData.photoDataURL || '',
+                role: formData.role, // ✅ Ahora envía 'collaborator'
+                isActive: true,
+                provider: 'email'
+            };
+
+            console.log('📦 Enviando datos del colaborador:', collaboratorData); // Debug
+
+            const result = await CollaboratorService.register(collaboratorData, formData.password);
+            
+            console.log('✅ Colaborador registrado exitosamente:', result);
+            console.log('👤 Rol asignado:', result.collaboratorData?.role || result.userData?.role); // Debug
+
+            showSuccess(DOM, `¡Colaborador ${formData.firstName} ${formData.lastName} registrado exitosamente!`);
+            state.isSuccess = true;
+
+            setTimeout(() => {
+                resetForm(DOM);
+            }, 3000);
+
+        } catch (error) {
+            console.error('❌ Error al registrar colaborador:', error);
+            
+            let errorMessage = error.message || 'Error al registrar el colaborador';
+            
+            if (errorMessage.includes('email-already-in-use') || errorMessage.includes('ya existe un usuario')) {
+                errorMessage = 'Este correo electrónico ya está registrado.';
+            } else if (errorMessage.includes('weak-password')) {
+                errorMessage = 'La contraseña es muy débil. Debe tener al menos 6 caracteres.';
+            } else if (errorMessage.includes('invalid-email')) {
+                errorMessage = 'El correo electrónico no es válido.';
+            }
+            
+            showError(DOM, errorMessage);
+        } finally {
+            setLoading(DOM, false);
+        }
+    };
+}
+
+// ========================================================
+// NAVEGACIÓN
+// ========================================================
+
+function setupNavigation(DOM) {
+    const backLink = document.querySelector('.create-collaborator-back-link');
+    if (backLink) {
+        backLink.addEventListener('click', (e) => {
+            e.preventDefault();
+            window.history.back();
+        });
+    }
+
+    if (DOM.loginBtn) {
+        DOM.loginBtn.addEventListener('click', () => {
+            window.location.href = '/iniciarSesion';
+        });
+    }
+}
+
+// ========================================================
+// INICIALIZACIÓN - EXPORTADA
+// ========================================================
+
+export function initCreateCollaborator() {
+    // Esperar a que el DOM esté listo
+    const DOM = getDOMRefs();
+    
+    // Verificar que los elementos esenciales existen
+    if (!DOM.form) {
+        console.warn('⚠️ Formulario no encontrado, esperando DOM...');
+        // Intentar de nuevo después de un breve retraso
+        setTimeout(() => {
+            const newDOM = getDOMRefs();
+            if (newDOM.form) {
+                initCreateCollaborator();
+            } else {
+                console.error('❌ Formulario no encontrado después de reintentar');
+            }
+        }, 100);
+        return;
+    }
+
+    // Inicializar planeta 3D
+    initCreateCollaboratorPlanet();
+
+    // Configurar avatar
+    setupAvatar(DOM);
+
+    // Configurar toggles de contraseña
+    setupPasswordToggles(DOM);
+
+    // Configurar navegación
+    setupNavigation(DOM);
+
+    // Configurar evento del formulario
+    DOM.form.addEventListener('submit', handleSubmit(DOM));
+
+    // Validaciones en tiempo real
+    if (DOM.firstName) {
+        DOM.firstName.addEventListener('blur', () => {
+            const validation = validations.firstName(DOM.firstName.value);
+            DOM.firstName.style.borderColor = (!validation.valid && DOM.firstName.value) ? '#ff6b6b' : '';
+        });
+    }
+
+    if (DOM.email) {
+        DOM.email.addEventListener('blur', () => {
+            const validation = validations.email(DOM.email.value);
+            DOM.email.style.borderColor = (!validation.valid && DOM.email.value) ? '#ff6b6b' : '';
+        });
+    }
+
+    console.log('✅ CreateCollaborator inicializado');
+}
+
+// ========================================================
+// AUTO-INICIALIZACIÓN
+// ========================================================
+
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', () => {
+        if (document.getElementById('createCollaboratorForm')) {
+            initCreateCollaborator();
+        }
+    });
+} else {
+    if (document.getElementById('createCollaboratorForm')) {
+        initCreateCollaborator();
+    }
 }

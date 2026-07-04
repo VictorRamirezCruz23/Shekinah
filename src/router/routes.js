@@ -1,8 +1,8 @@
-
 import { homeController } from '../modules/visitor/home/homeController.js';
-import { initLoginPlanet } from '../modules/visitor/login/loginController.js';
-import { initCreateCollaboratorPlanet } from '../modules/admin/createCollaborator/createCollaboratorController.js';
-
+import { initLoginController } from '../modules/visitor/login/loginController.js';
+import { initCreateCollaborator } from '../modules/admin/createCollaborator/createCollaboratorController.js'; // ✅ Correcto
+import { homeAdminController } from '../modules/admin/home/homeAdminController.js';
+import { initCreateAdmin } from '../modules/admin/createAdmin/createAdminController.js';
 
 export const routes = {
 
@@ -13,16 +13,21 @@ export const routes = {
 
     "/iniciarSesion": {
         view: "/modules/visitor/login/login.html",
-        controller: initLoginPlanet,
+        controller: initLoginController,
     },
 
     "/crearColaborador": {
         view: "/modules/admin/createCollaborator/createCollaborator.html",
-        controller: initCreateCollaboratorPlanet,
+        controller: initCreateCollaborator, // ✅ Correcto
     },
 
+    "/dashboard": {
+        view: "/modules/admin/home/homeAdmin.html",
+        controller: homeAdminController,
+    },
 
-
-
-}
-
+    "/crearAdmin": {
+        view: "/modules/admin/createAdmin/createAdmin.html",
+        controller: initCreateAdmin,
+    },
+};

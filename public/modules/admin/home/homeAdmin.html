@@ -1,0 +1,165 @@
+<!-- ========================================================
+     FILE: modules/admin/homeAdmin/homeAdmin.html
+     SHEKINAH - Dashboard de Administrador
+     ======================================================== -->
+
+<div class="admin-dashboard-page">
+    <!-- Planeta 3D de fondo (reutilizamos el mismo contenedor) -->
+    <div id="admin-three-canvas" class="admin-planet-container"></div>
+    <div class="admin-glow"></div>
+
+    <!-- Contenido del Dashboard -->
+    <div class="admin-wrapper">
+        <!-- Header del Dashboard -->
+        <div class="admin-header">
+            <div>
+                <h1 class="admin-title">Panel de Control</h1>
+                <p class="admin-subtitle">Bienvenido de vuelta, Administrador</p>
+            </div>
+            <div class="admin-header-actions">
+                <button class="admin-notification-btn" aria-label="Notificaciones">
+                    <span class="material-symbols-outlined">notifications</span>
+                    <span class="admin-notification-badge">3</span>
+                </button>
+                <div class="admin-avatar">
+                    <span class="material-symbols-outlined">account_circle</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Grid de Tarjetas de Resumen (Stats) -->
+        <div class="admin-stats-grid">
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">
+                    <span class="material-symbols-outlined">local_shipping</span>
+                </div>
+                <div class="admin-stat-info">
+                    <h3>Operaciones Activas</h3>
+                    <p class="admin-stat-number">1,284</p>
+                    <span class="admin-stat-change positive">+12.5%</span>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">
+                    <span class="material-symbols-outlined">inventory_2</span>
+                </div>
+                <div class="admin-stat-info">
+                    <h3>Total de Envíos</h3>
+                    <p class="admin-stat-number">8,932</p>
+                    <span class="admin-stat-change positive">+8.2%</span>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">
+                    <span class="material-symbols-outlined">apartment</span>
+                </div>
+                <div class="admin-stat-info">
+                    <h3>Clientes Activos</h3>
+                    <p class="admin-stat-number">342</p>
+                    <span class="admin-stat-change negative">-2.1%</span>
+                </div>
+            </div>
+            <div class="admin-stat-card">
+                <div class="admin-stat-icon">
+                    <span class="material-symbols-outlined">attach_money</span>
+                </div>
+                <div class="admin-stat-info">
+                    <h3>Ingresos (Mes)</h3>
+                    <p class="admin-stat-number">$4.2M</p>
+                    <span class="admin-stat-change positive">+23.7%</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Sección de Actividad Reciente y Gráfico (Placeholder) -->
+        <div class="admin-charts-grid">
+            <div class="admin-card admin-activity-card">
+                <div class="admin-card-header">
+                    <h3>Actividad Reciente</h3>
+                    <a href="#" class="admin-card-link">Ver todos</a>
+                </div>
+                <div class="admin-activity-list">
+                    <div class="admin-activity-item">
+                        <span class="admin-activity-icon material-symbols-outlined">check_circle</span>
+                        <div>
+                            <p class="admin-activity-text">Pedimento #A-2341 aprobado por aduana</p>
+                            <span class="admin-activity-time">Hace 5 min</span>
+                        </div>
+                    </div>
+                    <div class="admin-activity-item">
+                        <span class="admin-activity-icon material-symbols-outlined">warning</span>
+                        <div>
+                            <p class="admin-activity-text">Retraso en envío aéreo (VUCE-093)</p>
+                            <span class="admin-activity-time">Hace 1 hora</span>
+                        </div>
+                    </div>
+                    <div class="admin-activity-item">
+                        <span class="admin-activity-icon material-symbols-outlined">person_add</span>
+                        <div>
+                            <p class="admin-activity-text">Nuevo colaborador registrado</p>
+                            <span class="admin-activity-time">Hace 2 horas</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="admin-card admin-chart-placeholder">
+                <div class="admin-card-header">
+                    <h3>Resumen de Operaciones</h3>
+                </div>
+                <div class="admin-chart-container">
+                    <!-- Aquí irá tu gráfico (Chart.js, etc.) -->
+                    <div class="admin-chart-bars">
+                        <div class="admin-bar" style="height: 60%;"></div>
+                        <div class="admin-bar" style="height: 80%;"></div>
+                        <div class="admin-bar" style="height: 45%;"></div>
+                        <div class="admin-bar" style="height: 90%;"></div>
+                        <div class="admin-bar" style="height: 70%;"></div>
+                        <div class="admin-bar" style="height: 55%;"></div>
+                        <div class="admin-bar" style="height: 85%;"></div>
+                    </div>
+                    <p class="admin-chart-label">Importaciones vs Exportaciones (Última semana)</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabla de Colaboradores (Placeholder) -->
+        <div class="admin-card admin-table-card">
+            <div class="admin-card-header">
+                <h3>Últimos Colaboradores Registrados</h3>
+                <a href="#" class="admin-card-link">Gestionar</a>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Colaborador</th>
+                            <th>Rol</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td><span class="admin-table-avatar">MT</span>María Trejo</td>
+                            <td>Supervisor</td>
+                            <td><span class="admin-table-status active">Activo</span></td>
+                            <td>
+                                <button class="admin-table-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
+                                <button class="admin-table-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td><span class="admin-table-avatar">JC</span>Juan Carlos</td>
+                            <td>Agente Aduanal</td>
+                            <td><span class="admin-table-status inactive">Inactivo</span></td>
+                            <td>
+                                <button class="admin-table-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
+                                <button class="admin-table-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

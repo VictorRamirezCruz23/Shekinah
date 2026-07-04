@@ -25,8 +25,53 @@
             </div>
 
             <!-- Formulario -->
-            <form class="create-collaborator-form" id="createCollaboratorForm" autocomplete="off">
-                <!-- Campo: Nombre completo -->
+            <form class="create-collaborator-form" id="createCollaboratorForm" autocomplete="off" novalidate>
+                
+                <!-- ======================================== -->
+                <!-- AVATAR CON PREVIEW DE IMAGEN -->
+                <!-- ======================================== -->
+                <div class="create-collaborator-avatar-section">
+                    <div class="create-collaborator-avatar-wrapper">
+                        <div class="create-collaborator-avatar" id="createCollaboratorAvatar">
+                            <img 
+                                id="createCollaboratorAvatarPreview" 
+                                src="" 
+                                alt="Avatar" 
+                                style="display:none;"
+                            >
+                            <div class="create-collaborator-avatar-placeholder" id="createCollaboratorAvatarPlaceholder">
+                                <span class="material-symbols-outlined">person_add</span>
+                            </div>
+                        </div>
+                        <div class="create-collaborator-avatar-actions">
+                            <label for="createCollaboratorPhotoInput" class="create-collaborator-avatar-btn">
+                                <span class="material-symbols-outlined">upload</span>
+                                Subir foto
+                            </label>
+                            <input 
+                                type="file" 
+                                id="createCollaboratorPhotoInput" 
+                                accept="image/*"
+                                style="display:none;"
+                            >
+                            <button 
+                                type="button" 
+                                class="create-collaborator-avatar-btn remove-btn" 
+                                id="createCollaboratorAvatarRemove"
+                                style="display:none;"
+                            >
+                                <span class="material-symbols-outlined">delete</span>
+                            </button>
+                        </div>
+                    </div>
+                    <p class="create-collaborator-avatar-hint">JPG, PNG o GIF • Máximo 5MB</p>
+                </div>
+
+                <!-- ======================================== -->
+                <!-- Campos del formulario -->
+                <!-- ======================================== -->
+
+                <!-- Campo: Nombre -->
                 <div class="create-collaborator-field">
                     <div class="create-collaborator-field-icon">
                         <span class="material-symbols-outlined">badge</span>
@@ -34,12 +79,35 @@
                     <div class="create-collaborator-field-input">
                         <input 
                             type="text" 
-                            id="createCollaboratorName" 
+                            id="createCollaboratorFirstName" 
+                            name="firstName"
                             placeholder=" " 
                             required
-                            autocomplete="name"
+                            autocomplete="given-name"
+                            minlength="2"
+                            maxlength="50"
                         >
-                        <label for="createCollaboratorName">Nombre completo</label>
+                        <label for="createCollaboratorFirstName">Nombre</label>
+                    </div>
+                </div>
+
+                <!-- Campo: Apellido -->
+                <div class="create-collaborator-field">
+                    <div class="create-collaborator-field-icon">
+                        <span class="material-symbols-outlined">badge</span>
+                    </div>
+                    <div class="create-collaborator-field-input">
+                        <input 
+                            type="text" 
+                            id="createCollaboratorLastName" 
+                            name="lastName"
+                            placeholder=" " 
+                            required
+                            autocomplete="family-name"
+                            minlength="2"
+                            maxlength="50"
+                        >
+                        <label for="createCollaboratorLastName">Apellido</label>
                     </div>
                 </div>
 
@@ -52,45 +120,12 @@
                         <input 
                             type="email" 
                             id="createCollaboratorEmail" 
+                            name="email"
                             placeholder=" " 
                             required
                             autocomplete="email"
                         >
                         <label for="createCollaboratorEmail">Correo electrónico</label>
-                    </div>
-                </div>
-
-                <!-- Campo: Teléfono -->
-                <div class="create-collaborator-field">
-                    <div class="create-collaborator-field-icon">
-                        <span class="material-symbols-outlined">phone</span>
-                    </div>
-                    <div class="create-collaborator-field-input">
-                        <input 
-                            type="tel" 
-                            id="createCollaboratorPhone" 
-                            placeholder=" " 
-                            autocomplete="tel"
-                        >
-                        <label for="createCollaboratorPhone">Teléfono (opcional)</label>
-                    </div>
-                </div>
-
-                <!-- Campo: Rol -->
-                <div class="create-collaborator-field">
-                    <div class="create-collaborator-field-icon">
-                        <span class="material-symbols-outlined">assignment_ind</span>
-                    </div>
-                    <div class="create-collaborator-field-input">
-                        <select id="createCollaboratorRole" class="create-collaborator-select" required>
-                            <option value="" disabled selected>Selecciona un rol</option>
-                            <option value="admin">Administrador</option>
-                            <option value="supervisor">Supervisor</option>
-                            <option value="agente">Agente Aduanal</option>
-                            <option value="operador">Operador Logístico</option>
-                            <option value="ventas">Ventas</option>
-                        </select>
-                        <label for="createCollaboratorRole">Rol</label>
                     </div>
                 </div>
 
@@ -103,12 +138,13 @@
                         <input 
                             type="password" 
                             id="createCollaboratorPassword" 
+                            name="password"
                             placeholder=" " 
                             required
                             autocomplete="new-password"
-                            minlength="8"
+                            minlength="6"
                         >
-                        <label for="createCollaboratorPassword">Contraseña</label>
+                        <label for="createCollaboratorPassword">Contraseña (mínimo 6 caracteres)</label>
                     </div>
                     <button type="button" class="create-collaborator-password-toggle" id="createCollaboratorTogglePassword">
                         <span class="material-symbols-outlined">visibility</span>
@@ -124,9 +160,11 @@
                         <input 
                             type="password" 
                             id="createCollaboratorConfirmPassword" 
+                            name="confirmPassword"
                             placeholder=" " 
                             required
                             autocomplete="new-password"
+                            minlength="6"
                         >
                         <label for="createCollaboratorConfirmPassword">Confirmar contraseña</label>
                     </div>
@@ -134,6 +172,14 @@
                         <span class="material-symbols-outlined">visibility</span>
                     </button>
                 </div>
+
+                <!-- Rol (fijo como user - campo oculto) -->
+                <input 
+                    type="hidden" 
+                    id="createCollaboratorRole" 
+                    name="role" 
+                    value="user"
+                >
 
                 <!-- Términos y condiciones -->
                 <div class="create-collaborator-terms">
@@ -178,14 +224,6 @@
                 <span id="createCollaboratorSuccessMessage">¡Colaborador registrado exitosamente!</span>
             </div>
         </div>
-
-        <!-- Footer -->
-        <div class="create-collaborator-footer">
-            <span>© 2024 SHEKINAH Logistics · Precision in Transit</span>
-            <div class="create-collaborator-footer-links">
-                <a href="#">Política de Privacidad</a>
-                <a href="#">Términos de Uso</a>
-            </div>
-        </div>
+        <!-- FIN DE LA CARD -->
     </div>
 </div>
