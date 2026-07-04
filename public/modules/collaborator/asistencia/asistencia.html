@@ -1,0 +1,115 @@
+<!-- ========================================================
+     FILE: modules/collaborator/asistencia/asistencia.html
+     SHEKINAH - Registro de Asistencia para Colaboradores
+     ======================================================== -->
+
+<div class="asistencia-page">
+    <!-- Planeta 3D de fondo -->
+    <div id="asistencia-three-canvas" class="asistencia-planet-container"></div>
+    <div class="asistencia-glow"></div>
+
+    <!-- Contenido principal -->
+    <div class="asistencia-wrapper">
+        
+        <!-- Header -->
+        <div class="asistencia-header">
+            <div>
+                <h1 class="asistencia-title">Registro de Asistencia</h1>
+                <p class="asistencia-subtitle">Gestiona tu jornada laboral</p>
+            </div>
+            <div class="asistencia-user">
+                <span class="asistencia-user-name" id="asistenciaUserName">Cargando...</span>
+                <div class="asistencia-avatar" id="asistenciaUserAvatar">
+                    <span class="material-symbols-outlined">person</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tarjeta de estado -->
+        <div class="asistencia-card shekinah-glass-card">
+            <div class="asistencia-card-header">
+                <span class="asistencia-status-badge" id="asistenciaStatusBadge">
+                    <span class="material-symbols-outlined">schedule</span>
+                    Sin asistencia
+                </span>
+            </div>
+
+            <!-- Información de ubicación -->
+            <div class="asistencia-location-info" id="asistenciaLocationInfo" style="display:none;">
+                <div class="asistencia-location-item">
+                    <span class="material-symbols-outlined">my_location</span>
+                    <span id="asistenciaLocationText">Ubicación no disponible</span>
+                </div>
+                <div class="asistencia-location-item">
+                    <span class="material-symbols-outlined">accuracy</span>
+                    <span id="asistenciaAccuracyText">Precisión: --</span>
+                </div>
+            </div>
+
+            <!-- Hora de entrada -->
+            <div class="asistencia-time-entry">
+                <div class="asistencia-time-label">
+                    <span class="material-symbols-outlined">login</span>
+                    <span>Hora de entrada</span>
+                </div>
+                <div class="asistencia-time-value" id="asistenciaEntryTime">--:--:--</div>
+            </div>
+
+            <!-- Hora de salida -->
+            <div class="asistencia-time-exit">
+                <div class="asistencia-time-label">
+                    <span class="material-symbols-outlined">logout</span>
+                    <span>Hora de salida</span>
+                </div>
+                <div class="asistencia-time-value" id="asistenciaExitTime">--:--:--</div>
+            </div>
+
+            <!-- Duración -->
+            <div class="asistencia-duration">
+                <span class="material-symbols-outlined">timer</span>
+                <span>Duración: <strong id="asistenciaDuration">--</strong></span>
+            </div>
+
+            <!-- Botones principales -->
+            <div class="asistencia-actions">
+                <button class="asistencia-btn asistencia-btn-entry" id="asistenciaBtnEntry">
+                    <span class="material-symbols-outlined">login</span>
+                    Tomar asistencia
+                </button>
+                <button class="asistencia-btn asistencia-btn-exit" id="asistenciaBtnExit" style="display:none;">
+                    <span class="material-symbols-outlined">logout</span>
+                    Cerrar asistencia
+                </button>
+            </div>
+        </div>
+
+        <!-- Historial de asistencias -->
+        <div class="asistencia-historial-card shekinah-glass-card">
+            <div class="asistencia-historial-header">
+                <h3>Historial de asistencias</h3>
+                <span class="asistencia-historial-count" id="asistenciaCount">0 registros</span>
+            </div>
+            <div class="asistencia-historial-list" id="asistenciaHistorialList">
+                <p class="asistencia-empty">No hay registros de asistencia</p>
+            </div>
+        </div>
+
+        <!-- Resumen -->
+        <div class="asistencia-resumen-card shekinah-glass-card">
+            <div class="asistencia-resumen-grid">
+                <div class="asistencia-resumen-item">
+                    <span class="asistencia-resumen-number" id="asistenciaTotal">0</span>
+                    <span class="asistencia-resumen-label">Total asistencias</span>
+                </div>
+                <div class="asistencia-resumen-item">
+                    <span class="asistencia-resumen-number" id="asistenciaAbiertas">0</span>
+                    <span class="asistencia-resumen-label">Activas</span>
+                </div>
+                <div class="asistencia-resumen-item">
+                    <span class="asistencia-resumen-number" id="asistenciaCerradas">0</span>
+                    <span class="asistencia-resumen-label">Cerradas</span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

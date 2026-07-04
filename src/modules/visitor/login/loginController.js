@@ -1,8 +1,8 @@
 /* FILE: loginController.js */
-/* SHEKINAH - Login SOLO Administradores */
+/* SHEKINAH - Login para Administradores y Colaboradores */
 
 // ========================================================
-// PLANETA 3D
+// PLANETA 3D (Sin cambios)
 // ========================================================
 
 let planetInitialized = false;
@@ -186,7 +186,7 @@ function createLoginGlobe() {
 }
 
 // ========================================================
-// LOGIN - SOLO INICIA Y REDIRIGE
+// LOGIN - DUAL (ADMIN Y COLABORADOR)
 // ========================================================
 
 function setupLoginForm() {
@@ -219,7 +219,7 @@ function setupLoginForm() {
     }
 
     // ========================================
-    // HANDLE LOGIN - SOLO INICIA Y REDIRIGE
+    // HANDLE LOGIN - DUAL
     // ========================================
 
     form.addEventListener('submit', async (e) => {
@@ -258,28 +258,105 @@ function setupLoginForm() {
         btn.disabled = true;
 
         try {
-            // 1. IMPORTAR AdminService
+            // 1. IMPORTAR SERVICIOS
             const { AdminService } = await import('../../../services/adminService.js');
+            const { CollaboratorService } = await import('../../../services/collaboratorService.js');
             
-            console.log('🔍 Intentando login como Administrador...');
+            console.log('🔍 Intentando login...');
             
-            // 2. EL SERVICE VALIDA Y GUARDA LA SESIÓN
-            const result = await AdminService.login(email, password);
-            
-            console.log('✅ Login exitoso');
-            console.log('👤 Administrador:', result.adminData);
-            console.log('💾 Sesión guardada en localStorage');
-            
-            // 3. REDIRIGIR AL DASHBOARD
-            window.location.href = '/dashboard';
+            let userData = null;
+            let role = null;
+            let loginSuccess = false;
+
+            // 2. PRIMERO: INTENTAR COMO ADMIN
+            try {
+                console.log('👑 Intentando como Administrador...');
+                const adminResult = await AdminService.login(email, password);
+                userData = adminResult.adminData;
+                role = 'admin';
+                loginSuccess = true;
+                console.log('✅ Login exitoso como Administrador');
+            } catch (adminError) {
+                console.log('⚠️ No es Administrador, intentando como Colaborador...');
+                
+                // 3. SEGUNDO: INTENTAR COMO COLABORADOR
+                try {
+                    const collaboratorResult = await CollaboratorService.login(email, password);
+                    userData = collaboratorResult.collaboratorData;
+                    role = userData.role || 'collaborator';
+                    loginSuccess = true;
+                    console.log('✅ Login exitoso como Colaborador');
+                } catch (collabError) {
+                    console.error('❌ Error en login de Colaborador:', collabError);
+                    // Si ambos fallan, lanzar error del admin (más genérico)
+                    throw new Error('Credenciales incorrectas o usuario no registrado');
+                }
+            }
+
+            // 4. VERIFICAR QUE HAYA DATOS DE USUARIO
+            if (!loginSuccess || !userData) {
+                throw new Error('No se pudo obtener la información del usuario');
+            }
+
+            // 5. GUARDAR SESIÓN UNIFICADA
+            const sessionData = {
+                id: userData.id,
+                firstName: userData.firstName || '',
+                lastName: userData.lastName || '',
+                email: userData.email || '',
+                photoURL: userData.photoURL || '',
+                role: role,
+                isActive: userData.isActive !== undefined ? userData.isActive : true,
+                provider: userData.provider || 'email',
+                emailVerified: userData.emailVerified || false,
+                fullName: `${userData.firstName || ''} ${userData.lastName || ''}`.trim() || 'Usuario',
+                initials: ((userData.firstName || '')[0] + (userData.lastName || '')[0]).toUpperCase() || 'U'
+            };
+
+            localStorage.setItem('shekinahSession', JSON.stringify(sessionData));
+            console.log('💾 Sesión guardada:', sessionData);
+
+            // 6. LIMPIAR KEYS ANTIGUAS
+            const oldKeys = [
+                'adminShekinah', 
+                'collaboratorShekinah',
+                'shekinah-user-type',
+                'shekinah-user-role',
+                'shekinah-user-name',
+                'admin-shekinah-session',
+                'shekinah-auth-token'
+            ];
+            oldKeys.forEach(key => {
+                if (localStorage.getItem(key) !== null) {
+                    localStorage.removeItem(key);
+                    console.log(`🗑️ Key eliminada: ${key}`);
+                }
+            });
+
+            // 7. DISPARAR EVENTO
+            window.dispatchEvent(new CustomEvent('auth:stateChanged', { detail: sessionData }));
+
+            // 8. REDIRIGIR SEGÚN ROL
+            if (role === 'admin' || role === 'super_admin') {
+                console.log('🔀 Redirigiendo a /dashboard');
+                window.location.href = '/dashboard';
+            } else if (role === 'collaborator') {
+                console.log('🔀 Redirigiendo a /asistencia');
+                window.location.href = '/asistencia';
+            } else {
+                // Fallback: si el rol no es reconocido, ir a home
+                console.warn('⚠️ Rol no reconocido, redirigiendo a home');
+                window.location.href = '/';
+            }
 
         } catch (err) {
             console.error('❌ Error en el login:', err);
             
             let errorMsg = err.message || 'Error al iniciar sesión';
             
+            // Manejar errores específicos de Firebase
             if (err.code === 'auth/user-not-found') {
-                errorMsg = 'No existe un administrador con este correo electrónico';
+                errorMsg = 'No existe un usuario con este correo electrónico';
             } else if (err.code === 'auth/wrong-password') {
                 errorMsg = 'Contraseña incorrecta. Por favor intenta nuevamente';
             } else if (err.code === 'auth/invalid-email') {
@@ -288,6 +365,8 @@ function setupLoginForm() {
                 errorMsg = 'Demasiados intentos. Intenta más tarde';
             } else if (err.code === 'auth/network-request-failed') {
                 errorMsg = 'Error de conexión. Verifica tu internet';
+            } else if (err.message) {
+                errorMsg = err.message;
             }
             
             showError(error, errorMessage, errorMsg);
@@ -317,7 +396,7 @@ function showError(error, errorMessage, message) {
 // ========================================================
 
 export function initLoginController() {
-    console.log('🚀 Inicializando Login Controller...');
+    console.log('🚀 Inicializando Login Controller (Dual)...');
     
     setupLoginForm();
     initLoginPlanet();

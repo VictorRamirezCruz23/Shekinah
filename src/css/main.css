@@ -22,3 +22,5 @@
 @import url('./pages/admin/createCollaborator/createCollaborator.css');
 @import url('./pages/admin/createAdmin/createAdmin.css');
 @import url('./pages/admin/home/homeAdmin.css');
+
+@import url('./pages/collaborator/asistencia/asistencia.css');

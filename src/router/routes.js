@@ -3,6 +3,7 @@ import { initLoginController } from '../modules/visitor/login/loginController.js
 import { initCreateCollaborator } from '../modules/admin/createCollaborator/createCollaboratorController.js'; // ✅ Correcto
 import { homeAdminController } from '../modules/admin/home/homeAdminController.js';
 import { initCreateAdmin } from '../modules/admin/createAdmin/createAdminController.js';
+import { asistenciaController } from '../modules/collaborator/asistencia/asistenciaController.js';
 
 export const routes = {
 
@@ -29,5 +30,10 @@ export const routes = {
     "/crearAdmin": {
         view: "/modules/admin/createAdmin/createAdmin.html",
         controller: initCreateAdmin,
+    },
+
+    "/asistencia": {
+        view: "/modules/collaborator/asistencia/asistencia.html",
+        controller: asistenciaController,
     },
 };
