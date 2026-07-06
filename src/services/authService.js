@@ -1,13 +1,14 @@
 /* ========================================
    AUTH SERVICE - Authentication management
-   Shekinah Project - Supports Users and Admins
+   Shekinah Project - Supports Collaborators and Admins
    ======================================== */
 
-import { UserService, ROLES as UserRoles } from './userService.js';
-import { AdminService, ROLES as AdminRoles } from './adminService.js';
+import { CollaboratorService, ROLES as CollaboratorRoles } from './collaboratorService.js';
+import { AdminService, ADMIN_ROLES } from './adminService.js';
 
+// Exportar roles unificados
 export const ROLES = {
-    USER: 'user',
+    COLLABORATOR: 'collaborator',
     ADMIN: 'admin',
     SUPER_ADMIN: 'super_admin',
     GUEST: 'guest'
@@ -18,17 +19,25 @@ export const AuthService = {
 
     /**
      * Observe authentication state changes
-     * Detecta si es admin o user y devuelve los datos correspondientes
+     * Detecta si es admin o collaborator y devuelve los datos correspondientes
      */
     onAuthStateChange(callback) {
         // Verificar si hay sesión de admin
         const adminData = AdminService.getSession();
         if (adminData) {
             callback(adminData);
+            // Guardar tipo para referencia
+            localStorage.setItem('shekinah-user-type', 'admin');
         } else {
-            // Si no hay admin, verificar sesión de user
-            const userData = UserService.getSession();
-            callback(userData);
+            // Si no hay admin, verificar sesión de collaborator
+            const collaboratorData = CollaboratorService.getSession();
+            if (collaboratorData) {
+                callback(collaboratorData);
+                localStorage.setItem('shekinah-user-type', 'collaborator');
+            } else {
+                callback(null);
+                localStorage.removeItem('shekinah-user-type');
+            }
         }
         
         const handler = (e) => callback(e.detail);
@@ -49,30 +58,30 @@ export const AuthService = {
             return adminSession.role || ROLES.ADMIN;
         }
         
-        // Si no, verificar si es user
-        const userSession = UserService.getSession();
-        if (userSession) {
-            return userSession.role || ROLES.USER;
+        // Si no, verificar si es collaborator
+        const collaboratorSession = CollaboratorService.getSession();
+        if (collaboratorSession) {
+            return collaboratorSession.role || ROLES.COLLABORATOR;
         }
         
         return ROLES.GUEST;
     },
 
     /**
-     * Check if user is authenticated (admin or user)
+     * Check if user is authenticated (admin or collaborator)
      */
     isAuthenticated() {
-        return AdminService.isAuthenticated() || UserService.isAuthenticated();
+        return AdminService.isAuthenticated() || CollaboratorService.isAuthenticated();
     },
 
     /**
-     * Get current user (admin or user)
+     * Get current user (admin or collaborator)
      */
     getCurrentUser() {
         const admin = AdminService.getSession();
         if (admin) return admin;
         
-        return UserService.getSession();
+        return CollaboratorService.getSession();
     },
 
     /**
@@ -94,6 +103,15 @@ export const AuthService = {
     },
 
     /**
+     * Check if current user is collaborator
+     */
+    isCollaborator() {
+        const session = this.getCurrentUser();
+        if (!session) return false;
+        return session.role === ROLES.COLLABORATOR;
+    },
+
+    /**
      * Check if current user has specific role
      */
     hasRole(requiredRole) {
@@ -111,21 +129,38 @@ export const AuthService = {
         return roles.includes(session.role);
     },
 
+    /**
+     * Get user type (admin or collaborator)
+     */
+    getUserType() {
+        const adminSession = AdminService.getSession();
+        if (adminSession) return 'admin';
+        
+        const collaboratorSession = CollaboratorService.getSession();
+        if (collaboratorSession) return 'collaborator';
+        
+        return 'guest';
+    },
+
     // ========== LOGOUT ==========
 
     /**
-     * Logout (cierra sesión de admin o user)
+     * Logout (cierra sesión de admin o collaborator)
      */
     async logout() {
         if (AdminService.isAuthenticated()) {
             await AdminService.logout();
-        } else if (UserService.isAuthenticated()) {
-            await UserService.logout();
+        } else if (CollaboratorService.isAuthenticated()) {
+            await CollaboratorService.logout();
         }
         
         // Limpiar cualquier dato de sesión adicional
         localStorage.removeItem('shekinah-auth-token');
         localStorage.removeItem('shekinah-user-type');
+        localStorage.removeItem('shekinahSession');
+        
+        // Disparar evento de logout
+        window.dispatchEvent(new CustomEvent('auth:logout'));
         
         return true;
     },
@@ -133,24 +168,44 @@ export const AuthService = {
     // ========== LOGIN GENÉRICO ==========
 
     /**
-     * Login genérico (intenta user primero, luego admin)
+     * Login genérico - Primero intenta como admin, luego como collaborator
      */
-    async login(email, password, isGoogle = false) {
+    async login(email, password) {
+        console.log('🔐 AuthService.login:', { email });
+        
+        // 1. PRIMERO: Intentar como Admin
         try {
-            // Intentar como usuario
-            return await this.loginUser(email, password, isGoogle);
-        } catch (userError) {
-            // Si el error es de usuario no encontrado, intentar como admin
-            if (userError.code === 'auth/user-not-found' || 
-                userError.message?.includes('user-not-found')) {
+            console.log('👑 Intentando como Administrador...');
+            const adminResult = await AdminService.login(email, password);
+            // Si llegamos aquí, es admin
+            localStorage.setItem('shekinah-user-type', 'admin');
+            return {
+                success: true,
+                userType: 'admin',
+                data: adminResult,
+                role: ROLES.ADMIN
+            };
+        } catch (adminError) {
+            console.log('⚠️ No es Administrador, intentando como Colaborador...');
+            // Si el error es específico de "no es admin", continuar
+            if (adminError.message?.includes('administrador registrado')) {
+                // Intentar como collaborator
                 try {
-                    return await this.loginAdmin(email, password, isGoogle);
-                } catch (adminError) {
-                    // Si es admin no encontrado, lanzar el error original
-                    throw userError;
+                    const collaboratorResult = await CollaboratorService.login(email, password);
+                    localStorage.setItem('shekinah-user-type', 'collaborator');
+                    return {
+                        success: true,
+                        userType: 'collaborator',
+                        data: collaboratorResult,
+                        role: ROLES.COLLABORATOR
+                    };
+                } catch (collabError) {
+                    console.error('❌ Error en login de Colaborador:', collabError);
+                    throw new Error('Credenciales incorrectas. Verifica tu email y contraseña.');
                 }
             }
-            throw userError;
+            // Si el error no es "no es admin", relanzar
+            throw adminError;
         }
     },
 
@@ -159,12 +214,9 @@ export const AuthService = {
     /**
      * Login as admin
      */
-    async loginAdmin(email, password, isGoogle = false) {
-        const result = await AdminService.login(email, password, isGoogle);
-        
-        // Guardar tipo de usuario para referencia rápida
+    async loginAdmin(email, password) {
+        const result = await AdminService.login(email, password);
         localStorage.setItem('shekinah-user-type', 'admin');
-        
         return result;
     },
 
@@ -193,7 +245,7 @@ export const AuthService = {
      * Get admin role
      */
     getAdminRole() {
-        return AdminService.getAdminRoleSync();
+        return AdminService.getAdminRoleSync ? AdminService.getAdminRoleSync() : null;
     },
 
     /**
@@ -210,97 +262,80 @@ export const AuthService = {
         return await AdminService.promoteToSuperAdmin(adminId);
     },
 
-    // ========== USER METHODS ==========
+    // ========== COLLABORATOR METHODS ==========
 
     /**
-     * Login as regular user
+     * Login as collaborator
      */
-    async loginUser(email, password, isGoogle = false) {
-        const result = await UserService.login(email, password, isGoogle);
-        
-        // Guardar tipo de usuario para referencia rápida
-        localStorage.setItem('shekinah-user-type', 'user');
-        
+    async loginCollaborator(email, password, isGoogle = false) {
+        const result = await CollaboratorService.login(email, password, isGoogle);
+        localStorage.setItem('shekinah-user-type', 'collaborator');
         return result;
     },
 
     /**
-     * Register new user
+     * Register new collaborator
      */
-    async registerUser(userData, password) {
-        return await UserService.register(userData, password);
+    async registerCollaborator(collaboratorData, password) {
+        return await CollaboratorService.register(collaboratorData, password);
     },
 
     /**
-     * Get user session
+     * Get collaborator session
      */
-    getUserSession() {
-        return UserService.getSession();
+    getCollaboratorSession() {
+        return CollaboratorService.getSession();
     },
 
     /**
-     * Check if user is authenticated
+     * Check if collaborator is authenticated
      */
-    isUserAuthenticated() {
-        return UserService.isAuthenticated();
+    isCollaboratorAuthenticated() {
+        return CollaboratorService.isAuthenticated();
     },
 
     /**
-     * Get user role
+     * Get collaborator role
      */
-    getUserRole() {
-        return UserService.getUserRoleSync();
+    getCollaboratorRole() {
+        return CollaboratorService.getCollaboratorRoleSync();
     },
 
     /**
-     * Get all users
+     * Get all collaborators
      */
-    async getUsers(filters = {}) {
-        return await UserService.getUsers(filters);
+    async getCollaborators(filters = {}) {
+        return await CollaboratorService.getCollaborators(filters);
     },
 
     /**
-     * Get active users
+     * Get active collaborators
      */
-    async getActiveUsers() {
-        return await UserService.getActiveUsers();
+    async getActiveCollaborators() {
+        return await CollaboratorService.getActiveCollaborators();
     },
 
     /**
-     * Get inactive users
+     * Get inactive collaborators
      */
-    async getInactiveUsers() {
-        return await UserService.getInactiveUsers();
+    async getInactiveCollaborators() {
+        return await CollaboratorService.getInactiveCollaborators();
     },
 
     /**
-     * Get user count
+     * Get collaborator count
      */
-    async getUserCount(filters = {}) {
-        return await UserService.getUserCount(filters);
+    async getCollaboratorCount(filters = {}) {
+        return await CollaboratorService.getCollaboratorCount(filters);
     },
 
     // ========== UTILITY METHODS ==========
-
-    /**
-     * Get user type (admin or user)
-     */
-    getUserType() {
-        const adminSession = AdminService.getSession();
-        if (adminSession) return 'admin';
-        
-        const userSession = UserService.getSession();
-        if (userSession) return 'user';
-        
-        return 'guest';
-    },
 
     /**
      * Get authentication token (for API calls)
      */
     async getAuthToken() {
         try {
-            // Intentar obtener token del usuario autenticado en Firebase
             const auth = (await import('../../config/firebaseConfig.js')).auth;
             const user = auth.currentUser;
             if (user) {
@@ -342,6 +377,7 @@ export const AuthService = {
     clearAllAuthData() {
         localStorage.removeItem('shekinah-user-type');
         localStorage.removeItem('shekinah-auth-token');
+        localStorage.removeItem('shekinahSession');
         // Nota: Las sesiones específicas se limpian en los servicios individuales
     }
 };

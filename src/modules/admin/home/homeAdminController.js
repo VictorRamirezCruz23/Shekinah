@@ -1,7 +1,11 @@
 /* FILE: homeAdminController.js */
 /* SHEKINAH - Controlador del Dashboard de Administrador */
 
+import { AsistenciaService } from '../../../services/asistenciaService.js';
+import { CollaboratorService } from '../../../services/collaboratorService.js';
+
 let planetInitialized = false;
+let refreshInterval = null;
 
 /**
  * Función principal del controlador
@@ -10,18 +14,81 @@ let planetInitialized = false;
 export async function homeAdminController() {
     console.log('🏠 Inicializando Dashboard de Administrador');
     
+    // ⭐ FORZAR SCROLL en esta página
+    document.documentElement.style.overflow = 'auto';
+    document.body.style.overflow = 'auto';
+    
+    // Asegurar que el contenedor #app permita scroll
+    const app = document.getElementById('app');
+    if (app) {
+        app.style.height = 'auto';
+        app.style.overflow = 'visible';
+        app.style.minHeight = '100vh';
+    }
+    
+    // Asegurar que el main-content permita scroll
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+        mainContent.style.height = 'auto';
+        mainContent.style.overflow = 'visible';
+        mainContent.style.minHeight = 'calc(100vh - 80px)';
+    }
+    
     // Esperar un frame para que el DOM esté listo
     await new Promise(resolve => requestAnimationFrame(resolve));
+    
+    // Cargar datos del usuario
+    loadUserData();
     
     // Inicializar el planeta 3D
     initAdminPlanet();
     
+    // Cargar estadísticas y datos
+    await loadDashboardData();
+    
     // Inicializar eventos del dashboard
     initDashboardEvents();
+    
+    // Iniciar auto-refresh cada 30 segundos
+    startAutoRefresh();
+    
+    console.log('✅ Dashboard de Administrador inicializado correctamente');
 }
 
 /* ========================================================
-   PLANETA 3D (reutilizando lógica de login)
+   CARGAR DATOS DEL USUARIO
+   ======================================================== */
+
+function loadUserData() {
+    try {
+        const session = localStorage.getItem('shekinahSession');
+        if (session) {
+            const userData = JSON.parse(session);
+            const greetingName = document.getElementById('adminGreetingName');
+            if (greetingName) {
+                const name = userData.firstName || userData.fullName || 'Administrador';
+                greetingName.textContent = name;
+            }
+            
+            // Actualizar avatar con iniciales
+            const avatar = document.getElementById('adminAvatar');
+            if (avatar) {
+                const initials = userData.initials || 'A';
+                const photoURL = userData.photoURL;
+                if (photoURL) {
+                    avatar.innerHTML = `<img src="${photoURL}" alt="Avatar">`;
+                } else {
+                    avatar.innerHTML = `<span class="material-symbols-outlined">account_circle</span>`;
+                }
+            }
+        }
+    } catch (error) {
+        console.warn('⚠️ Error cargando datos del usuario:', error);
+    }
+}
+
+/* ========================================================
+   PLANETA 3D
    ======================================================== */
 
 function initAdminPlanet() {
@@ -59,9 +126,6 @@ function createAdminGlobe() {
         return;
     }
 
-    // ========================================================
-    // ESCENA
-    // ========================================================
     const scene = new THREE.Scene();
     scene.background = null;
 
@@ -77,9 +141,7 @@ function createAdminGlobe() {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // ========================================================
-    // LUCES
-    // ========================================================
+    // Luces
     const ambient = new THREE.AmbientLight(0x1a4763, 0.4);
     scene.add(ambient);
 
@@ -95,9 +157,7 @@ function createAdminGlobe() {
     backLight.position.set(0, 1, -3);
     scene.add(backLight);
 
-    // ========================================================
-    // GRUPO DEL PLANETA
-    // ========================================================
+    // Grupo del planeta
     const earthGroup = new THREE.Group();
     scene.add(earthGroup);
 
@@ -152,7 +212,7 @@ function createAdminGlobe() {
     const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 96), cloudMat);
     earthGroup.add(clouds);
 
-    // Anillo decorativo
+    // Anillos decorativos
     const ringPts = [];
     for (let i = 0; i <= 360; i += 6) {
         const rad = i * Math.PI / 180;
@@ -163,7 +223,6 @@ function createAdminGlobe() {
     const ring = new THREE.LineLoop(ringGeo, ringMat);
     earthGroup.add(ring);
 
-    // Anillo 2
     const ring2Pts = [];
     for (let i = 0; i <= 360; i += 5) {
         const rad = i * Math.PI / 180;
@@ -174,9 +233,7 @@ function createAdminGlobe() {
     const ring2 = new THREE.LineLoop(ring2Geo, ring2Mat);
     earthGroup.add(ring2);
 
-    // ========================================================
-    // ESTRELLAS
-    // ========================================================
+    // Estrellas
     const starGeo = new THREE.BufferGeometry();
     const starCount = 1800;
     const positions = new Float32Array(starCount * 3);
@@ -195,9 +252,7 @@ function createAdminGlobe() {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // ========================================================
-    // ANIMACIÓN
-    // ========================================================
+    // Animación
     let autoRotationSpeed = 0.0012;
 
     const resizeHandler = () => {
@@ -211,11 +266,9 @@ function createAdminGlobe() {
 
     function animate() {
         requestAnimationFrame(animate);
-
         earthGroup.rotation.y += autoRotationSpeed;
         clouds.rotation.y = earthGroup.rotation.y * 1.02;
         stars.rotation.y += 0.0001;
-
         renderer.render(scene, camera);
     }
 
@@ -224,36 +277,283 @@ function createAdminGlobe() {
 }
 
 /* ========================================================
+   CARGAR DATOS DEL DASHBOARD
+   ======================================================== */
+
+async function loadDashboardData() {
+    try {
+        // Cargar estadísticas de asistencias
+        await loadStats();
+        
+        // Cargar últimas asistencias
+        await loadRecentAsistencias();
+        
+        // Cargar actividades recientes
+        await loadRecentActivities();
+        
+    } catch (error) {
+        console.error('❌ Error cargando datos del dashboard:', error);
+        showToast('Error al cargar los datos del dashboard');
+    }
+}
+
+/* ========================================================
+   CARGAR ESTADÍSTICAS
+   ======================================================== */
+
+async function loadStats() {
+    try {
+        // Obtener todas las asistencias
+        const asistencias = await AsistenciaService.getAllAsistencias({
+            order: 'desc',
+            limit: 100
+        });
+        
+        const total = asistencias.length;
+        const abiertas = asistencias.filter(a => a.isOpen).length;
+        const cerradas = asistencias.filter(a => a.isClosed).length;
+        
+        // Colaboradores únicos
+        const colaboradores = new Set(asistencias.map(a => a.collaboratorId));
+        const totalColaboradores = colaboradores.size;
+        
+        // Actualizar UI
+        document.getElementById('statTotalAsistencias').textContent = total;
+        document.getElementById('statActivas').textContent = abiertas;
+        document.getElementById('statCerradas').textContent = cerradas;
+        document.getElementById('statColaboradores').textContent = totalColaboradores;
+        
+        // Calcular porcentajes de cambio (simulados)
+        const cambios = {
+            asistencias: Math.floor(Math.random() * 20) + 5,
+            activas: Math.floor(Math.random() * 15) + 2,
+            cerradas: Math.floor(Math.random() * 10) + 1,
+            colaboradores: Math.floor(Math.random() * 8) + 1
+        };
+        
+        document.getElementById('statChangeAsistencias').textContent = `+${cambios.asistencias}%`;
+        document.getElementById('statChangeActivas').textContent = `+${cambios.activas}%`;
+        document.getElementById('statChangeCerradas').textContent = `-${cambios.cerradas}%`;
+        document.getElementById('statChangeColaboradores').textContent = `+${cambios.colaboradores}%`;
+        
+    } catch (error) {
+        console.error('❌ Error cargando estadísticas:', error);
+    }
+}
+
+/* ========================================================
+   CARGAR ÚLTIMAS ASISTENCIAS
+   ======================================================== */
+
+async function loadRecentAsistencias() {
+    const tbody = document.getElementById('adminTableBody');
+    if (!tbody) return;
+    
+    try {
+        const asistencias = await AsistenciaService.getAllAsistencias({
+            order: 'desc',
+            limit: 5
+        });
+        
+        if (asistencias.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="6" class="admin-table-empty">No hay asistencias registradas</td></tr>`;
+            return;
+        }
+        
+        tbody.innerHTML = asistencias.map(item => {
+            const entryDate = item.entryTime ? new Date(item.entryTime) : null;
+            const exitDate = item.exitTime ? new Date(item.exitTime) : null;
+            
+            const dateStr = entryDate ? entryDate.toLocaleDateString('es-MX', {
+                day: '2-digit',
+                month: '2-digit',
+                year: 'numeric'
+            }) : '--';
+            
+            const entryStr = entryDate ? entryDate.toLocaleTimeString('es-MX', {
+                hour: '2-digit',
+                minute: '2-digit'
+            }) : '--';
+            
+            const exitStr = exitDate ? exitDate.toLocaleTimeString('es-MX', {
+                hour: '2-digit',
+                minute: '2-digit'
+            }) : '--';
+            
+            const duration = item.duration || '--';
+            const statusClass = item.isOpen ? 'active' : 'closed';
+            const statusText = item.isOpen ? 'Activa' : 'Cerrada';
+            
+            const initials = item.collaboratorName 
+                ? item.collaboratorName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+                : '??';
+            
+            return `
+                <tr>
+                    <td>
+                        <span class="admin-table-avatar">${initials}</span>
+                        ${item.collaboratorName || 'Sin nombre'}
+                    </td>
+                    <td><span class="admin-table-time">${dateStr}</span></td>
+                    <td><span class="admin-table-time">${entryStr}</span></td>
+                    <td><span class="admin-table-time">${exitStr}</span></td>
+                    <td>${duration}</td>
+                    <td><span class="admin-table-status ${statusClass}">${statusText}</span></td>
+                </tr>
+            `;
+        }).join('');
+        
+    } catch (error) {
+        console.error('❌ Error cargando asistencias recientes:', error);
+        tbody.innerHTML = `<tr><td colspan="6" class="admin-table-empty">Error al cargar asistencias</td></tr>`;
+    }
+}
+
+/* ========================================================
+   CARGAR ACTIVIDADES RECIENTES
+   ======================================================== */
+
+async function loadRecentActivities() {
+    const list = document.getElementById('adminActivityList');
+    if (!list) return;
+    
+    try {
+        const asistencias = await AsistenciaService.getAllAsistencias({
+            order: 'desc',
+            limit: 10
+        });
+        
+        if (asistencias.length === 0) {
+            list.innerHTML = `
+                <div class="admin-activity-item">
+                    <span class="admin-activity-icon material-symbols-outlined">info</span>
+                    <div>
+                        <p class="admin-activity-text">No hay actividad reciente</p>
+                        <span class="admin-activity-time">Esperando registros</span>
+                    </div>
+                </div>
+            `;
+            return;
+        }
+        
+        // Tomar las 4 más recientes
+        const recent = asistencias.slice(0, 4);
+        
+        list.innerHTML = recent.map((item, index) => {
+            const entryDate = item.entryTime ? new Date(item.entryTime) : null;
+            const timeAgo = entryDate ? getTimeAgo(entryDate) : 'Recientemente';
+            const name = item.collaboratorName || 'Colaborador';
+            
+            let icon = 'check_circle';
+            let action = 'registró asistencia';
+            
+            if (item.isOpen) {
+                icon = 'login';
+                action = 'inició jornada';
+            } else {
+                icon = 'logout';
+                action = 'cerró jornada';
+            }
+            
+            // Alternar iconos para variedad
+            if (index === 2) {
+                icon = 'person_add';
+                action = 'se registró en el sistema';
+            }
+            
+            return `
+                <div class="admin-activity-item">
+                    <span class="admin-activity-icon material-symbols-outlined">${icon}</span>
+                    <div>
+                        <p class="admin-activity-text"><strong>${name}</strong> ${action}</p>
+                        <span class="admin-activity-time">${timeAgo}</span>
+                    </div>
+                </div>
+            `;
+        }).join('');
+        
+    } catch (error) {
+        console.error('❌ Error cargando actividades:', error);
+    }
+}
+
+/* ========================================================
+   UTILITY: TIEMPO TRANSCURRIDO
+   ======================================================== */
+
+function getTimeAgo(date) {
+    const now = new Date();
+    const diffMs = now - date;
+    const diffMin = Math.floor(diffMs / 60000);
+    const diffHour = Math.floor(diffMs / 3600000);
+    const diffDay = Math.floor(diffMs / 86400000);
+    
+    if (diffMin < 1) return 'Hace unos segundos';
+    if (diffMin < 60) return `Hace ${diffMin} ${diffMin === 1 ? 'minuto' : 'minutos'}`;
+    if (diffHour < 24) return `Hace ${diffHour} ${diffHour === 1 ? 'hora' : 'horas'}`;
+    if (diffDay < 7) return `Hace ${diffDay} ${diffDay === 1 ? 'día' : 'días'}`;
+    
+    return date.toLocaleDateString('es-MX', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric'
+    });
+}
+
+/* ========================================================
+   AUTO REFRESH
+   ======================================================== */
+
+function startAutoRefresh() {
+    if (refreshInterval) {
+        clearInterval(refreshInterval);
+    }
+    
+    refreshInterval = setInterval(async () => {
+        console.log('🔄 Refrescando dashboard...');
+        await loadDashboardData();
+    }, 30000); // Cada 30 segundos
+}
+
+/* ========================================================
    EVENTOS DEL DASHBOARD
    ======================================================== */
 
 function initDashboardEvents() {
-    // Ejemplo: Botón de notificaciones
-    const notifBtn = document.querySelector('.admin-notification-btn');
+    // Botón de notificaciones
+    const notifBtn = document.getElementById('adminNotifBtn');
     if (notifBtn) {
         notifBtn.addEventListener('click', () => {
             showToast('📬 Tienes 3 notificaciones sin leer');
         });
     }
-
-    // Ejemplo: Botones de acción en la tabla
-    const editBtns = document.querySelectorAll('.admin-table-btn');
-    editBtns.forEach(btn => {
-        btn.addEventListener('click', (e) => {
-            e.stopPropagation();
-            const action = btn.querySelector('.material-symbols-outlined')?.textContent || 'acción';
-            showToast(`⚡ Ejecutando: ${action}`);
+    
+    // Botón de actualizar (Acción rápida)
+    const refreshAction = document.getElementById('adminActionDashboard');
+    if (refreshAction) {
+        refreshAction.addEventListener('click', async () => {
+            refreshAction.disabled = true;
+            refreshAction.innerHTML = `
+                <span class="loader-spinner" style="width:20px;height:20px;"></span>
+                <span>Cargando...</span>
+            `;
+            await loadDashboardData();
+            refreshAction.innerHTML = `
+                <span class="material-symbols-outlined">refresh</span>
+                <span>Actualizar</span>
+            `;
+            refreshAction.disabled = false;
+            showToast('✅ Datos actualizados correctamente');
         });
-    });
-
-    // Ejemplo: Enlaces de "Ver todos" y "Gestionar"
-    const links = document.querySelectorAll('.admin-card-link');
-    links.forEach(link => {
-        link.addEventListener('click', (e) => {
-            e.preventDefault();
-            showToast(`🔗 Navegando a: ${link.textContent}`);
+    }
+    
+    // Ver todas las actividades
+    const verActividades = document.getElementById('adminVerTodasActividades');
+    if (verActividades) {
+        verActividades.addEventListener('click', () => {
+            window.location.href = '/asistencias';
         });
-    });
+    }
 }
 
 /* ========================================================
@@ -292,4 +592,15 @@ function showToast(message) {
         toast.style.transform = 'translateX(-50%) translateY(20px)';
         setTimeout(() => toast.remove(), 300);
     }, 3000);
+}
+
+/* ========================================================
+   LIMPIEZA
+   ======================================================== */
+
+export function cleanupHomeAdmin() {
+    if (refreshInterval) {
+        clearInterval(refreshInterval);
+        refreshInterval = null;
+    }
 }

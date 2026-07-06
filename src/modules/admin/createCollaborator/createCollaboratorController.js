@@ -44,9 +44,6 @@ function createCollaboratorGlobe() {
         return;
     }
 
-    // ========================================================
-    // ESCENA
-    // ========================================================
     const scene = new THREE.Scene();
     scene.background = null;
 
@@ -62,9 +59,6 @@ function createCollaboratorGlobe() {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // ========================================================
-    // LUCES
-    // ========================================================
     const ambient = new THREE.AmbientLight(0x1a4763, 0.4);
     scene.add(ambient);
 
@@ -80,15 +74,11 @@ function createCollaboratorGlobe() {
     backLight.position.set(0, 1, -3);
     scene.add(backLight);
 
-    // ========================================================
-    // GRUPO DEL PLANETA
-    // ========================================================
     const earthGroup = new THREE.Group();
     scene.add(earthGroup);
 
     const geo = new THREE.SphereGeometry(1, 128, 128);
 
-    // Océano
     const oceanMat = new THREE.MeshStandardMaterial({
         color: 0x0a2a3a,
         emissive: 0x031a22,
@@ -99,7 +89,6 @@ function createCollaboratorGlobe() {
     const ocean = new THREE.Mesh(geo, oceanMat);
     earthGroup.add(ocean);
 
-    // Tierra
     const loader = new THREE.TextureLoader();
     const landMap = loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
     const landMat = new THREE.MeshStandardMaterial({
@@ -114,7 +103,6 @@ function createCollaboratorGlobe() {
     land.scale.set(1.002, 1.002, 1.002);
     earthGroup.add(land);
 
-    // Wireframe sutil
     const wireMat = new THREE.MeshBasicMaterial({
         color: 0x2a6a8a,
         wireframe: true,
@@ -125,7 +113,6 @@ function createCollaboratorGlobe() {
     wire.scale.set(1.008, 1.008, 1.008);
     earthGroup.add(wire);
 
-    // Nubes
     const cloudTex = loader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
     const cloudMat = new THREE.MeshPhongMaterial({
         map: cloudTex,
@@ -137,7 +124,6 @@ function createCollaboratorGlobe() {
     const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 96), cloudMat);
     earthGroup.add(clouds);
 
-    // Anillo decorativo
     const ringPts = [];
     for (let i = 0; i <= 360; i += 6) {
         const rad = i * Math.PI / 180;
@@ -148,7 +134,6 @@ function createCollaboratorGlobe() {
     const ring = new THREE.LineLoop(ringGeo, ringMat);
     earthGroup.add(ring);
 
-    // Anillo 2
     const ring2Pts = [];
     for (let i = 0; i <= 360; i += 5) {
         const rad = i * Math.PI / 180;
@@ -159,9 +144,6 @@ function createCollaboratorGlobe() {
     const ring2 = new THREE.LineLoop(ring2Geo, ring2Mat);
     earthGroup.add(ring2);
 
-    // ========================================================
-    // ESTRELLAS
-    // ========================================================
     const starGeo = new THREE.BufferGeometry();
     const starCount = 1800;
     const positions = new Float32Array(starCount * 3);
@@ -180,9 +162,6 @@ function createCollaboratorGlobe() {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // ========================================================
-    // ANIMACIÓN
-    // ========================================================
     let autoRotationSpeed = 0.0012;
 
     const resizeHandler = () => {
@@ -196,11 +175,9 @@ function createCollaboratorGlobe() {
 
     function animate() {
         requestAnimationFrame(animate);
-
         earthGroup.rotation.y += autoRotationSpeed;
         clouds.rotation.y = earthGroup.rotation.y * 1.02;
         stars.rotation.y += 0.0001;
-
         renderer.render(scene, camera);
     }
 
@@ -233,7 +210,6 @@ function getDOMRefs() {
         password: document.getElementById('createCollaboratorPassword'),
         confirmPassword: document.getElementById('createCollaboratorConfirmPassword'),
         role: document.getElementById('createCollaboratorRole'),
-        terms: document.getElementById('createCollaboratorTerms'),
         btn: document.getElementById('createCollaboratorBtn'),
         btnText: document.querySelector('#createCollaboratorBtn .create-collaborator-btn-text'),
         btnLoader: document.getElementById('createCollaboratorLoader'),
@@ -289,11 +265,6 @@ const validations = {
 
     confirmPassword(value, password) {
         if (value !== password) return { valid: false, message: 'Las contraseñas no coinciden' };
-        return { valid: true };
-    },
-
-    terms(value) {
-        if (!value) return { valid: false, message: 'Debes aceptar los términos y condiciones' };
         return { valid: true };
     },
 
@@ -376,7 +347,6 @@ function setupAvatar(DOM) {
         return;
     }
 
-    // Subir foto
     DOM.photoInput.addEventListener('change', (e) => {
         const file = e.target.files[0];
         if (!file) return;
@@ -404,7 +374,6 @@ function setupAvatar(DOM) {
         reader.readAsDataURL(file);
     });
 
-    // Eliminar foto
     if (DOM.avatarRemove) {
         DOM.avatarRemove.addEventListener('click', () => {
             state.photoDataURL = null;
@@ -445,7 +414,7 @@ function setupPasswordToggles(DOM) {
 }
 
 // ========================================================
-// REGISTRO DE COLABORADOR
+// REGISTRO DE COLABORADOR - ACTUALIZADO
 // ========================================================
 
 function handleSubmit(DOM) {
@@ -462,15 +431,14 @@ function handleSubmit(DOM) {
             firstName: DOM.firstName?.value?.trim() || '',
             lastName: DOM.lastName?.value?.trim() || '',
             email: DOM.email?.value?.trim() || '',
-            role: DOM.role?.value || 'collaborator', // ✅ CAMBIADO de 'user' a 'collaborator'
+            role: DOM.role?.value || 'collaborator',
             password: DOM.password?.value || '',
             confirmPassword: DOM.confirmPassword?.value || '',
-            terms: DOM.terms?.checked || false,
             photoFile: state.photoFile,
             photoDataURL: state.photoDataURL
         };
 
-        console.log('📝 Registrando colaborador con rol:', formData.role); // Debug
+        console.log('📝 Registrando colaborador con rol:', formData.role);
 
         // ========================================================
         // 2. VALIDAR CAMPOS
@@ -511,13 +479,6 @@ function handleSubmit(DOM) {
             return;
         }
 
-        const termsValidation = validations.terms(formData.terms);
-        if (!termsValidation.valid) {
-            showError(DOM, termsValidation.message);
-            if (DOM.terms) DOM.terms.focus();
-            return;
-        }
-
         // ========================================================
         // 3. ENVIAR REGISTRO
         // ========================================================
@@ -530,23 +491,28 @@ function handleSubmit(DOM) {
                 lastName: formData.lastName,
                 email: formData.email,
                 photoURL: formData.photoDataURL || '',
-                role: formData.role, // ✅ Ahora envía 'collaborator'
+                role: formData.role,
                 isActive: true,
                 provider: 'email'
             };
 
-            console.log('📦 Enviando datos del colaborador:', collaboratorData); // Debug
+            console.log('📦 Enviando datos del colaborador:', collaboratorData);
 
             const result = await CollaboratorService.register(collaboratorData, formData.password);
             
             console.log('✅ Colaborador registrado exitosamente:', result);
-            console.log('👤 Rol asignado:', result.collaboratorData?.role || result.userData?.role); // Debug
+            
+            // ⭐ MANEJAR LA RESPUESTA CORRECTAMENTE
+            const collaboratorInfo = result.collaboratorData || result;
+            console.log('👤 Datos del colaborador:', collaboratorInfo);
 
             showSuccess(DOM, `¡Colaborador ${formData.firstName} ${formData.lastName} registrado exitosamente!`);
             state.isSuccess = true;
 
+            // Redirigir al dashboard después de 3 segundos
             setTimeout(() => {
                 resetForm(DOM);
+                window.location.href = '/dashboard';
             }, 3000);
 
         } catch (error) {
@@ -594,13 +560,28 @@ function setupNavigation(DOM) {
 // ========================================================
 
 export function initCreateCollaborator() {
-    // Esperar a que el DOM esté listo
+    // ⭐ FORZAR SCROLL en esta página
+    document.documentElement.style.overflow = 'auto';
+    document.body.style.overflow = 'auto';
+    
+    const app = document.getElementById('app');
+    if (app) {
+        app.style.height = 'auto';
+        app.style.overflow = 'visible';
+        app.style.minHeight = '100vh';
+    }
+    
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+        mainContent.style.height = 'auto';
+        mainContent.style.overflow = 'visible';
+        mainContent.style.minHeight = 'calc(100vh - 80px)';
+    }
+
     const DOM = getDOMRefs();
     
-    // Verificar que los elementos esenciales existen
     if (!DOM.form) {
         console.warn('⚠️ Formulario no encontrado, esperando DOM...');
-        // Intentar de nuevo después de un breve retraso
         setTimeout(() => {
             const newDOM = getDOMRefs();
             if (newDOM.form) {
@@ -612,22 +593,12 @@ export function initCreateCollaborator() {
         return;
     }
 
-    // Inicializar planeta 3D
     initCreateCollaboratorPlanet();
-
-    // Configurar avatar
     setupAvatar(DOM);
-
-    // Configurar toggles de contraseña
     setupPasswordToggles(DOM);
-
-    // Configurar navegación
     setupNavigation(DOM);
-
-    // Configurar evento del formulario
     DOM.form.addEventListener('submit', handleSubmit(DOM));
 
-    // Validaciones en tiempo real
     if (DOM.firstName) {
         DOM.firstName.addEventListener('blur', () => {
             const validation = validations.firstName(DOM.firstName.value);
@@ -642,7 +613,7 @@ export function initCreateCollaborator() {
         });
     }
 
-    console.log('✅ CreateCollaborator inicializado');
+    console.log('✅ CreateCollaborator inicializado con scroll');
 }
 
 // ========================================================

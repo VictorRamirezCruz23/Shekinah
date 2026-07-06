@@ -13,12 +13,7 @@
         <!-- Card de Registro -->
         <div class="create-collaborator-card shekinah-glass-card">
             <div class="create-collaborator-card-header">
-                <div class="create-collaborator-back-btn">
-                    <a href="/iniciarSesion" data-link class="create-collaborator-back-link">
-                        <span class="material-symbols-outlined">arrow_back</span>
-                        Volver
-                    </a>
-                </div>
+           
                 <h2>Registrar Colaborador</h2>
                 <p>Gestiona el acceso a SHEKINAH</p>
                 <div class="create-collaborator-divider"></div>
@@ -178,20 +173,10 @@
                     type="hidden" 
                     id="createCollaboratorRole" 
                     name="role" 
-                    value="collaborator"  <!-- ✅ CAMBIADO -->
+                    value="collaborator"
                 >
 
-                <!-- Términos y condiciones -->
-                <div class="create-collaborator-terms">
-                    <label class="create-collaborator-checkbox">
-                        <input type="checkbox" id="createCollaboratorTerms" required>
-                        <span class="create-collaborator-checkmark"></span>
-                        <span class="create-collaborator-terms-text">
-                            Acepto los <a href="#" class="create-collaborator-terms-link">Términos y Condiciones</a> 
-                            y la <a href="#" class="create-collaborator-terms-link">Política de Privacidad</a>
-                        </span>
-                    </label>
-                </div>
+                <!-- ⭐ ELIMINADO: Términos y condiciones -->
 
                 <!-- Botón de registro -->
                 <button type="submit" class="create-collaborator-btn" id="createCollaboratorBtn">
@@ -201,15 +186,7 @@
                     </span>
                 </button>
 
-                <!-- Separador -->
-                <div class="create-collaborator-separator">
-                    <span>¿Ya tienes cuenta?</span>
-                </div>
-
-                <!-- Botón de login -->
-                <button type="button" class="create-collaborator-btn-login" id="createCollaboratorLoginBtn">
-                    Iniciar sesión
-                </button>
+            
             </form>
 
             <!-- Mensaje de error -->

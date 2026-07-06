@@ -17,6 +17,26 @@ const ITEMS_PER_PAGE = 10;
 export async function adminAsistenciasController() {
     console.log('🏠 Inicializando Panel de Administración de Asistencias...');
     
+    // ⭐ FORZAR SCROLL en esta página
+    document.documentElement.style.overflow = 'auto';
+    document.body.style.overflow = 'auto';
+    
+    // Asegurar que el contenedor #app permita scroll
+    const app = document.getElementById('app');
+    if (app) {
+        app.style.height = 'auto';
+        app.style.overflow = 'visible';
+        app.style.minHeight = '100vh';
+    }
+    
+    // Asegurar que el main-content permita scroll
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+        mainContent.style.height = 'auto';
+        mainContent.style.overflow = 'visible';
+        mainContent.style.minHeight = 'calc(100vh - 80px)';
+    }
+    
     // Verificar sesión
     const session = localStorage.getItem('shekinahSession');
     if (!session) {
@@ -264,7 +284,7 @@ async function loadAsistencias() {
     } catch (error) {
         console.error('❌ Error cargando asistencias:', error);
         if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="8" class="admin-asistencias-empty">❌ Error al cargar las asistencias</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="8" class="admin-asistencias-empty">Error al cargar las asistencias</td></tr>`;
         }
         showToast('Error al cargar las asistencias');
     }
@@ -454,7 +474,7 @@ function updatePagination() {
 window.viewAsistenciaDetail = function(id) {
     const item = asistenciasData.find(a => a.id === id);
     if (!item) {
-        showToast('❌ Asistencia no encontrada');
+        showToast('Asistencia no encontrada');
         return;
     }
 
@@ -462,17 +482,7 @@ window.viewAsistenciaDetail = function(id) {
     const exitDate = item.exitTime ? new Date(item.exitTime).toLocaleString('es-MX') : '--';
     const location = item.location?.address || `${item.location?.latitude || '--'}, ${item.location?.longitude || '--'}`;
 
-    const message = `
-📋 DETALLE DE ASISTENCIA
-━━━━━━━━━━━━━━━━━━━━━━
-👤 Colaborador: ${item.collaboratorName || 'Sin nombre'}
-📧 Email: ${item.collaboratorEmail || '--'}
-📅 Fecha entrada: ${entryDate}
-📅 Fecha salida: ${exitDate}
-⏱️ Duración: ${item.duration || '--'}
-📍 Ubicación: ${location}
-📌 Estado: ${item.isOpen ? '🟢 Activa' : '🔴 Cerrada'}
-    `;
+    const message = `DETALLE DE ASISTENCIA\n━━━━━━━━━━━━━━━━━━━━━━\nColaborador: ${item.collaboratorName || 'Sin nombre'}\nEmail: ${item.collaboratorEmail || '--'}\nFecha entrada: ${entryDate}\nFecha salida: ${exitDate}\nDuración: ${item.duration || '--'}\nUbicación: ${location}\nEstado: ${item.isOpen ? 'Activa' : 'Cerrada'}`;
     
     alert(message);
 };
@@ -486,30 +496,23 @@ window.closeAsistenciaAdmin = async function(id) {
         );
         
         if (result) {
-            showToast('✅ Asistencia cerrada exitosamente');
+            showToast('Asistencia cerrada exitosamente');
             await loadAsistencias();
         }
     } catch (error) {
         console.error('❌ Error cerrando asistencia:', error);
-        showToast(`❌ ${error.message || 'Error al cerrar asistencia'}`);
+        showToast(`Error: ${error.message || 'Error al cerrar asistencia'}`);
     }
 };
 
 window.deleteAsistenciaAdmin = async function(id) {
-    if (!confirm('⚠️ ¿Estás seguro de que deseas eliminar esta asistencia? Esta acción no se puede deshacer.')) return;
+    if (!confirm('¿Estás seguro de que deseas eliminar esta asistencia? Esta acción no se puede deshacer.')) return;
 
     try {
-        // Aquí deberías tener un método para eliminar en el repository
-        // Por ahora mostramos un mensaje
-        showToast('⚠️ Función de eliminación disponible próximamente');
-        // const result = await AsistenciaRepository.delete(id);
-        // if (result) {
-        //     showToast('✅ Asistencia eliminada');
-        //     await loadAsistencias();
-        // }
+        showToast('Función de eliminación disponible próximamente');
     } catch (error) {
         console.error('❌ Error eliminando asistencia:', error);
-        showToast(`❌ ${error.message || 'Error al eliminar asistencia'}`);
+        showToast(`Error: ${error.message || 'Error al eliminar asistencia'}`);
     }
 };
 

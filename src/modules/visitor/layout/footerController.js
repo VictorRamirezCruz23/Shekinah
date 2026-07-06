@@ -77,16 +77,20 @@ function handleFooterVisibility(slideIndex) {
 }
 
 /* ========================================
-   MANEJA LA VISIBILIDAD DEL FOOTER (por ruta)
+   MANEJA LA VISIBILIDAD DEL FOOTER (por ruta) - ACTUALIZADO
    ======================================== */
 function handleRouteFooter(path) {
   const footerContainer = document.getElementById('footer');
   if (!footerContainer) return;
 
-  // Rutas donde queremos que se vea el footer
+  // ⭐ NUEVO: Rutas donde siempre queremos que se vea el footer
   const routesWithFooter = [
     '/iniciarSesion',
     '/crearColaborador',
+    '/crearAdmin',
+    '/asistencia',        // ⭐ AGREGADO
+    '/dashboard',
+    '/asistencias',
     '/'
   ];
 

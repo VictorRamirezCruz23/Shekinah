@@ -234,3 +234,109 @@
     font-size: 0.65rem;
   }
 }
+
+
+
+/* ========================================================
+   FOOTER EN ASISTENCIA - SIEMPRE VISIBLE Y CON SCROLL
+   ======================================================== */
+
+/* Asegurar que el footer sea visible en asistencia */
+.asistencia-page #footer {
+    display: block !important;
+    position: relative !important;
+    height: auto !important;
+    min-height: auto !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+    background: transparent !important;
+}
+
+.asistencia-page #footer .shekinah-footer {
+    position: relative !important;
+    margin-top: 0 !important;
+    border-top: 1px solid rgba(31, 122, 140, 0.2);
+}
+
+/* Eliminar cualquier fixed que pueda interferir */
+.asistencia-page #footer.footer-active {
+    display: block !important;
+    position: relative !important;
+    animation: none !important;
+    background: transparent !important;
+}
+
+/* Asegurar que el wrapper tenga espacio para el footer */
+.asistencia-wrapper {
+    padding-bottom: 20px !important; /* Reducir el padding inferior */
+}
+
+/* El contenedor principal debe permitir scroll */
+.asistencia-page {
+    overflow-y: auto !important;
+    height: auto !important;
+    min-height: 100vh !important;
+    padding-bottom: 0 !important;
+}
+
+/* Asegurar que el contenido fluya correctamente */
+.asistencia-page .asistencia-wrapper {
+    margin-bottom: 0 !important;
+}
+
+/* Cuando el footer está activo en asistencia, que sea parte del flujo */
+.asistencia-page #footer.footer-active {
+    position: relative !important;
+    bottom: auto !important;
+    left: auto !important;
+    width: 100% !important;
+    animation: none !important;
+}
+
+/* Scroll suave para la página */
+.asistencia-page {
+    scroll-behavior: smooth;
+}
+
+/* Ocultar scrollbar pero mantener funcionalidad */
+.asistencia-page::-webkit-scrollbar {
+    width: 4px;
+    background: transparent;
+}
+
+.asistencia-page::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.asistencia-page::-webkit-scrollbar-thumb {
+    background: rgba(62, 146, 204, 0.3);
+    border-radius: 4px;
+}
+
+.asistencia-page::-webkit-scrollbar-thumb:hover {
+    background: rgba(62, 146, 204, 0.5);
+}
+
+/* ========================================================
+   RESPONSIVE - ASISTENCIA CON FOOTER
+   ======================================================== */
+
+@media (max-width: 768px) {
+    .asistencia-page {
+        padding-bottom: 0 !important;
+    }
+    
+    .asistencia-wrapper {
+        padding-bottom: 16px !important;
+    }
+}
+
+@media (max-width: 480px) {
+    .asistencia-wrapper {
+        padding-bottom: 12px !important;
+    }
+}

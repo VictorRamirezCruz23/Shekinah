@@ -4,7 +4,7 @@
      ======================================================== -->
 
 <div class="admin-dashboard-page">
-    <!-- Planeta 3D de fondo (reutilizamos el mismo contenedor) -->
+    <!-- Planeta 3D de fondo -->
     <div id="admin-three-canvas" class="admin-planet-container"></div>
     <div class="admin-glow"></div>
 
@@ -13,149 +13,161 @@
         <!-- Header del Dashboard -->
         <div class="admin-header">
             <div>
-                <h1 class="admin-title">Panel de Control</h1>
-                <p class="admin-subtitle">Bienvenido de vuelta, Administrador</p>
+                <h1 class="admin-title">
+                    <span class="material-symbols-outlined title-icon">dashboard</span>
+                    Panel de Control
+                </h1>
+                <p class="admin-subtitle">Bienvenido de vuelta, <span id="adminGreetingName">Administrador</span></p>
             </div>
-            <div class="admin-header-actions">
-                <button class="admin-notification-btn" aria-label="Notificaciones">
-                    <span class="material-symbols-outlined">notifications</span>
-                    <span class="admin-notification-badge">3</span>
-                </button>
-                <div class="admin-avatar">
-                    <span class="material-symbols-outlined">account_circle</span>
-                </div>
-            </div>
+       
         </div>
 
         <!-- Grid de Tarjetas de Resumen (Stats) -->
         <div class="admin-stats-grid">
             <div class="admin-stat-card">
-                <div class="admin-stat-icon">
-                    <span class="material-symbols-outlined">local_shipping</span>
+                <div class="admin-stat-icon" style="background: rgba(62, 146, 204, 0.12); color: #3E92CC;">
+                    <span class="material-symbols-outlined">event_note</span>
                 </div>
                 <div class="admin-stat-info">
-                    <h3>Operaciones Activas</h3>
-                    <p class="admin-stat-number">1,284</p>
-                    <span class="admin-stat-change positive">+12.5%</span>
+                    <h3>Total Asistencias</h3>
+                    <p class="admin-stat-number" id="statTotalAsistencias">0</p>
+                    <span class="admin-stat-change positive" id="statChangeAsistencias">+0%</span>
                 </div>
             </div>
             <div class="admin-stat-card">
-                <div class="admin-stat-icon">
-                    <span class="material-symbols-outlined">inventory_2</span>
+                <div class="admin-stat-icon" style="background: rgba(46, 213, 115, 0.12); color: #2ed573;">
+                    <span class="material-symbols-outlined">check_circle</span>
                 </div>
                 <div class="admin-stat-info">
-                    <h3>Total de Envíos</h3>
-                    <p class="admin-stat-number">8,932</p>
-                    <span class="admin-stat-change positive">+8.2%</span>
+                    <h3>Asistencias Activas</h3>
+                    <p class="admin-stat-number" id="statActivas">0</p>
+                    <span class="admin-stat-change positive" id="statChangeActivas">+0%</span>
                 </div>
             </div>
             <div class="admin-stat-card">
-                <div class="admin-stat-icon">
-                    <span class="material-symbols-outlined">apartment</span>
+                <div class="admin-stat-icon" style="background: rgba(255, 107, 107, 0.12); color: #ff6b6b;">
+                    <span class="material-symbols-outlined">cancel</span>
                 </div>
                 <div class="admin-stat-info">
-                    <h3>Clientes Activos</h3>
-                    <p class="admin-stat-number">342</p>
-                    <span class="admin-stat-change negative">-2.1%</span>
+                    <h3>Asistencias Cerradas</h3>
+                    <p class="admin-stat-number" id="statCerradas">0</p>
+                    <span class="admin-stat-change negative" id="statChangeCerradas">-0%</span>
                 </div>
             </div>
             <div class="admin-stat-card">
-                <div class="admin-stat-icon">
-                    <span class="material-symbols-outlined">attach_money</span>
+                <div class="admin-stat-icon" style="background: rgba(255, 165, 0, 0.12); color: #ffa500;">
+                    <span class="material-symbols-outlined">people</span>
                 </div>
                 <div class="admin-stat-info">
-                    <h3>Ingresos (Mes)</h3>
-                    <p class="admin-stat-number">$4.2M</p>
-                    <span class="admin-stat-change positive">+23.7%</span>
+                    <h3>Colaboradores</h3>
+                    <p class="admin-stat-number" id="statColaboradores">0</p>
+                    <span class="admin-stat-change positive" id="statChangeColaboradores">+0%</span>
                 </div>
             </div>
         </div>
 
-        <!-- Sección de Actividad Reciente y Gráfico (Placeholder) -->
+        <!-- Sección de Actividad Reciente y Acciones Rápidas -->
         <div class="admin-charts-grid">
+            <!-- Actividad Reciente -->
             <div class="admin-card admin-activity-card">
                 <div class="admin-card-header">
-                    <h3>Actividad Reciente</h3>
-                    <a href="#" class="admin-card-link">Ver todos</a>
+                    <h3>
+                        <span class="material-symbols-outlined" style="font-size: 22px; color: #7AC6E6;">history</span>
+                        Actividad Reciente
+                    </h3>
+                    <button class="admin-card-link-btn" id="adminVerTodasActividades">
+                        Ver todas
+                        <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+                    </button>
                 </div>
-                <div class="admin-activity-list">
+                <div class="admin-activity-list" id="adminActivityList">
                     <div class="admin-activity-item">
                         <span class="admin-activity-icon material-symbols-outlined">check_circle</span>
                         <div>
-                            <p class="admin-activity-text">Pedimento #A-2341 aprobado por aduana</p>
-                            <span class="admin-activity-time">Hace 5 min</span>
+                            <p class="admin-activity-text">Asistencia registrada por <strong>María Trejo</strong></p>
+                            <span class="admin-activity-time">Hace 5 minutos</span>
                         </div>
                     </div>
                     <div class="admin-activity-item">
-                        <span class="admin-activity-icon material-symbols-outlined">warning</span>
+                        <span class="admin-activity-icon material-symbols-outlined">logout</span>
                         <div>
-                            <p class="admin-activity-text">Retraso en envío aéreo (VUCE-093)</p>
+                            <p class="admin-activity-text"><strong>Juan Carlos</strong> cerró su jornada</p>
                             <span class="admin-activity-time">Hace 1 hora</span>
                         </div>
                     </div>
                     <div class="admin-activity-item">
                         <span class="admin-activity-icon material-symbols-outlined">person_add</span>
                         <div>
-                            <p class="admin-activity-text">Nuevo colaborador registrado</p>
+                            <p class="admin-activity-text">Nuevo colaborador: <strong>Ana López</strong></p>
                             <span class="admin-activity-time">Hace 2 horas</span>
+                        </div>
+                    </div>
+                    <div class="admin-activity-item">
+                        <span class="admin-activity-icon material-symbols-outlined">schedule</span>
+                        <div>
+                            <p class="admin-activity-text"><strong>Pedro Ramírez</strong> tiene 3 asistencias activas</p>
+                            <span class="admin-activity-time">Hace 4 horas</span>
                         </div>
                     </div>
                 </div>
             </div>
-            <div class="admin-card admin-chart-placeholder">
+
+            <!-- Acciones Rápidas -->
+            <div class="admin-card admin-actions-card">
                 <div class="admin-card-header">
-                    <h3>Resumen de Operaciones</h3>
+                    <h3>
+                        <span class="material-symbols-outlined" style="font-size: 22px; color: #7AC6E6;">bolt</span>
+                        Acciones Rápidas
+                    </h3>
                 </div>
-                <div class="admin-chart-container">
-                    <!-- Aquí irá tu gráfico (Chart.js, etc.) -->
-                    <div class="admin-chart-bars">
-                        <div class="admin-bar" style="height: 60%;"></div>
-                        <div class="admin-bar" style="height: 80%;"></div>
-                        <div class="admin-bar" style="height: 45%;"></div>
-                        <div class="admin-bar" style="height: 90%;"></div>
-                        <div class="admin-bar" style="height: 70%;"></div>
-                        <div class="admin-bar" style="height: 55%;"></div>
-                        <div class="admin-bar" style="height: 85%;"></div>
-                    </div>
-                    <p class="admin-chart-label">Importaciones vs Exportaciones (Última semana)</p>
+                <div class="admin-actions-grid">
+                    <button class="admin-action-btn" id="adminActionAsistencias" onclick="window.location.href='/asistencias'">
+                        <span class="material-symbols-outlined">event_note</span>
+                        <span>Ver Asistencias</span>
+                    </button>
+                    <button class="admin-action-btn" id="adminActionCrearColaborador" onclick="window.location.href='/crearColaborador'">
+                        <span class="material-symbols-outlined">person_add</span>
+                        <span>Crear Colaborador</span>
+                    </button>
+                    <button class="admin-action-btn" id="adminActionCrearAdmin" onclick="window.location.href='/crearAdmin'">
+                        <span class="material-symbols-outlined">admin_panel_settings</span>
+                        <span>Crear Admin</span>
+                    </button>
+                    <button class="admin-action-btn" id="adminActionDashboard">
+                        <span class="material-symbols-outlined">refresh</span>
+                        <span>Actualizar</span>
+                    </button>
                 </div>
             </div>
         </div>
 
-        <!-- Tabla de Colaboradores (Placeholder) -->
+        <!-- Tabla de Asistencias Recientes -->
         <div class="admin-card admin-table-card">
             <div class="admin-card-header">
-                <h3>Últimos Colaboradores Registrados</h3>
-                <a href="#" class="admin-card-link">Gestionar</a>
+                <h3>
+                    <span class="material-symbols-outlined" style="font-size: 22px; color: #7AC6E6;">table_rows</span>
+                    Últimas Asistencias Registradas
+                </h3>
+                <button class="admin-card-link-btn" id="adminVerTodasAsistencias" onclick="window.location.href='/asistencias'">
+                    Ver todas
+                    <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
+                </button>
             </div>
             <div class="admin-table-wrapper">
                 <table class="admin-table">
                     <thead>
                         <tr>
                             <th>Colaborador</th>
-                            <th>Rol</th>
+                            <th>Fecha</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>Duración</th>
                             <th>Estado</th>
-                            <th>Acciones</th>
                         </tr>
                     </thead>
-                    <tbody>
+                    <tbody id="adminTableBody">
                         <tr>
-                            <td><span class="admin-table-avatar">MT</span>María Trejo</td>
-                            <td>Supervisor</td>
-                            <td><span class="admin-table-status active">Activo</span></td>
-                            <td>
-                                <button class="admin-table-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
-                                <button class="admin-table-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
-                            </td>
-                        </tr>
-                        <tr>
-                            <td><span class="admin-table-avatar">JC</span>Juan Carlos</td>
-                            <td>Agente Aduanal</td>
-                            <td><span class="admin-table-status inactive">Inactivo</span></td>
-                            <td>
-                                <button class="admin-table-btn" aria-label="Editar"><span class="material-symbols-outlined">edit</span></button>
-                                <button class="admin-table-btn" aria-label="Eliminar"><span class="material-symbols-outlined">delete</span></button>
-                            </td>
+                            <td colspan="6" class="admin-table-loading">Cargando asistencias...</td>
                         </tr>
                     </tbody>
                 </table>

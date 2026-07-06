@@ -4,23 +4,64 @@
    ======================================================== */
 
 /* ========================================================
-   CONTENEDOR PRINCIPAL - PERMITE SCROLL
+   CONTENEDOR PRINCIPAL - PERMITE SCROLL (FORZADO)
    ======================================================== */
 
 .create-collaborator-page {
     width: 100vw;
     min-height: 100vh;
-    overflow-y: auto;
-    overflow-x: hidden;
-    position: relative;
+    height: auto !important;
+    overflow-y: auto !important;
+    overflow-x: hidden !important;
+    position: relative !important;
     background: var(--shekinah-bg-primary, #000c14);
-    display: flex;
-    align-items: flex-start;
-    justify-content: center;
+    display: flex !important;
+    align-items: flex-start !important;
+    justify-content: center !important;
     font-family: 'Work Sans', sans-serif;
-    padding-top: 80px;
-    padding-bottom: 20px;
-    box-sizing: border-box;
+    padding-top: 80px !important;
+    padding-bottom: 30px !important;
+    box-sizing: border-box !important;
+}
+
+/* ⭐ Asegurar que el contenedor #app no bloquee el scroll */
+.create-collaborator-page #app {
+    height: auto !important;
+    min-height: 100vh !important;
+    overflow: visible !important;
+    overflow-y: visible !important;
+}
+
+/* ⭐ Asegurar que el main-content no bloquee el scroll */
+.create-collaborator-page .main-content {
+    height: auto !important;
+    min-height: calc(100vh - 80px) !important;
+    overflow: visible !important;
+    overflow-y: visible !important;
+}
+
+/* Scrollbar personalizado */
+.create-collaborator-page::-webkit-scrollbar {
+    width: 6px;
+    background: transparent;
+}
+
+.create-collaborator-page::-webkit-scrollbar-track {
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.create-collaborator-page::-webkit-scrollbar-thumb {
+    background: rgba(62, 146, 204, 0.3);
+    border-radius: 4px;
+}
+
+.create-collaborator-page::-webkit-scrollbar-thumb:hover {
+    background: rgba(62, 146, 204, 0.5);
+}
+
+.create-collaborator-page {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(62, 146, 204, 0.3) transparent;
 }
 
 /* ========================================================
@@ -29,29 +70,33 @@
 
 @media (max-width: 1024px) {
     .create-collaborator-page {
-        padding-top: 70px;
-        padding-bottom: 20px;
+        padding-top: 70px !important;
+        padding-bottom: 20px !important;
     }
 }
 
 @media (max-width: 768px) {
     .create-collaborator-page {
-        padding-top: 60px;
-        padding-bottom: 16px;
+        padding-top: 60px !important;
+        padding-bottom: 16px !important;
+    }
+    
+    .create-collaborator-page .main-content {
+        min-height: calc(100vh - 60px) !important;
     }
 }
 
 @media (max-width: 550px) {
     .create-collaborator-page {
-        padding-top: 60px;
-        padding-bottom: 16px;
+        padding-top: 60px !important;
+        padding-bottom: 16px !important;
     }
 }
 
 @media (max-width: 380px) {
     .create-collaborator-page {
-        padding-top: 56px;
-        padding-bottom: 12px;
+        padding-top: 56px !important;
+        padding-bottom: 12px !important;
     }
 }
 
@@ -104,7 +149,7 @@
 }
 
 /* ========================================================
-   WRAPPER - PERMITE SCROLL (SIN MAX-HEIGHT)
+   WRAPPER - PERMITE SCROLL
    ======================================================== */
 
 .create-collaborator-wrapper {
@@ -239,7 +284,7 @@
 }
 
 /* ========================================================
-   AVATAR SECTION - NUEVO
+   AVATAR SECTION
    ======================================================== */
 
 .create-collaborator-avatar-section {
@@ -882,8 +927,8 @@
 
 @media (min-width: 2000px) {
     .create-collaborator-page {
-        padding-top: 100px;
-        padding-bottom: 40px;
+        padding-top: 100px !important;
+        padding-bottom: 40px !important;
     }
 
     .create-collaborator-wrapper {

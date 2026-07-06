@@ -13,7 +13,7 @@ export { ROLES };
 // CONSTANTE DE SESIÓN - UNIFICADA
 // ========================================
 
-const SESSION_KEY = 'shekinahSession';  // ✅ CAMBIADO
+const SESSION_KEY = 'shekinahSession';
 
 export const CollaboratorService = {
     // ========== AUTHENTICATION ==========
@@ -22,7 +22,48 @@ export const CollaboratorService = {
      * Register new collaborator
      */
     async register(collaboratorData, password) {
-        // ... (igual, sin cambios)
+        console.log('📝 CollaboratorService.register - Datos recibidos:', collaboratorData);
+        
+        // Validar datos
+        if (!collaboratorData.firstName || collaboratorData.firstName.trim().length < 2) {
+            throw new Error('El nombre debe tener al menos 2 caracteres');
+        }
+        if (!collaboratorData.lastName || collaboratorData.lastName.trim().length < 2) {
+            throw new Error('El apellido debe tener al menos 2 caracteres');
+        }
+        if (!collaboratorData.email || !this._validateEmail(collaboratorData.email)) {
+            throw new Error('Correo electrónico inválido');
+        }
+        if (!password || password.length < 6) {
+            throw new Error('La contraseña debe tener al menos 6 caracteres');
+        }
+
+        // Verificar si ya existe
+        const existing = await CollaboratorRepository.getByEmail(collaboratorData.email);
+        if (existing) {
+            throw new Error('Este correo ya está registrado');
+        }
+
+        // Registrar en Firebase
+        const result = await CollaboratorRepository.registerWithEmail(
+            collaboratorData.email.toLowerCase().trim(),
+            password,
+            {
+                firstName: collaboratorData.firstName.trim(),
+                lastName: collaboratorData.lastName.trim(),
+                photoURL: collaboratorData.photoURL || '',
+                role: ROLES.COLLABORATOR
+            }
+        );
+
+        console.log('✅ CollaboratorService.register - Resultado:', result);
+        
+        // Asegurar que devolvemos los datos correctamente
+        return {
+            user: result.user,
+            collaboratorData: result.collaboratorData,
+            session: new Collaborator(result.collaboratorData).summary
+        };
     },
 
     /**
@@ -65,7 +106,10 @@ export const CollaboratorService = {
         this._saveSession(collaboratorInstance.summary);
         this._dispatchAuthChange(collaboratorInstance.summary);
 
-        return result;
+        return {
+            ...result,
+            session: collaboratorInstance.summary
+        };
     },
 
     /**
@@ -109,7 +153,91 @@ export const CollaboratorService = {
 
     // ========== COLLABORATOR MANAGEMENT ==========
 
-    // ... (todos los demás métodos sin cambios)
+    /**
+     * Get all collaborators
+     */
+    async getCollaborators(filters = {}) {
+        const cacheKey = `collaborators_${JSON.stringify(filters)}`;
+        const cached = await CacheService.getCache(STORES.USERS, cacheKey);
+        if (cached) {
+            console.log('📦 Collaborators from cache');
+            return cached;
+        }
+
+        const collaborators = await CollaboratorRepository.getAll(filters);
+        await CacheService.setCache(STORES.USERS, cacheKey, collaborators, 300000);
+        return collaborators;
+    },
+
+    /**
+     * Get active collaborators
+     */
+    async getActiveCollaborators() {
+        return await this.getCollaborators({ isActive: true });
+    },
+
+    /**
+     * Get inactive collaborators
+     */
+    async getInactiveCollaborators() {
+        return await this.getCollaborators({ isActive: false });
+    },
+
+    /**
+     * Get collaborator by ID
+     */
+    async getCollaboratorById(id) {
+        if (!id) return null;
+        const cached = await CacheService.getCache(STORES.USERS, id);
+        if (cached) return cached;
+
+        const data = await CollaboratorRepository.getById(id);
+        if (data) {
+            await CacheService.setCache(STORES.USERS, id, data);
+        }
+        return data;
+    },
+
+    /**
+     * Update collaborator
+     */
+    async updateCollaborator(id, updateData) {
+        const result = await CollaboratorRepository.update(id, updateData);
+        await CacheService.deleteCacheItem(STORES.USERS, id);
+        await CacheService.clearCache(STORES.USERS);
+        return result;
+    },
+
+    /**
+     * Delete collaborator
+     */
+    async deleteCollaborator(id) {
+        const result = await CollaboratorRepository.delete(id);
+        await CacheService.deleteCacheItem(STORES.USERS, id);
+        await CacheService.clearCache(STORES.USERS);
+        return result;
+    },
+
+    /**
+     * Get collaborator count
+     */
+    async getCollaboratorCount(filters = {}) {
+        return await CollaboratorRepository.getCount(filters);
+    },
+
+    /**
+     * Activate collaborator
+     */
+    async activateCollaborator(id) {
+        return await this.updateCollaborator(id, { isActive: true });
+    },
+
+    /**
+     * Deactivate collaborator
+     */
+    async deactivateCollaborator(id) {
+        return await this.updateCollaborator(id, { isActive: false });
+    },
 
     // ========== PRIVATE METHODS ==========
 
@@ -118,18 +246,24 @@ export const CollaboratorService = {
         return re.test(email);
     },
 
-    // ✅ GUARDAR SESIÓN - USANDO CLAVE UNIFICADA
     _saveSession(collaboratorData) {
         localStorage.setItem(SESSION_KEY, JSON.stringify(collaboratorData));
     },
 
-    // ✅ OBTENER SESIÓN - USANDO CLAVE UNIFICADA
     _getSession() {
         const session = localStorage.getItem(SESSION_KEY);
-        return session ? JSON.parse(session) : null;
+        if (!session) return null;
+        try {
+            const data = JSON.parse(session);
+            if (data.role === ROLES.COLLABORATOR) {
+                return data;
+            }
+            return null;
+        } catch {
+            return null;
+        }
     },
 
-    // ✅ LIMPIAR SESIÓN
     _clearSession() {
         localStorage.removeItem(SESSION_KEY);
     },

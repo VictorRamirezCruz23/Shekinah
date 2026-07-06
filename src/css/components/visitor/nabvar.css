@@ -66,6 +66,26 @@
 }
 
 /* ============================================
+   ICONOS DE NAVEGACIÓN
+   ============================================ */
+
+.nav-icon {
+  font-size: 18px;
+  color: rgba(62, 146, 204, 0.6);
+  margin-right: 4px;
+  transition: color 0.3s ease;
+  vertical-align: middle;
+}
+
+.shekinah-nav-link:hover .nav-icon {
+  color: #7AC6E6;
+}
+
+.shekinah-nav-link.active .nav-icon {
+  color: #7AC6E6;
+}
+
+/* ============================================
    MENÚ HAMBURGUESA (visible solo en móvil)
    ============================================ */
 
@@ -104,6 +124,9 @@
   cursor: pointer;
   border: none;
   background: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
 }
 
 /* Línea decorativa debajo del link */
@@ -144,7 +167,7 @@
   font-size: 10px;
   font-weight: 700;
   color: rgba(62, 146, 204, 0.4);
-  margin-right: 4px;
+  margin-right: 2px;
   transition: color 0.3s ease;
 }
 
@@ -173,6 +196,7 @@
   overflow: hidden;
   cursor: pointer;
   transition: all 0.3s ease;
+  position: relative;
 }
 
 .shekinah-avatar:hover {
@@ -184,6 +208,137 @@
 .shekinah-avatar-icon {
   color: white;
   font-size: 24px;
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shekinah-avatar-img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  display: none;
+}
+
+/* ============================================
+   SALUDO DE USUARIO
+   ============================================ */
+
+.shekinah-user-greeting,
+.shekinah-mobile-user-greeting {
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  color: #7AC6E6;
+  padding: 4px 12px;
+  background: rgba(62, 146, 204, 0.1);
+  border-radius: 20px;
+  border: 1px solid rgba(62, 146, 204, 0.2);
+  transition: all 0.3s ease;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shekinah-user-greeting:hover,
+.shekinah-mobile-user-greeting:hover {
+  background: rgba(62, 146, 204, 0.2);
+}
+
+.shekinah-user-greeting .material-symbols-outlined,
+.shekinah-mobile-user-greeting .material-symbols-outlined {
+  font-size: 18px;
+  color: #7AC6E6;
+}
+
+/* ============================================
+   BOTÓN DE LOGOUT
+   ============================================ */
+
+.shekinah-logout-btn,
+.shekinah-mobile-logout-btn {
+  cursor: pointer;
+  background: none;
+  border: none;
+  font-family: 'Work Sans', sans-serif;
+  font-size: 14px;
+  font-weight: 500;
+  padding: 8px 16px;
+  border-radius: 8px;
+  transition: all 0.3s ease;
+  color: #ff6b6b !important;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.shekinah-logout-btn:hover,
+.shekinah-mobile-logout-btn:hover {
+  background: rgba(255, 107, 107, 0.1);
+  color: #ff4757 !important;
+}
+
+.shekinah-logout-btn::after,
+.shekinah-mobile-logout-btn::after {
+  display: none !important;
+}
+
+.shekinah-logout-btn .nav-icon,
+.shekinah-mobile-logout-btn .nav-icon {
+  color: #ff6b6b !important;
+  font-size: 18px;
+  margin-right: 2px;
+}
+
+.shekinah-logout-btn:hover .nav-icon,
+.shekinah-mobile-logout-btn:hover .nav-icon {
+  color: #ff4757 !important;
+}
+
+/* ============================================
+   ENLACES DE ADMIN Y COLLABORATOR
+   ============================================ */
+
+.shekinah-admin-link,
+.shekinah-mobile-admin-link {
+  color: #7AC6E6 !important;
+}
+
+.shekinah-admin-link:hover,
+.shekinah-mobile-admin-link:hover {
+  color: #a8ddf0 !important;
+}
+
+.shekinah-admin-link .nav-icon,
+.shekinah-mobile-admin-link .nav-icon {
+  color: rgba(122, 198, 230, 0.6) !important;
+}
+
+.shekinah-admin-link:hover .nav-icon,
+.shekinah-mobile-admin-link:hover .nav-icon {
+  color: #a8ddf0 !important;
+}
+
+.shekinah-collaborator-link,
+.shekinah-mobile-collaborator-link {
+  color: #7AC6E6 !important;
+}
+
+.shekinah-collaborator-link:hover,
+.shekinah-mobile-collaborator-link:hover {
+  color: #a8ddf0 !important;
+}
+
+.shekinah-collaborator-link .nav-icon,
+.shekinah-mobile-collaborator-link .nav-icon {
+  color: rgba(122, 198, 230, 0.6) !important;
+}
+
+.shekinah-collaborator-link:hover .nav-icon,
+.shekinah-mobile-collaborator-link:hover .nav-icon {
+  color: #a8ddf0 !important;
 }
 
 /* ============================================
@@ -220,7 +375,9 @@
   font-size: 18px;
   color: rgba(255, 255, 255, 0.8);
   padding: 8px 0;
-  display: block;
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .shekinah-mobile-nav .shekinah-nav-link:hover {
@@ -233,6 +390,15 @@
 
 .shekinah-mobile-nav .shekinah-nav-link.active::after {
   width: 40px;
+}
+
+.shekinah-mobile-nav .nav-icon {
+  font-size: 22px;
+  margin-right: 4px;
+}
+
+.shekinah-mobile-nav .nav-number {
+  font-size: 12px;
 }
 
 /* Overlay para cerrar menú */
@@ -297,6 +463,25 @@
     top: 70px;
     height: calc(100vh - 70px);
   }
+
+  /* Ajustes de iconos en móvil */
+  .shekinah-mobile-nav .nav-icon {
+    font-size: 20px;
+  }
+  
+  .shekinah-mobile-nav .shekinah-nav-link {
+    font-size: 16px;
+  }
+
+  .shekinah-user-greeting {
+    font-size: 12px;
+    padding: 2px 10px;
+  }
+  
+  .shekinah-logout-btn {
+    font-size: 12px;
+    padding: 4px 12px;
+  }
 }
 
 /* Móviles pequeños */
@@ -330,11 +515,26 @@
   }
 
   .shekinah-mobile-nav .shekinah-nav-link {
-    font-size: 16px;
+    font-size: 15px;
+  }
+
+  .shekinah-mobile-nav .nav-icon {
+    font-size: 18px;
   }
 
   .shekinah-menu-overlay {
     top: 60px;
     height: calc(100vh - 60px);
+  }
+}
+
+/* Pantallas grandes */
+@media (min-width: 1400px) {
+  .shekinah-header-container {
+    padding: 0 60px;
+  }
+  
+  .shekinah-main-nav {
+    gap: 40px;
   }
 }

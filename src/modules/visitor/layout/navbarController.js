@@ -1,13 +1,16 @@
 /* ========================================
    SHEKINAH NAVBAR CONTROLLER
-   Controlador del navbar con step indicators
+   Controlador del navbar con step indicators y autenticación
    ======================================== */
 
 let state = {
   isMenuOpen: false,
   isScrolled: false,
   isInitialized: false,
-  currentSlide: 0
+  currentSlide: 0,
+  isAuthenticated: false,
+  userRole: null,
+  userData: null
 };
 
 let elements = {};
@@ -27,9 +30,13 @@ export function initShekinahNavbar() {
       return;
     }
 
+    // Escuchar cambios de autenticación
+    setupAuthListener();
+    
     bindEvents();
     syncWithStepIndicators();
     handleScroll();
+    checkAuthState();
 
     state.isInitialized = true;
   }).catch(error => {
@@ -72,15 +79,247 @@ function cacheElements() {
     navMenu: document.getElementById('shekinahNavMenu'),
     mobileMenu: document.getElementById('shekinahMobileMenu'),
     navLinks: document.querySelectorAll('.shekinah-nav-link'),
+    homeNavLinks: document.querySelectorAll('.shekinah-home-link'),
     avatar: document.getElementById('shekinahUserAvatar'),
     body: document.body,
     brandTitle: document.querySelector('.shekinah-brand-title'),
-    stepDots: document.querySelectorAll('.step-dot')
+    stepDots: document.querySelectorAll('.step-dot'),
+    authActions: document.getElementById('shekinahAuthActions'),
+    mobileAuthActions: document.getElementById('shekinahMobileAuthActions')
   };
 }
 
 /* ========================================
-   VINCULA EVENTOS
+   CONFIGURAR LISTENER DE AUTENTICACIÓN
+   ======================================== */
+function setupAuthListener() {
+  document.addEventListener('auth:stateChanged', (e) => {
+    const userData = e.detail;
+    if (userData) {
+      state.isAuthenticated = true;
+      state.userRole = userData.role || 'collaborator';
+      state.userData = userData;
+    } else {
+      state.isAuthenticated = false;
+      state.userRole = null;
+      state.userData = null;
+    }
+    updateNavbarForAuth();
+  });
+
+  document.addEventListener('auth:logout', () => {
+    state.isAuthenticated = false;
+    state.userRole = null;
+    state.userData = null;
+    updateNavbarForAuth();
+  });
+}
+
+/* ========================================
+   VERIFICAR ESTADO DE AUTENTICACIÓN AL INICIAR
+   ======================================== */
+async function checkAuthState() {
+  try {
+    const { AuthService } = await import('../../../services/authService.js');
+    const user = AuthService.getCurrentUser();
+    if (user) {
+      state.isAuthenticated = true;
+      state.userRole = user.role || 'collaborator';
+      state.userData = user;
+    }
+    updateNavbarForAuth();
+  } catch (error) {
+    console.warn('⚠️ No se pudo verificar autenticación:', error);
+  }
+}
+
+/* ========================================
+   ACTUALIZAR NAVBAR SEGÚN AUTENTICACIÓN
+   ======================================== */
+function updateNavbarForAuth() {
+  if (!elements.navbar) return;
+
+  const isLoggedIn = state.isAuthenticated;
+  const role = state.userRole;
+
+  const homeLinks = elements.navbar.querySelectorAll('.shekinah-home-link');
+  const mobileHomeLinks = elements.navbar.querySelectorAll('.shekinah-mobile-home-link');
+
+  const authButtons = elements.navbar.querySelectorAll('.shekinah-auth-btn');
+  const userGreeting = elements.navbar.querySelector('.shekinah-user-greeting');
+  const adminLinks = elements.navbar.querySelectorAll('.shekinah-admin-link');
+  const collaboratorLinks = elements.navbar.querySelectorAll('.shekinah-collaborator-link');
+  const logoutBtn = elements.navbar.querySelector('.shekinah-logout-btn');
+  const avatar = elements.navbar.querySelector('.shekinah-avatar');
+  const avatarIcon = elements.navbar.querySelector('.shekinah-avatar-icon');
+  const avatarImg = elements.navbar.querySelector('.shekinah-avatar-img');
+
+  if (isLoggedIn) {
+    homeLinks.forEach(link => link.style.display = 'none');
+    mobileHomeLinks.forEach(link => link.style.display = 'none');
+
+    authButtons.forEach(btn => btn.style.display = 'none');
+
+    if (userGreeting) {
+      const name = state.userData?.firstName || state.userData?.fullName || 'Usuario';
+      userGreeting.innerHTML = `
+        <span class="material-symbols-outlined" style="font-size: 18px; margin-right: 6px;">account_circle</span>
+        ${name}
+      `;
+      userGreeting.style.display = 'flex';
+    }
+
+    if (role === 'admin' || role === 'super_admin') {
+      adminLinks.forEach(link => link.style.display = 'flex');
+      collaboratorLinks.forEach(link => link.style.display = 'none');
+    } else if (role === 'collaborator') {
+      collaboratorLinks.forEach(link => link.style.display = 'flex');
+      adminLinks.forEach(link => link.style.display = 'none');
+    } else {
+      adminLinks.forEach(link => link.style.display = 'none');
+      collaboratorLinks.forEach(link => link.style.display = 'none');
+    }
+
+    if (logoutBtn) {
+      logoutBtn.style.display = 'flex';
+      logoutBtn.removeEventListener('click', handleLogout);
+      logoutBtn.addEventListener('click', handleLogout);
+    }
+
+    if (avatar) {
+      const initials = state.userData?.initials || 'U';
+      const photoURL = state.userData?.photoURL;
+      
+      if (photoURL) {
+        if (avatarImg) {
+          avatarImg.src = photoURL;
+          avatarImg.style.display = 'block';
+        }
+        if (avatarIcon) avatarIcon.style.display = 'none';
+      } else {
+        if (avatarIcon) {
+          avatarIcon.textContent = initials;
+          avatarIcon.style.display = 'flex';
+          avatarIcon.style.fontSize = '16px';
+          avatarIcon.style.fontWeight = '600';
+          avatarIcon.style.color = '#7AC6E6';
+        }
+        if (avatarImg) avatarImg.style.display = 'none';
+      }
+    }
+
+  } else {
+    homeLinks.forEach(link => link.style.display = 'flex');
+    mobileHomeLinks.forEach(link => link.style.display = 'flex');
+
+    authButtons.forEach(btn => btn.style.display = 'none');
+    
+    if (userGreeting) userGreeting.style.display = 'none';
+    
+    adminLinks.forEach(link => link.style.display = 'none');
+    collaboratorLinks.forEach(link => link.style.display = 'none');
+    
+    if (logoutBtn) logoutBtn.style.display = 'none';
+
+    if (avatar) {
+      if (avatarIcon) {
+        avatarIcon.textContent = 'person';
+        avatarIcon.style.display = 'flex';
+        avatarIcon.style.fontSize = '24px';
+        avatarIcon.style.fontWeight = '400';
+        avatarIcon.style.color = 'white';
+      }
+      if (avatarImg) avatarImg.style.display = 'none';
+    }
+  }
+
+  updateMobileMenu();
+}
+
+/* ========================================
+   ACTUALIZAR MENÚ MÓVIL
+   ======================================== */
+function updateMobileMenu() {
+  if (!elements.mobileMenu) return;
+
+  const isLoggedIn = state.isAuthenticated;
+  const role = state.userRole;
+
+  const mobileHomeLinks = elements.mobileMenu.querySelectorAll('.shekinah-mobile-home-link');
+  const mobileAuthButtons = elements.mobileMenu.querySelectorAll('.shekinah-mobile-auth-btn');
+  const mobileUserGreeting = elements.mobileMenu.querySelector('.shekinah-mobile-user-greeting');
+  const mobileAdminLinks = elements.mobileMenu.querySelectorAll('.shekinah-mobile-admin-link');
+  const mobileCollabLinks = elements.mobileMenu.querySelectorAll('.shekinah-mobile-collaborator-link');
+  const mobileLogoutBtn = elements.mobileMenu.querySelector('.shekinah-mobile-logout-btn');
+
+  if (isLoggedIn) {
+    mobileHomeLinks.forEach(link => link.style.display = 'none');
+
+    mobileAuthButtons.forEach(btn => btn.style.display = 'none');
+    
+    if (mobileUserGreeting) {
+      const name = state.userData?.firstName || state.userData?.fullName || 'Usuario';
+      mobileUserGreeting.innerHTML = `
+        <span class="material-symbols-outlined" style="font-size: 20px; margin-right: 8px;">account_circle</span>
+        ${name}
+      `;
+      mobileUserGreeting.style.display = 'flex';
+    }
+
+    if (role === 'admin' || role === 'super_admin') {
+      mobileAdminLinks.forEach(link => link.style.display = 'flex');
+      mobileCollabLinks.forEach(link => link.style.display = 'none');
+    } else if (role === 'collaborator') {
+      mobileCollabLinks.forEach(link => link.style.display = 'flex');
+      mobileAdminLinks.forEach(link => link.style.display = 'none');
+    } else {
+      mobileAdminLinks.forEach(link => link.style.display = 'none');
+      mobileCollabLinks.forEach(link => link.style.display = 'none');
+    }
+
+    if (mobileLogoutBtn) {
+      mobileLogoutBtn.style.display = 'flex';
+      mobileLogoutBtn.removeEventListener('click', handleLogout);
+      mobileLogoutBtn.addEventListener('click', handleLogout);
+    }
+
+  } else {
+    mobileHomeLinks.forEach(link => link.style.display = 'flex');
+
+    mobileAuthButtons.forEach(btn => btn.style.display = 'none');
+    
+    if (mobileUserGreeting) mobileUserGreeting.style.display = 'none';
+    mobileAdminLinks.forEach(link => link.style.display = 'none');
+    mobileCollabLinks.forEach(link => link.style.display = 'none');
+    if (mobileLogoutBtn) mobileLogoutBtn.style.display = 'none';
+  }
+}
+
+/* ========================================
+   MANEJAR LOGOUT
+   ======================================== */
+async function handleLogout(e) {
+  e.preventDefault();
+  
+  try {
+    const { AuthService } = await import('../../../services/authService.js');
+    await AuthService.logout();
+    
+    state.isAuthenticated = false;
+    state.userRole = null;
+    state.userData = null;
+    
+    document.dispatchEvent(new CustomEvent('auth:logout'));
+    
+    // ✅ USAR window.location.href para navegar
+    window.location.href = '/';
+  } catch (error) {
+    console.error('❌ Error al cerrar sesión:', error);
+  }
+}
+
+/* ========================================
+   VINCULA EVENTOS - SIMPLIFICADO
    ======================================== */
 function bindEvents() {
   // Menu movil
@@ -93,10 +332,16 @@ function bindEvents() {
     elements.menuToggle.addEventListener('click', toggleMobileMenu);
   }
 
-  // Scroll - animacion de cambio de color
+  // Avatar click
+  if (elements.avatar) {
+    elements.avatar.removeEventListener('click', handleAvatarClick);
+    elements.avatar.addEventListener('click', handleAvatarClick);
+  }
+
+  // Scroll
   window.addEventListener('scroll', handleScroll, { passive: true });
 
-  // Sincronizar con step indicators - USANDO requestAnimationFrame
+  // Sincronizar con step indicators
   let rafId = null;
   const syncHandler = () => {
     if (rafId) cancelAnimationFrame(rafId);
@@ -111,7 +356,7 @@ function bindEvents() {
     container.addEventListener('scroll', syncHandler, { passive: true });
   }
 
-  // Cerrar menu al hacer clic en enlaces
+  // ✅ SIMPLIFICADO: Manejar clics en TODOS los enlaces del navbar
   if (elements.navLinks) {
     elements.navLinks.forEach(link => {
       link.removeEventListener('click', handleNavClick);
@@ -119,7 +364,7 @@ function bindEvents() {
     });
   }
 
-  // Click en el logo para ir al inicio
+  // Click en el logo
   if (elements.brandTitle) {
     elements.brandTitle.addEventListener('click', () => {
       goToSlide(0);
@@ -132,7 +377,7 @@ function bindEvents() {
   // Evento resize
   window.addEventListener('resize', handleResize);
 
-  // Escuchar cambios de slide desde el homeController
+  // Escuchar cambios de slide
   document.addEventListener('slide:changed', (e) => {
     if (e.detail && e.detail.index !== undefined) {
       state.currentSlide = e.detail.index;
@@ -143,13 +388,54 @@ function bindEvents() {
 }
 
 /* ========================================
+   MANEJAR CLICK EN ENLACES DEL NAV - SIMPLIFICADO
+   ======================================== */
+function handleNavClick(e) {
+  const link = e.currentTarget;
+  
+  // Si tiene href y no es un botón de slide
+  const href = link.getAttribute('href');
+  if (href && href !== '#' && href !== '') {
+    e.preventDefault();
+    // ✅ SIMPLE: Usar window.location.href
+    window.location.href = href;
+    closeMobileMenu();
+    return;
+  }
+  
+  // Si tiene data-nav (slides del home)
+  const slideIndex = parseInt(link.dataset.nav);
+  if (!isNaN(slideIndex)) {
+    e.preventDefault();
+    goToSlide(slideIndex);
+  }
+}
+
+/* ========================================
+   MANEJAR CLICK EN AVATAR
+   ======================================== */
+function handleAvatarClick(e) {
+  e.preventDefault();
+  
+  if (!state.isAuthenticated) {
+    // ✅ SIMPLE: Usar window.location.href
+    window.location.href = '/iniciarSesion';
+    return;
+  }
+  
+  if (state.userRole === 'admin' || state.userRole === 'super_admin') {
+    window.location.href = '/dashboard';
+  } else if (state.userRole === 'collaborator') {
+    window.location.href = '/asistencia';
+  } else {
+    window.location.href = '/';
+  }
+}
+
+/* ========================================
    SINCRONIZAR CON STEP INDICATORS
    ======================================== */
 function syncWithStepIndicators() {
-  const container = document.getElementById('scrollContainer');
-  if (!container) return;
-
-  // Obtener el slide actual desde el homeController
   // Usamos el evento slide:changed para mantener sincronizado
 }
 
@@ -165,39 +451,21 @@ function updateStepDots(index) {
 }
 
 /* ========================================
-   NAVEGACIÓN A SLIDE - MEJORADA
+   NAVEGACIÓN A SLIDE
    ======================================== */
 function goToSlide(index) {
-  // Validar que el índice existe
   const totalSlides = elements.stepDots.length || 5;
   if (index < 0 || index >= totalSlides) return;
 
-  // Disparar evento para el homeController
   const event = new CustomEvent('navigate:toSlide', { 
     detail: { index: index } 
   });
   document.dispatchEvent(event);
 
-  // Actualizar estado local
   state.currentSlide = index;
   updateActiveNavLink(index);
   updateStepDots(index);
   closeMobileMenu();
-}
-
-
-/* ========================================
-   MANEJA CLICK EN ENLACES DEL NAV
-   ======================================== */
-function handleNavClick(e) {
-  e.preventDefault();
-  
-  const link = e.currentTarget;
-  const slideIndex = parseInt(link.dataset.nav);
-  
-  if (!isNaN(slideIndex)) {
-    goToSlide(slideIndex);
-  }
 }
 
 /* ========================================
@@ -305,6 +573,7 @@ export function reinitializeShekinahNavbar() {
   bindEvents();
   syncWithStepIndicators();
   handleScroll();
+  checkAuthState();
 }
 
 /* ========================================
