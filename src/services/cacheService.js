@@ -8,8 +8,8 @@ const DB_VERSION = 1;
 
 export const STORES = {
     USERS: 'users',
-    ADMINS: 'admins', // ✅ AGREGADO
-    // Agrega más stores según necesites
+    ADMINS: 'admins',
+    ASISTENCIAS: 'asistencias', // ✅ AGREGADO
 };
 
 let db = null;
@@ -40,19 +40,21 @@ async function initDB() {
         request.onupgradeneeded = (event) => {
             const database = event.target.result;
 
-            // Create Users store
             if (!database.objectStoreNames.contains(STORES.USERS)) {
                 database.createObjectStore(STORES.USERS, { keyPath: 'id' });
                 console.log('📦 Store created:', STORES.USERS);
             }
 
-            // Create Admins store
             if (!database.objectStoreNames.contains(STORES.ADMINS)) {
                 database.createObjectStore(STORES.ADMINS, { keyPath: 'id' });
                 console.log('📦 Store created:', STORES.ADMINS);
             }
 
-            // ✅ Puedes agregar más stores aquí según necesites
+            // ✅ AGREGADO: Store para asistencias
+            if (!database.objectStoreNames.contains(STORES.ASISTENCIAS)) {
+                database.createObjectStore(STORES.ASISTENCIAS, { keyPath: 'id' });
+                console.log('📦 Store created:', STORES.ASISTENCIAS);
+            }
         };
     });
 }
@@ -177,8 +179,12 @@ export async function clearUserCache() {
     return await clearCache(STORES.USERS);
 }
 
-export async function clearAdminCache() { // ✅ AGREGADO
+export async function clearAdminCache() {
     return await clearCache(STORES.ADMINS);
+}
+
+export async function clearAsistenciaCache() { // ✅ AGREGADO
+    return await clearCache(STORES.ASISTENCIAS);
 }
 
 export async function getCacheSize(storeName) {
@@ -242,7 +248,8 @@ export const CacheService = {
     clearCache,
     clearAllCache,
     clearUserCache,
-    clearAdminCache, // ✅ AGREGADO
+    clearAdminCache,
+    clearAsistenciaCache, // ✅ AGREGADO
     getCacheSize,
     deleteCacheItem,
     hasCache,

@@ -1,13 +1,13 @@
 /* ========================================
    ASISTENCIA REPOSITORY - Firebase CRUD operations
-   Solo se encarga de comunicarse con la base de datos
+   SOLO COMUNICACIÓN CON LA BASE DE DATOS
    ======================================== */
 
-import { db, auth } from '../../config/firebaseConfig.js';
+import { db } from '../../config/firebaseConfig.js';
 import { 
     collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
     query, where, orderBy, limit, getCountFromServer,
-    Timestamp
+    addDoc
 } from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
 
 const ASISTENCIAS_COLLECTION = 'asistencias';
@@ -17,11 +17,16 @@ export const AsistenciaRepository = {
 
     /**
      * Guardar una asistencia nueva en Firestore
+     * Usa addDoc para generar ID automáticamente
      */
     async save(asistenciaData) {
-        const asistenciaRef = doc(db, ASISTENCIAS_COLLECTION, asistenciaData.id);
-        await setDoc(asistenciaRef, asistenciaData);
-        return { id: asistenciaData.id, ...asistenciaData };
+        // Eliminar el id si existe para que Firestore lo genere
+        const { id, ...dataWithoutId } = asistenciaData;
+        
+        const docRef = await addDoc(collection(db, ASISTENCIAS_COLLECTION), dataWithoutId);
+        const docSnap = await getDoc(docRef);
+        
+        return { id: docSnap.id, ...docSnap.data() };
     },
 
     // ========== READ ==========
@@ -67,6 +72,14 @@ export const AsistenciaRepository = {
         // Filtro por estado
         if (options.status) {
             constraints.push(where('status', '==', options.status));
+        }
+        
+        // Filtro por fecha (rango)
+        if (options.startDate) {
+            constraints.push(where('createdAt', '>=', options.startDate));
+        }
+        if (options.endDate) {
+            constraints.push(where('createdAt', '<=', options.endDate));
         }
         
         // Ordenar

@@ -4,6 +4,7 @@ import { initCreateCollaborator } from '../modules/admin/createCollaborator/crea
 import { homeAdminController } from '../modules/admin/home/homeAdminController.js';
 import { initCreateAdmin } from '../modules/admin/createAdmin/createAdminController.js';
 import { asistenciaController } from '../modules/collaborator/asistencia/asistenciaController.js';
+import { adminAsistenciasController } from '../modules/admin/adminAsistencias/adminAsistenciasController.js';
 
 export const routes = {
 
@@ -36,4 +37,14 @@ export const routes = {
         view: "/modules/collaborator/asistencia/asistencia.html",
         controller: asistenciaController,
     },
+
+
+    "/asistencias": {
+        view: "/modules/admin/adminAsistencias/adminAsistencias.html",
+        controller: adminAsistenciasController,
+    },
+
+
+
+
 };

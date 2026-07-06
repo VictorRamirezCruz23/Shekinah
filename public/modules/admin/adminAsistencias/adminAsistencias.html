@@ -1,0 +1,132 @@
+<!-- ========================================================
+     FILE: modules/admin/asistencias/adminAsistencias.html
+     SHEKINAH - Panel de Administración de Asistencias
+     ======================================================== -->
+
+<div class="admin-asistencias-page">
+    <!-- Planeta 3D de fondo -->
+    <div id="admin-asistencias-three-canvas" class="admin-asistencias-planet-container"></div>
+    <div class="admin-asistencias-glow"></div>
+
+    <!-- Contenido principal -->
+    <div class="admin-asistencias-wrapper">
+        
+        <!-- Header -->
+        <div class="admin-asistencias-header">
+            <div>
+                <h1 class="admin-asistencias-title">📋 Gestión de Asistencias</h1>
+                <p class="admin-asistencias-subtitle">Visualiza y gestiona todas las asistencias registradas</p>
+            </div>
+            <div class="admin-asistencias-header-actions">
+                <button class="admin-asistencias-refresh-btn" id="refreshBtn">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Actualizar
+                </button>
+            </div>
+        </div>
+
+        <!-- Tarjetas de resumen -->
+        <div class="admin-asistencias-stats-grid">
+            <div class="admin-asistencias-stat-card">
+                <div class="admin-asistencias-stat-icon">
+                    <span class="material-symbols-outlined">event_note</span>
+                </div>
+                <div class="admin-asistencias-stat-info">
+                    <h3>Total Asistencias</h3>
+                    <p class="admin-asistencias-stat-number" id="statTotal">0</p>
+                </div>
+            </div>
+            <div class="admin-asistencias-stat-card">
+                <div class="admin-asistencias-stat-icon" style="background: rgba(46, 213, 115, 0.12); color: #2ed573;">
+                    <span class="material-symbols-outlined">check_circle</span>
+                </div>
+                <div class="admin-asistencias-stat-info">
+                    <h3>Activas (Abiertas)</h3>
+                    <p class="admin-asistencias-stat-number" id="statAbiertas">0</p>
+                </div>
+            </div>
+            <div class="admin-asistencias-stat-card">
+                <div class="admin-asistencias-stat-icon" style="background: rgba(255, 107, 107, 0.12); color: #ff6b6b;">
+                    <span class="material-symbols-outlined">cancel</span>
+                </div>
+                <div class="admin-asistencias-stat-info">
+                    <h3>Cerradas</h3>
+                    <p class="admin-asistencias-stat-number" id="statCerradas">0</p>
+                </div>
+            </div>
+            <div class="admin-asistencias-stat-card">
+                <div class="admin-asistencias-stat-icon" style="background: rgba(255, 165, 0, 0.12); color: #ffa500;">
+                    <span class="material-symbols-outlined">people</span>
+                </div>
+                <div class="admin-asistencias-stat-info">
+                    <h3>Colaboradores</h3>
+                    <p class="admin-asistencias-stat-number" id="statColaboradores">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="admin-asistencias-filters">
+            <div class="admin-asistencias-filter-group">
+                <label>Estado:</label>
+                <select id="filterStatus" class="admin-asistencias-filter-select">
+                    <option value="all">Todos</option>
+                    <option value="abierta">Activas</option>
+                    <option value="cerrada">Cerradas</option>
+                </select>
+            </div>
+            <div class="admin-asistencias-filter-group">
+                <label>Buscar:</label>
+                <input type="text" id="filterSearch" class="admin-asistencias-filter-input" placeholder="Nombre o email...">
+            </div>
+            <div class="admin-asistencias-filter-group">
+                <label>Fecha desde:</label>
+                <input type="date" id="filterDateFrom" class="admin-asistencias-filter-input">
+            </div>
+            <div class="admin-asistencias-filter-group">
+                <label>Fecha hasta:</label>
+                <input type="date" id="filterDateTo" class="admin-asistencias-filter-input">
+            </div>
+        </div>
+
+        <!-- Tabla de asistencias -->
+        <div class="admin-asistencias-table-card shekinah-glass-card">
+            <div class="admin-asistencias-table-header">
+                <h3>Registro de Asistencias</h3>
+                <span class="admin-asistencias-table-count" id="tableCount">0 registros</span>
+            </div>
+            <div class="admin-asistencias-table-wrapper">
+                <table class="admin-asistencias-table">
+                    <thead>
+                        <tr>
+                            <th>Colaborador</th>
+                            <th>Fecha</th>
+                            <th>Entrada</th>
+                            <th>Salida</th>
+                            <th>Duración</th>
+                            <th>Ubicación</th>
+                            <th>Estado</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="asistenciasTableBody">
+                        <!-- Los datos se cargan con JavaScript -->
+                        <tr>
+                            <td colspan="8" class="admin-asistencias-loading">Cargando asistencias...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <!-- Paginación -->
+            <div class="admin-asistencias-pagination">
+                <button class="admin-asistencias-pagination-btn" id="prevPage" disabled>
+                    <span class="material-symbols-outlined">chevron_left</span>
+                </button>
+                <span class="admin-asistencias-pagination-info" id="paginationInfo">Página 1 de 1</span>
+                <button class="admin-asistencias-pagination-btn" id="nextPage" disabled>
+                    <span class="material-symbols-outlined">chevron_right</span>
+                </button>
+            </div>
+        </div>
+    </div>
+</div>

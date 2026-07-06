@@ -1,5 +1,6 @@
 /* FILE: asistenciaController.js */
 /* SHEKINAH - Controlador para la página de Asistencia */
+/* ESCUCHA EL HTML, MANEJA EVENTOS Y LLAMA AL SERVICE */
 
 import { AsistenciaService } from '../../../services/asistenciaService.js';
 
@@ -16,7 +17,6 @@ let refreshInterval = null;
 export async function asistenciaController() {
     console.log('🏠 Inicializando Asistencia Controller...');
     
-    // Verificar sesión
     const session = localStorage.getItem('shekinahSession');
     if (!session) {
         window.location.href = '/iniciarSesion';
@@ -27,28 +27,17 @@ export async function asistenciaController() {
         currentUser = JSON.parse(session);
         console.log('👤 Usuario:', currentUser);
 
-        // Si es admin, redirigir al dashboard
         if (currentUser.role === 'admin' || currentUser.role === 'super_admin') {
             window.location.href = '/dashboard';
             return;
         }
 
-        // Esperar a que el DOM esté listo
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        // Inicializar planeta 3D
         initAsistenciaPlanet();
-
-        // Cargar datos del usuario
         loadUserData();
-
-        // Cargar estado de asistencia
         await loadAsistenciaState();
-
-        // Iniciar actualización automática
         startAutoRefresh();
-
-        // Inicializar eventos
         initAsistenciaEvents();
 
         console.log('✅ Asistencia Controller inicializado correctamente');
@@ -258,18 +247,22 @@ async function loadAsistenciaState() {
     if (!currentUser || !currentUser.id) return;
 
     try {
-        // Verificar si tiene asistencia activa
+        console.log('🔍 Buscando asistencia activa para:', currentUser.id);
+        
         const active = await AsistenciaService.getActiveAsistencia(currentUser.id);
+        
+        console.log('📋 Asistencia activa encontrada:', active);
         
         if (active) {
             activeAsistencia = active;
             updateUIWithActiveAsistencia(active);
+            console.log('✅ UI actualizada con asistencia activa');
         } else {
             activeAsistencia = null;
             updateUIWithNoAsistencia();
+            console.log('✅ UI actualizada sin asistencia');
         }
 
-        // Cargar historial
         await loadHistorial();
 
     } catch (error) {
@@ -289,7 +282,6 @@ function updateUIWithActiveAsistencia(asistencia) {
         badge.innerHTML = `<span class="material-symbols-outlined">check_circle</span> Asistencia activa`;
     }
 
-    // Entrada
     const entryTime = document.getElementById('asistenciaEntryTime');
     if (entryTime && asistencia.entryTime) {
         const date = new Date(asistencia.entryTime);
@@ -300,13 +292,11 @@ function updateUIWithActiveAsistencia(asistencia) {
         });
     }
 
-    // Salida
     const exitTime = document.getElementById('asistenciaExitTime');
     if (exitTime) {
         exitTime.textContent = '--:--:--';
     }
 
-    // Ubicación
     const locationInfo = document.getElementById('asistenciaLocationInfo');
     const locationText = document.getElementById('asistenciaLocationText');
     const accuracyText = document.getElementById('asistenciaAccuracyText');
@@ -322,7 +312,6 @@ function updateUIWithActiveAsistencia(asistencia) {
         }
     }
 
-    // Duración
     const durationEl = document.getElementById('asistenciaDuration');
     if (durationEl) {
         if (asistencia.entryTime) {
@@ -337,7 +326,6 @@ function updateUIWithActiveAsistencia(asistencia) {
         }
     }
 
-    // Botones
     const btnEntry = document.getElementById('asistenciaBtnEntry');
     const btnExit = document.getElementById('asistenciaBtnExit');
     
@@ -417,7 +405,6 @@ async function loadHistorial() {
             `;
         }).join('');
 
-        // Actualizar resumen
         updateResumen(historial);
 
     } catch (error) {
@@ -440,7 +427,7 @@ function updateResumen(historial) {
 }
 
 // ========================================================
-// AUTO REFRESH (cada 30 segundos)
+// AUTO REFRESH
 // ========================================================
 
 function startAutoRefresh() {
@@ -450,7 +437,7 @@ function startAutoRefresh() {
         if (activeAsistencia) {
             await loadAsistenciaState();
         }
-    }, 30000); // 30 segundos
+    }, 30000);
 }
 
 // ========================================================
@@ -458,13 +445,11 @@ function startAutoRefresh() {
 // ========================================================
 
 function initAsistenciaEvents() {
-    // Botón de entrada
     const btnEntry = document.getElementById('asistenciaBtnEntry');
     if (btnEntry) {
         btnEntry.addEventListener('click', handleOpenAsistencia);
     }
 
-    // Botón de salida
     const btnExit = document.getElementById('asistenciaBtnExit');
     if (btnExit) {
         btnExit.addEventListener('click', handleCloseAsistencia);
@@ -483,11 +468,22 @@ async function handleOpenAsistencia() {
     const originalText = btn.innerHTML;
 
     try {
-        // Mostrar estado de carga
         btn.innerHTML = `<span class="loader-spinner"></span> Obteniendo ubicación...`;
         btn.disabled = true;
 
-        // Abrir asistencia
+        console.log('🔍 Verificando asistencia activa antes de abrir...');
+        const existingActive = await AsistenciaService.getActiveAsistencia(currentUser.id);
+        console.log('📋 Asistencia activa existente:', existingActive);
+        
+        if (existingActive) {
+            console.log('⚠️ Ya existe una asistencia activa, actualizando UI...');
+            activeAsistencia = existingActive;
+            updateUIWithActiveAsistencia(existingActive);
+            showToast('⚠️ Ya tienes una asistencia activa');
+            return;
+        }
+
+        console.log('🚀 Intentando abrir nueva asistencia...');
         const result = await AsistenciaService.openAsistencia(currentUser, {
             requireLocation: true
         });
@@ -495,7 +491,6 @@ async function handleOpenAsistencia() {
         console.log('✅ Asistencia abierta:', result);
         activeAsistencia = result;
 
-        // Actualizar UI
         updateUIWithActiveAsistencia(result);
         await loadHistorial();
 
@@ -503,7 +498,14 @@ async function handleOpenAsistencia() {
 
     } catch (error) {
         console.error('❌ Error al abrir asistencia:', error);
-        showToast(`❌ ${error.message || 'Error al registrar asistencia'}`);
+        
+        if (error.message && error.message.includes('ya está abierta')) {
+            console.log('🔄 Refrescando estado de asistencia...');
+            await loadAsistenciaState();
+            showToast('⚠️ Ya tenías una asistencia activa. Se ha actualizado la pantalla.');
+        } else {
+            showToast(`❌ ${error.message || 'Error al registrar asistencia'}`);
+        }
     } finally {
         btn.innerHTML = originalText;
         btn.disabled = false;
@@ -523,17 +525,14 @@ async function handleCloseAsistencia() {
     const originalText = btn.innerHTML;
 
     try {
-        // Mostrar estado de carga
         btn.innerHTML = `<span class="loader-spinner"></span> Cerrando...`;
         btn.disabled = true;
 
-        // Cerrar asistencia
         const result = await AsistenciaService.closeAsistencia(currentUser.id);
 
         console.log('✅ Asistencia cerrada:', result);
         activeAsistencia = null;
 
-        // Actualizar UI
         updateUIWithNoAsistencia();
         await loadHistorial();
 

@@ -1,5 +1,6 @@
 /* ========================================
    ASISTENCIA MODEL - Shekinah Attendance Data Structure
+   SOLO ATRIBUTOS Y MÉTODOS DEL OBJETO
    ======================================== */
 
 export const ASISTENCIA_STATUS = {
@@ -26,17 +27,17 @@ export class Asistencia {
         };
         
         // Fechas
-        this.entryTime = data.entryTime || null; // ISO string
-        this.exitTime = data.exitTime || null; // ISO string
+        this.entryTime = data.entryTime || null;
+        this.exitTime = data.exitTime || null;
         
-        // Estado
-        this.status = data.status || ASISTENCIA_STATUS.ABIERTA;
+        // ✅ Estado: por defecto 'cerrada' para nuevas instancias
+        this.status = data.status || ASISTENCIA_STATUS.CERRADA;
         
         // Metadata
         this.createdAt = data.createdAt || new Date().toISOString();
         this.updatedAt = data.updatedAt || null;
         
-        // Notas adicionales (opcional)
+        // Notas adicionales
         this.notes = data.notes || '';
         
         // Dispositivo/Información adicional
@@ -109,7 +110,7 @@ export class Asistencia {
         };
     }
 
-    // ========== METHODS ==========
+    // ========== MÉTODOS DEL OBJETO ==========
 
     /**
      * Abrir asistencia (hora de entrada)
@@ -178,7 +179,7 @@ export class Asistencia {
         return this;
     }
 
-    // ========== VALIDATIONS ==========
+    // ========== VALIDACIONES DEL OBJETO ==========
 
     validateForOpen() {
         const errors = [];
@@ -216,6 +217,9 @@ export class Asistencia {
 
     // ========== CONVERTERS ==========
 
+    /**
+     * ✅ Convertir a objeto para Firestore (NO incluye el ID)
+     */
     toFirestore() {
         return {
             collaboratorId: this.collaboratorId,

@@ -1,6 +1,6 @@
 /* ========================================
    ASISTENCIA SERVICE - Business Logic & Validations
-   Todas las reglas de negocio y validaciones
+   TODAS LAS REGLAS DE NEGOCIO Y VALIDACIONES
    ======================================== */
 
 import { Asistencia, ASISTENCIA_STATUS } from '../classes/asistenciaModel.js';
@@ -12,8 +12,7 @@ export const AsistenciaService = {
     // ========== GEOLOCALIZACIÓN ==========
 
     /**
-     * Obtener ubicación actual del usuario usando la API de Geolocalización
-     * @returns {Promise<Object>} - { latitude, longitude, accuracy }
+     * Obtener ubicación actual del usuario
      */
     async getCurrentLocation() {
         return new Promise((resolve, reject) => {
@@ -60,14 +59,10 @@ export const AsistenciaService = {
     },
 
     /**
-     * Obtener dirección aproximada desde coordenadas (usando API de geocodificación inversa)
-     * @param {number} latitude - Latitud
-     * @param {number} longitude - Longitud
-     * @returns {Promise<string>} - Dirección aproximada
+     * Obtener dirección desde coordenadas (geocodificación inversa)
      */
     async getAddressFromCoords(latitude, longitude) {
         try {
-            // Usamos Nominatim (OpenStreetMap) - gratuito, sin API key
             const response = await fetch(
                 `https://nominatim.openstreetmap.org/reverse?lat=${latitude}&lon=${longitude}&format=json&lang=es`,
                 {
@@ -129,7 +124,6 @@ export const AsistenciaService = {
                 locationData.longitude = coords.longitude;
                 locationData.accuracy = coords.accuracy;
                 
-                // Obtener dirección (opcional, puede fallar silenciosamente)
                 try {
                     const address = await this.getAddressFromCoords(coords.latitude, coords.longitude);
                     locationData.address = address;
@@ -150,6 +144,7 @@ export const AsistenciaService = {
             collaboratorName: collaboratorData.fullName || `${collaboratorData.firstName} ${collaboratorData.lastName}`.trim(),
             collaboratorEmail: collaboratorData.email,
             location: locationData,
+            status: ASISTENCIA_STATUS.CERRADA,
             deviceInfo: {
                 userAgent: navigator.userAgent || '',
                 platform: navigator.platform || '',
@@ -165,8 +160,11 @@ export const AsistenciaService = {
         // Abrir (marcar entrada)
         asistencia.open(locationData);
 
-        // Guardar en Firestore
+        // Guardar en Firestore (el repository genera el ID)
         const result = await AsistenciaRepository.save(asistencia.toFirestore());
+
+        // Asignar el ID generado a la instancia
+        asistencia.id = result.id;
 
         return {
             id: result.id,
@@ -244,9 +242,7 @@ export const AsistenciaService = {
         return data.map(item => new Asistencia(item));
     },
 
-    /**
-     * Obtener todas las asistencias (para admin)
-     */
+    // ✅ NUEVO: Obtener todas las asistencias (para admin)
     async getAllAsistencias(options = {}) {
         const data = await AsistenciaRepository.getAll(options);
         return data.map(item => new Asistencia(item));
@@ -269,7 +265,6 @@ export const AsistenciaService = {
             throw new Error('ID de asistencia es requerido');
         }
 
-        // Obtener ubicación actual
         const coords = await this.getCurrentLocation();
         const address = await this.getAddressFromCoords(coords.latitude, coords.longitude);
 
@@ -303,7 +298,7 @@ export const AsistenciaService = {
     // ========== ADMIN OPERATIONS ==========
 
     /**
-     * Obtener todas las asistencias (admin)
+     * Obtener todas las asistencias (admin) - ✅ MÉTODO ADICIONAL CON ALIAS
      */
     async getAdminAsistencias(filters = {}) {
         const data = await AsistenciaRepository.getAll(filters);
