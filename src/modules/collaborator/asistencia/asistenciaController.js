@@ -15,8 +15,6 @@ let refreshInterval = null;
 // ========================================================
 
 export async function asistenciaController() {
-    console.log('🏠 Inicializando Asistencia Controller...');
-    
     const session = localStorage.getItem('shekinahSession');
     if (!session) {
         window.location.href = '/iniciarSesion';
@@ -25,7 +23,6 @@ export async function asistenciaController() {
 
     try {
         currentUser = JSON.parse(session);
-        console.log('👤 Usuario:', currentUser);
 
         if (currentUser.role === 'admin' || currentUser.role === 'super_admin') {
             window.location.href = '/dashboard';
@@ -40,10 +37,8 @@ export async function asistenciaController() {
         startAutoRefresh();
         initAsistenciaEvents();
 
-        console.log('✅ Asistencia Controller inicializado correctamente');
-
     } catch (error) {
-        console.error('❌ Error inicializando asistencia:', error);
+        console.error('Error inicializando asistencia:', error);
         showToast('Error al cargar la página de asistencia');
     }
 }
@@ -71,7 +66,7 @@ function loadThreeJs() {
         createAsistenciaGlobe();
     };
     script.onerror = () => {
-        console.warn('⚠️ Three.js no pudo cargarse para asistencia');
+        console.warn('Three.js no pudo cargarse para asistencia');
     };
     document.head.appendChild(script);
 }
@@ -83,7 +78,7 @@ function createAsistenciaGlobe() {
     container.innerHTML = '';
 
     if (typeof THREE === 'undefined') {
-        console.warn('⚠️ Three.js no disponible para asistencia');
+        console.warn('Three.js no disponible para asistencia');
         return;
     }
 
@@ -247,26 +242,20 @@ async function loadAsistenciaState() {
     if (!currentUser || !currentUser.id) return;
 
     try {
-        console.log('🔍 Buscando asistencia activa para:', currentUser.id);
-        
         const active = await AsistenciaService.getActiveAsistencia(currentUser.id);
-        
-        console.log('📋 Asistencia activa encontrada:', active);
         
         if (active) {
             activeAsistencia = active;
             updateUIWithActiveAsistencia(active);
-            console.log('✅ UI actualizada con asistencia activa');
         } else {
             activeAsistencia = null;
             updateUIWithNoAsistencia();
-            console.log('✅ UI actualizada sin asistencia');
         }
 
         await loadHistorial();
 
     } catch (error) {
-        console.error('❌ Error cargando estado de asistencia:', error);
+        console.error('Error cargando estado de asistencia:', error);
         showToast('Error al cargar el estado de asistencia');
     }
 }
@@ -408,7 +397,7 @@ async function loadHistorial() {
         updateResumen(historial);
 
     } catch (error) {
-        console.error('❌ Error cargando historial:', error);
+        console.error('Error cargando historial:', error);
     }
 }
 
@@ -471,40 +460,81 @@ async function handleOpenAsistencia() {
         btn.innerHTML = `<span class="loader-spinner"></span> Obteniendo ubicación...`;
         btn.disabled = true;
 
-        console.log('🔍 Verificando asistencia activa antes de abrir...');
         const existingActive = await AsistenciaService.getActiveAsistencia(currentUser.id);
-        console.log('📋 Asistencia activa existente:', existingActive);
         
         if (existingActive) {
-            console.log('⚠️ Ya existe una asistencia activa, actualizando UI...');
             activeAsistencia = existingActive;
             updateUIWithActiveAsistencia(existingActive);
-            showToast('⚠️ Ya tienes una asistencia activa');
+            await Swal.fire({
+                icon: 'info',
+                title: 'Asistencia activa',
+                text: 'Ya tienes una asistencia activa registrada.',
+                confirmButtonText: 'Entendido',
+                timer: 3000,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             return;
         }
 
-        console.log('🚀 Intentando abrir nueva asistencia...');
         const result = await AsistenciaService.openAsistencia(currentUser, {
             requireLocation: true
         });
 
-        console.log('✅ Asistencia abierta:', result);
         activeAsistencia = result;
-
         updateUIWithActiveAsistencia(result);
         await loadHistorial();
 
-        showToast('✅ Asistencia registrada exitosamente');
+        await Swal.fire({
+            icon: 'success',
+            title: 'Asistencia registrada',
+            html: `
+                <div style="text-align:center; padding:4px 0;">
+                    <span class="material-symbols-outlined" style="font-size:2.8rem; color:var(--shekinah-accent-light, #7AC6E6); margin-bottom:6px; display:block;">
+                        login
+                    </span>
+                    <p style="color:var(--shekinah-accent-light, #7AC6E6); font-weight:600; font-size:0.95rem; margin-bottom:4px;">
+                        Entrada registrada
+                    </p>
+                    <p style="color:rgba(255,255,255,0.5); font-size:0.75rem; margin-bottom:4px;">
+                        Hora: ${new Date(result.entryTime).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                    </p>
+                </div>
+            `,
+            confirmButtonText: 'Continuar',
+            timer: 3000,
+            timerProgressBar: true,
+            customClass: {
+                popup: 'swal2-popup'
+            }
+        });
 
     } catch (error) {
-        console.error('❌ Error al abrir asistencia:', error);
+        console.error('Error al abrir asistencia:', error);
         
         if (error.message && error.message.includes('ya está abierta')) {
-            console.log('🔄 Refrescando estado de asistencia...');
             await loadAsistenciaState();
-            showToast('⚠️ Ya tenías una asistencia activa. Se ha actualizado la pantalla.');
+            Swal.fire({
+                icon: 'info',
+                title: 'Asistencia activa',
+                text: 'Ya tenías una asistencia activa. Se ha actualizado la pantalla.',
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
         } else {
-            showToast(`❌ ${error.message || 'Error al registrar asistencia'}`);
+            Swal.fire({
+                icon: 'error',
+                title: 'Error al registrar',
+                text: error.message || 'Error al registrar asistencia',
+                confirmButtonText: 'Intentar de nuevo',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
         }
     } finally {
         btn.innerHTML = originalText;
@@ -530,17 +560,45 @@ async function handleCloseAsistencia() {
 
         const result = await AsistenciaService.closeAsistencia(currentUser.id);
 
-        console.log('✅ Asistencia cerrada:', result);
         activeAsistencia = null;
-
         updateUIWithNoAsistencia();
         await loadHistorial();
 
-        showToast('✅ Asistencia cerrada exitosamente');
+        await Swal.fire({
+            icon: 'success',
+            title: 'Asistencia cerrada',
+            html: `
+                <div style="text-align:center; padding:4px 0;">
+                    <span class="material-symbols-outlined" style="font-size:2.8rem; color:var(--shekinah-accent-light, #7AC6E6); margin-bottom:6px; display:block;">
+                        logout
+                    </span>
+                    <p style="color:var(--shekinah-accent-light, #7AC6E6); font-weight:600; font-size:0.95rem; margin-bottom:4px;">
+                        Salida registrada
+                    </p>
+                    <p style="color:rgba(255,255,255,0.5); font-size:0.75rem; margin-bottom:4px;">
+                        Hora: ${new Date(result.exitTime).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit', second: '2-digit' })}
+                    </p>
+                </div>
+            `,
+            confirmButtonText: 'Continuar',
+            timer: 3000,
+            timerProgressBar: true,
+            customClass: {
+                popup: 'swal2-popup'
+            }
+        });
 
     } catch (error) {
-        console.error('❌ Error al cerrar asistencia:', error);
-        showToast(`❌ ${error.message || 'Error al cerrar asistencia'}`);
+        console.error('Error al cerrar asistencia:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error al cerrar',
+            text: error.message || 'Error al cerrar asistencia',
+            confirmButtonText: 'Intentar de nuevo',
+            customClass: {
+                popup: 'swal2-popup'
+            }
+        });
     } finally {
         btn.innerHTML = originalText;
         btn.disabled = false;

@@ -8,6 +8,15 @@ import { AsistenciaRepository } from '../repositories/asistenciaRepository.js';
 
 export { ASISTENCIA_STATUS };
 
+// ✅ NUEVO: Función helper para comparar si dos fechas son el mismo día
+function isSameDay(date1, date2) {
+    const d1 = new Date(date1);
+    const d2 = new Date(date2);
+    return d1.getFullYear() === d2.getFullYear() &&
+           d1.getMonth() === d2.getMonth() &&
+           d1.getDate() === d2.getDate();
+}
+
 export const AsistenciaService = {
     // ========== GEOLOCALIZACIÓN ==========
 
@@ -100,13 +109,30 @@ export const AsistenciaService = {
             throw new Error('Datos del colaborador son requeridos');
         }
 
-        // Verificar si ya tiene una asistencia activa
+        // ✅ NUEVO: Verificar si ya tiene asistencia registrada HOY
+        const hasTodayAsistencia = await AsistenciaRepository.hasAsistenciaToday(
+            collaboratorData.id
+        );
+        
+        if (hasTodayAsistencia) {
+            throw new Error('⚠️ Ya registraste tu asistencia hoy. El límite es 1 asistencia por día.');
+        }
+
+        // Verificar si ya tiene una asistencia activa (abierta)
         const activeAsistencia = await AsistenciaRepository.getActiveAsistenciaByCollaborator(
             collaboratorData.id
         );
         
         if (activeAsistencia) {
-            throw new Error('Ya tienes una asistencia activa. Debes cerrarla antes de abrir una nueva.');
+            // Si tiene activa, verificar si es de hoy o de ayer (por si quedó abierta)
+            if (!isSameDay(activeAsistencia.createdAt, new Date())) {
+                // Si es de un día anterior, forzar cierre automático
+                console.log('🔄 Cerrando asistencia de días anteriores automáticamente...');
+                await this.closeAsistencia(collaboratorData.id);
+                // Continuamos con la apertura
+            } else {
+                throw new Error('Ya tienes una asistencia activa. Debes cerrarla antes de abrir una nueva.');
+            }
         }
 
         // ========== OBTENER UBICACIÓN ==========
@@ -253,6 +279,23 @@ export const AsistenciaService = {
      */
     async hasActiveAsistencia(collaboratorId) {
         return await AsistenciaRepository.hasActiveAsistencia(collaboratorId);
+    },
+
+    // ✅ NUEVO: Obtener la asistencia del día actual
+    /**
+     * Obtener la asistencia del día actual
+     */
+    async getAsistenciaToday(collaboratorId) {
+        if (!collaboratorId) return null;
+        const data = await AsistenciaRepository.getAsistenciaToday(collaboratorId);
+        return data ? new Asistencia(data) : null;
+    },
+
+    /**
+     * Verificar si ya tiene asistencia hoy
+     */
+    async hasAsistenciaToday(collaboratorId) {
+        return await AsistenciaRepository.hasAsistenciaToday(collaboratorId);
     },
 
     // ========== UPDATE ==========

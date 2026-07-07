@@ -25,3 +25,4 @@
 
 @import url('./pages/collaborator/asistencia/asistencia.css');
 @import url('./pages/admin/adminAsistencias/adminAsistencias.css');
+@import url('./components/sweetAlerts.css');

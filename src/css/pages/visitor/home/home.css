@@ -1157,3 +1157,97 @@ body {
         transform: translateY(0);
     }
 }
+
+/* ========================================================
+   FIX: CONTACTO - EVITAR QUE LAS TARJETAS SE ESTIREN
+   ======================================================== */
+
+/* ⭐ Contenedor principal - que no fuerce alturas */
+.slide-content[data-slide="4"] .contact-container {
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* ⭐ Grid - que no se estire más de lo debido */
+.slide-content[data-slide="4"] .contact-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 24px;
+    width: 100%;
+    margin: 10px 0;
+    align-items: start;  /* ← CLAVE: evita que las tarjetas se estiren */
+}
+
+/* ⭐ Tarjetas - altura AUTOMÁTICA, no forzada */
+.slide-content[data-slide="4"] .contact-card {
+    background: var(--shekinah-bg-stat, rgba(2,43,58,0.5));
+    backdrop-filter: blur(8px);
+    border: 1px solid var(--shekinah-border-soft, rgba(62,146,204,0.08));
+    border-radius: var(--shekinah-radius-lg, 12px);
+    padding: 24px 22px 20px;
+    transition: var(--shekinah-transition-base, 0.3s ease);
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    
+    /* ⭐⭐⭐ CLAVE: altura automática, NO se estira */
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    
+    width: 100%;
+}
+
+/* ⭐ Asegurar que el contenido interno no fuerce altura */
+.slide-content[data-slide="4"] .contact-card * {
+    max-height: none !important;
+    height: auto !important;
+}
+
+/* ========================================================
+   RESPONSIVE - CONTACTO (Solo las tarjetas)
+   ======================================================== */
+
+/* Tablets */
+@media (max-width: 1024px) {
+    .slide-content[data-slide="4"] .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 16px;
+    }
+    
+    .slide-content[data-slide="4"] .contact-card {
+        padding: 18px 16px 16px;
+    }
+}
+
+/* Móviles grandes */
+@media (max-width: 768px) {
+    .slide-content[data-slide="4"] .contact-grid {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    
+    .slide-content[data-slide="4"] .contact-card {
+        padding: 14px 14px 12px;
+        border-radius: 8px;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+}
+
+/* Móviles pequeños (≤ 480px) - una columna */
+@media (max-width: 550px) {
+    .slide-content[data-slide="4"] .contact-grid {
+        grid-template-columns: 1fr !important;  /* ← una columna en móvil */
+        gap: 10px;
+    }
+    
+    .slide-content[data-slide="4"] .contact-card {
+        padding: 12px 12px 10px;
+        height: auto !important;
+        min-height: 0 !important;
+    }
+}

@@ -28,7 +28,7 @@ function loadThreeJs() {
         createAdminGlobe();
     };
     script.onerror = () => {
-        console.warn('⚠️ Three.js no pudo cargarse para crear administrador');
+        console.warn('Three.js no pudo cargarse para crear administrador');
     };
     document.head.appendChild(script);
 }
@@ -40,13 +40,10 @@ function createAdminGlobe() {
     container.innerHTML = '';
 
     if (typeof THREE === 'undefined') {
-        console.warn('⚠️ Three.js no disponible para crear administrador');
+        console.warn('Three.js no disponible para crear administrador');
         return;
     }
 
-    // ========================================================
-    // ESCENA
-    // ========================================================
     const scene = new THREE.Scene();
     scene.background = null;
 
@@ -62,9 +59,6 @@ function createAdminGlobe() {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // ========================================================
-    // LUCES
-    // ========================================================
     const ambient = new THREE.AmbientLight(0x1a4763, 0.4);
     scene.add(ambient);
 
@@ -80,15 +74,11 @@ function createAdminGlobe() {
     backLight.position.set(0, 1, -3);
     scene.add(backLight);
 
-    // ========================================================
-    // GRUPO DEL PLANETA
-    // ========================================================
     const earthGroup = new THREE.Group();
     scene.add(earthGroup);
 
     const geo = new THREE.SphereGeometry(1, 128, 128);
 
-    // Océano
     const oceanMat = new THREE.MeshStandardMaterial({
         color: 0x0a2a3a,
         emissive: 0x031a22,
@@ -99,7 +89,6 @@ function createAdminGlobe() {
     const ocean = new THREE.Mesh(geo, oceanMat);
     earthGroup.add(ocean);
 
-    // Tierra
     const loader = new THREE.TextureLoader();
     const landMap = loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
     const landMat = new THREE.MeshStandardMaterial({
@@ -114,7 +103,6 @@ function createAdminGlobe() {
     land.scale.set(1.002, 1.002, 1.002);
     earthGroup.add(land);
 
-    // Wireframe sutil
     const wireMat = new THREE.MeshBasicMaterial({
         color: 0x2a6a8a,
         wireframe: true,
@@ -125,7 +113,6 @@ function createAdminGlobe() {
     wire.scale.set(1.008, 1.008, 1.008);
     earthGroup.add(wire);
 
-    // Nubes
     const cloudTex = loader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
     const cloudMat = new THREE.MeshPhongMaterial({
         map: cloudTex,
@@ -137,7 +124,6 @@ function createAdminGlobe() {
     const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 96), cloudMat);
     earthGroup.add(clouds);
 
-    // Anillo decorativo
     const ringPts = [];
     for (let i = 0; i <= 360; i += 6) {
         const rad = i * Math.PI / 180;
@@ -148,7 +134,6 @@ function createAdminGlobe() {
     const ring = new THREE.LineLoop(ringGeo, ringMat);
     earthGroup.add(ring);
 
-    // Anillo 2
     const ring2Pts = [];
     for (let i = 0; i <= 360; i += 5) {
         const rad = i * Math.PI / 180;
@@ -159,9 +144,6 @@ function createAdminGlobe() {
     const ring2 = new THREE.LineLoop(ring2Geo, ring2Mat);
     earthGroup.add(ring2);
 
-    // ========================================================
-    // ESTRELLAS
-    // ========================================================
     const starGeo = new THREE.BufferGeometry();
     const starCount = 1800;
     const positions = new Float32Array(starCount * 3);
@@ -180,9 +162,6 @@ function createAdminGlobe() {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // ========================================================
-    // ANIMACIÓN
-    // ========================================================
     let autoRotationSpeed = 0.0012;
 
     const resizeHandler = () => {
@@ -245,7 +224,6 @@ function getDOMRefs() {
         toggleConfirm: document.getElementById('createAdminToggleConfirm'),
         loginBtn: document.getElementById('createAdminLoginBtn'),
         
-        // Avatar
         avatar: document.getElementById('createAdminAvatar'),
         avatarPreview: document.getElementById('createAdminAvatarPreview'),
         avatarPlaceholder: document.getElementById('createAdminAvatarPlaceholder'),
@@ -326,7 +304,7 @@ function showError(DOM, message) {
 function showSuccess(DOM, message) {
     if (!DOM.success) return;
     DOM.success.style.display = 'flex';
-    DOM.successMessage.textContent = message || '¡Administrador registrado exitosamente!';
+    DOM.successMessage.textContent = message || 'Administrador registrado exitosamente';
     if (DOM.error) DOM.error.style.display = 'none';
 }
 
@@ -372,7 +350,7 @@ function resetForm(DOM) {
 
 function setupAvatar(DOM) {
     if (!DOM.photoInput) {
-        console.warn('⚠️ photoInput no encontrado, omitiendo setupAvatar');
+        console.warn('photoInput no encontrado, omitiendo setupAvatar');
         return;
     }
 
@@ -383,6 +361,15 @@ function setupAvatar(DOM) {
         const validation = validations.photo(file);
         if (!validation.valid) {
             showError(DOM, validation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Formato no soportado',
+                text: validation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             DOM.photoInput.value = '';
             return;
         }
@@ -443,7 +430,7 @@ function setupPasswordToggles(DOM) {
 }
 
 // ========================================================
-// REGISTRO DE ADMINISTRADOR
+// REGISTRO DE ADMINISTRADOR - CON SWEETALERT
 // ========================================================
 
 function handleSubmit(DOM) {
@@ -453,9 +440,6 @@ function handleSubmit(DOM) {
         if (state.isSubmitting) return;
         hideMessages(DOM);
 
-        // ========================================================
-        // 1. RECOLECTAR DATOS
-        // ========================================================
         const formData = {
             firstName: DOM.firstName?.value?.trim() || '',
             lastName: DOM.lastName?.value?.trim() || '',
@@ -468,13 +452,18 @@ function handleSubmit(DOM) {
             photoDataURL: state.photoDataURL
         };
 
-        // ========================================================
-        // 2. VALIDAR CAMPOS
-        // ========================================================
-        
         const firstNameValidation = validations.firstName(formData.firstName);
         if (!firstNameValidation.valid) {
             showError(DOM, firstNameValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Nombre requerido',
+                text: firstNameValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.firstName) DOM.firstName.focus();
             return;
         }
@@ -482,6 +471,15 @@ function handleSubmit(DOM) {
         const lastNameValidation = validations.lastName(formData.lastName);
         if (!lastNameValidation.valid) {
             showError(DOM, lastNameValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Apellido requerido',
+                text: lastNameValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.lastName) DOM.lastName.focus();
             return;
         }
@@ -489,6 +487,15 @@ function handleSubmit(DOM) {
         const emailValidation = validations.email(formData.email);
         if (!emailValidation.valid) {
             showError(DOM, emailValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Correo inválido',
+                text: emailValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.email) DOM.email.focus();
             return;
         }
@@ -496,6 +503,15 @@ function handleSubmit(DOM) {
         const passwordValidation = validations.password(formData.password);
         if (!passwordValidation.valid) {
             showError(DOM, passwordValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Contraseña muy corta',
+                text: passwordValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.password) DOM.password.focus();
             return;
         }
@@ -503,6 +519,15 @@ function handleSubmit(DOM) {
         const confirmValidation = validations.confirmPassword(formData.confirmPassword, formData.password);
         if (!confirmValidation.valid) {
             showError(DOM, confirmValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Contraseñas no coinciden',
+                text: confirmValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.confirmPassword) DOM.confirmPassword.focus();
             return;
         }
@@ -510,14 +535,19 @@ function handleSubmit(DOM) {
         const termsValidation = validations.terms(formData.terms);
         if (!termsValidation.valid) {
             showError(DOM, termsValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Términos requeridos',
+                text: termsValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.terms) DOM.terms.focus();
             return;
         }
 
-        // ========================================================
-        // 3. ENVIAR REGISTRO
-        // ========================================================
-        
         setLoading(DOM, true);
 
         try {
@@ -532,20 +562,46 @@ function handleSubmit(DOM) {
             };
 
             const result = await AdminService.register(adminData, formData.password);
-            
-            console.log('✅ Administrador registrado exitosamente:', result);
 
-            showSuccess(DOM, `¡Administrador ${formData.firstName} ${formData.lastName} registrado exitosamente!`);
+            showSuccess(DOM, `Administrador ${formData.firstName} ${formData.lastName} registrado exitosamente`);
             state.isSuccess = true;
+
+            await Swal.fire({
+                icon: 'success',
+                title: 'Registro exitoso',
+                html: `
+                    <div style="text-align:center; padding:4px 0;">
+                        <span class="material-symbols-outlined" style="font-size:2.8rem; color:var(--shekinah-accent-light, #7AC6E6); margin-bottom:6px; display:block;">
+                            admin_panel_settings
+                        </span>
+                        <p style="color:var(--shekinah-accent-light, #7AC6E6); font-weight:600; font-size:0.95rem; margin-bottom:4px;">
+                            ${formData.firstName} ${formData.lastName}
+                        </p>
+                        <p style="color:rgba(255,255,255,0.5); font-size:0.75rem; margin-bottom:4px;">
+                            <span style="display:inline-block; background:rgba(62,146,204,0.1); padding:2px 12px; border-radius:20px; border:1px solid rgba(62,146,204,0.1);">
+                                Administrador
+                            </span>
+                        </p>
+                        <p style="color:rgba(255,255,255,0.3); font-size:0.65rem; margin-top:6px;">
+                            ${formData.email}
+                        </p>
+                    </div>
+                `,
+                confirmButtonText: 'Ir al Dashboard',
+                timer: 4000,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
 
             setTimeout(() => {
                 resetForm(DOM);
-                // Redirigir al dashboard después de 3 segundos
                 window.location.href = '/dashboard';
-            }, 3000);
+            }, 500);
 
         } catch (error) {
-            console.error('❌ Error al registrar administrador:', error);
+            console.error('Error al registrar administrador:', error);
             
             let errorMessage = error.message || 'Error al registrar el administrador';
             
@@ -558,6 +614,17 @@ function handleSubmit(DOM) {
             }
             
             showError(DOM, errorMessage);
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de registro',
+                text: errorMessage,
+                confirmButtonText: 'Intentar de nuevo',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
+            
         } finally {
             setLoading(DOM, false);
         }
@@ -589,38 +656,44 @@ function setupNavigation(DOM) {
 // ========================================================
 
 export function initCreateAdmin() {
-    // Esperar a que el DOM esté listo
+    document.documentElement.style.overflow = 'auto';
+    document.body.style.overflow = 'auto';
+    
+    const app = document.getElementById('app');
+    if (app) {
+        app.style.height = 'auto';
+        app.style.overflow = 'visible';
+        app.style.minHeight = '100vh';
+    }
+    
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+        mainContent.style.height = 'auto';
+        mainContent.style.overflow = 'visible';
+        mainContent.style.minHeight = 'calc(100vh - 80px)';
+    }
+
     const DOM = getDOMRefs();
     
     if (!DOM.form) {
-        console.warn('⚠️ Formulario no encontrado, esperando DOM...');
+        console.warn('Formulario no encontrado, esperando DOM...');
         setTimeout(() => {
             const newDOM = getDOMRefs();
             if (newDOM.form) {
                 initCreateAdmin();
             } else {
-                console.error('❌ Formulario no encontrado después de reintentar');
+                console.error('Formulario no encontrado después de reintentar');
             }
         }, 100);
         return;
     }
 
-    // Inicializar planeta 3D
     initCreateAdminPlanet();
-
-    // Configurar avatar
     setupAvatar(DOM);
-
-    // Configurar toggles de contraseña
     setupPasswordToggles(DOM);
-
-    // Configurar navegación
     setupNavigation(DOM);
-
-    // Configurar evento del formulario
     DOM.form.addEventListener('submit', handleSubmit(DOM));
 
-    // Validaciones en tiempo real
     if (DOM.firstName) {
         DOM.firstName.addEventListener('blur', () => {
             const validation = validations.firstName(DOM.firstName.value);
@@ -634,8 +707,6 @@ export function initCreateAdmin() {
             DOM.email.style.borderColor = (!validation.valid && DOM.email.value) ? '#ff6b6b' : '';
         });
     }
-
-    console.log('✅ CreateAdmin inicializado');
 }
 
 // ========================================================

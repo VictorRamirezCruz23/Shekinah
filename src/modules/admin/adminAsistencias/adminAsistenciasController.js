@@ -15,13 +15,10 @@ const ITEMS_PER_PAGE = 10;
 // ========================================================
 
 export async function adminAsistenciasController() {
-    console.log('🏠 Inicializando Panel de Administración de Asistencias...');
-    
-    // ⭐ FORZAR SCROLL en esta página
+    // Forzar scroll en esta página
     document.documentElement.style.overflow = 'auto';
     document.body.style.overflow = 'auto';
     
-    // Asegurar que el contenedor #app permita scroll
     const app = document.getElementById('app');
     if (app) {
         app.style.height = 'auto';
@@ -29,7 +26,6 @@ export async function adminAsistenciasController() {
         app.style.minHeight = '100vh';
     }
     
-    // Asegurar que el main-content permita scroll
     const mainContent = document.querySelector('.main-content');
     if (mainContent) {
         mainContent.style.height = 'auto';
@@ -37,7 +33,6 @@ export async function adminAsistenciasController() {
         mainContent.style.minHeight = 'calc(100vh - 80px)';
     }
     
-    // Verificar sesión
     const session = localStorage.getItem('shekinahSession');
     if (!session) {
         window.location.href = '/iniciarSesion';
@@ -46,30 +41,20 @@ export async function adminAsistenciasController() {
 
     try {
         const userData = JSON.parse(session);
-        console.log('👤 Usuario:', userData);
 
-        // Verificar que sea admin
         if (userData.role !== 'admin' && userData.role !== 'super_admin') {
             window.location.href = '/asistencia';
             return;
         }
 
-        // Esperar a que el DOM esté listo
         await new Promise(resolve => setTimeout(resolve, 100));
 
-        // Inicializar planeta 3D
         initAdminAsistenciasPlanet();
-
-        // Cargar datos
         await loadAsistencias();
-
-        // Inicializar eventos
         initAdminAsistenciasEvents();
 
-        console.log('✅ Panel de Administración de Asistencias inicializado correctamente');
-
     } catch (error) {
-        console.error('❌ Error inicializando panel:', error);
+        console.error('Error inicializando panel:', error);
         showToast('Error al cargar el panel de asistencias');
     }
 }
@@ -97,7 +82,7 @@ function loadThreeJs() {
         createAdminAsistenciasGlobe();
     };
     script.onerror = () => {
-        console.warn('⚠️ Three.js no pudo cargarse para admin asistencias');
+        console.warn('Three.js no pudo cargarse para admin asistencias');
     };
     document.head.appendChild(script);
 }
@@ -109,7 +94,7 @@ function createAdminAsistenciasGlobe() {
     container.innerHTML = '';
 
     if (typeof THREE === 'undefined') {
-        console.warn('⚠️ Three.js no disponible para admin asistencias');
+        console.warn('Three.js no disponible para admin asistencias');
         return;
     }
 
@@ -265,24 +250,19 @@ async function loadAsistencias() {
     }
 
     try {
-        // Obtener todas las asistencias
         const asistencias = await AsistenciaService.getAllAsistencias({
             order: 'desc',
-            limit: 100 // Límite para no saturar
+            limit: 100
         });
 
-        console.log(`📋 ${asistencias.length} asistencias cargadas`);
         asistenciasData = asistencias;
         filteredData = [...asistenciasData];
 
-        // Actualizar estadísticas
         updateStats(asistenciasData);
-
-        // Aplicar filtros y renderizar
         applyFilters();
 
     } catch (error) {
-        console.error('❌ Error cargando asistencias:', error);
+        console.error('Error cargando asistencias:', error);
         if (tbody) {
             tbody.innerHTML = `<tr><td colspan="8" class="admin-asistencias-empty">Error al cargar las asistencias</td></tr>`;
         }
@@ -299,7 +279,6 @@ function updateStats(data) {
     const abiertas = data.filter(a => a.isOpen).length;
     const cerradas = data.filter(a => a.isClosed).length;
     
-    // Colaboradores únicos
     const colaboradores = new Set(data.map(a => a.collaboratorId));
     const totalColaboradores = colaboradores.size;
 
@@ -320,12 +299,10 @@ function applyFilters() {
     const dateTo = document.getElementById('filterDateTo')?.value;
 
     filteredData = asistenciasData.filter(item => {
-        // Filtro por estado
         if (statusFilter !== 'all' && item.status !== statusFilter) {
             return false;
         }
 
-        // Filtro por búsqueda (nombre o email)
         if (searchFilter) {
             const name = (item.collaboratorName || '').toLowerCase();
             const email = (item.collaboratorEmail || '').toLowerCase();
@@ -334,7 +311,6 @@ function applyFilters() {
             }
         }
 
-        // Filtro por fecha desde
         if (dateFrom) {
             const itemDate = item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : '';
             if (itemDate < dateFrom) {
@@ -342,7 +318,6 @@ function applyFilters() {
             }
         }
 
-        // Filtro por fecha hasta
         if (dateTo) {
             const itemDate = item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : '';
             if (itemDate > dateTo) {
@@ -353,10 +328,8 @@ function applyFilters() {
         return true;
     });
 
-    // Actualizar contador
     document.getElementById('tableCount').textContent = `${filteredData.length} registros`;
 
-    // Resetear a página 1 y renderizar
     currentPage = 1;
     renderTable();
 }
@@ -468,7 +441,7 @@ function updatePagination() {
 }
 
 // ========================================================
-// ACCIONES
+// ACCIONES - CON SWEETALERT
 // ========================================================
 
 window.viewAsistenciaDetail = function(id) {
@@ -482,37 +455,112 @@ window.viewAsistenciaDetail = function(id) {
     const exitDate = item.exitTime ? new Date(item.exitTime).toLocaleString('es-MX') : '--';
     const location = item.location?.address || `${item.location?.latitude || '--'}, ${item.location?.longitude || '--'}`;
 
-    const message = `DETALLE DE ASISTENCIA\n━━━━━━━━━━━━━━━━━━━━━━\nColaborador: ${item.collaboratorName || 'Sin nombre'}\nEmail: ${item.collaboratorEmail || '--'}\nFecha entrada: ${entryDate}\nFecha salida: ${exitDate}\nDuración: ${item.duration || '--'}\nUbicación: ${location}\nEstado: ${item.isOpen ? 'Activa' : 'Cerrada'}`;
-    
-    alert(message);
+    Swal.fire({
+        icon: 'info',
+        title: 'Detalle de Asistencia',
+        html: `
+            <div style="text-align:left; font-size:0.85rem; line-height:1.8;">
+                <p><strong>Colaborador:</strong> ${item.collaboratorName || 'Sin nombre'}</p>
+                <p><strong>Email:</strong> ${item.collaboratorEmail || '--'}</p>
+                <p><strong>Fecha entrada:</strong> ${entryDate}</p>
+                <p><strong>Fecha salida:</strong> ${exitDate}</p>
+                <p><strong>Duración:</strong> ${item.duration || '--'}</p>
+                <p><strong>Ubicación:</strong> ${location}</p>
+                <p><strong>Estado:</strong> ${item.isOpen ? 'Activa' : 'Cerrada'}</p>
+            </div>
+        `,
+        confirmButtonText: 'Cerrar',
+        customClass: {
+            popup: 'swal2-popup'
+        }
+    });
 };
 
 window.closeAsistenciaAdmin = async function(id) {
-    if (!confirm('¿Estás seguro de que deseas cerrar esta asistencia?')) return;
+    const result = await Swal.fire({
+        icon: 'question',
+        title: 'Cerrar asistencia',
+        text: '¿Estás seguro de que deseas cerrar esta asistencia?',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, cerrar',
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true,
+        customClass: {
+            popup: 'swal2-popup'
+        }
+    });
+
+    if (!result.isConfirmed) return;
 
     try {
-        const result = await AsistenciaService.closeAsistencia(
-            asistenciasData.find(a => a.id === id)?.collaboratorId
-        );
+        const collaboratorId = asistenciasData.find(a => a.id === id)?.collaboratorId;
+        const closeResult = await AsistenciaService.closeAsistencia(collaboratorId);
         
-        if (result) {
-            showToast('Asistencia cerrada exitosamente');
+        if (closeResult) {
+            await Swal.fire({
+                icon: 'success',
+                title: 'Asistencia cerrada',
+                text: 'La asistencia ha sido cerrada exitosamente',
+                timer: 2000,
+                timerProgressBar: true,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             await loadAsistencias();
         }
     } catch (error) {
-        console.error('❌ Error cerrando asistencia:', error);
-        showToast(`Error: ${error.message || 'Error al cerrar asistencia'}`);
+        console.error('Error cerrando asistencia:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: error.message || 'Error al cerrar asistencia',
+            confirmButtonText: 'Intentar de nuevo',
+            customClass: {
+                popup: 'swal2-popup'
+            }
+        });
     }
 };
 
 window.deleteAsistenciaAdmin = async function(id) {
-    if (!confirm('¿Estás seguro de que deseas eliminar esta asistencia? Esta acción no se puede deshacer.')) return;
+    const result = await Swal.fire({
+        icon: 'warning',
+        title: 'Eliminar asistencia',
+        text: '¿Estás seguro de que deseas eliminar esta asistencia? Esta acción no se puede deshacer.',
+        showCancelButton: true,
+        confirmButtonText: 'Sí, eliminar',
+        cancelButtonText: 'Cancelar',
+        reverseButtons: true,
+        customClass: {
+            popup: 'swal2-popup'
+        }
+    });
+
+    if (!result.isConfirmed) return;
 
     try {
-        showToast('Función de eliminación disponible próximamente');
+        Swal.fire({
+            icon: 'info',
+            title: 'Función en desarrollo',
+            text: 'La función de eliminación estará disponible próximamente',
+            confirmButtonText: 'Entendido',
+            customClass: {
+                popup: 'swal2-popup'
+            }
+        });
     } catch (error) {
-        console.error('❌ Error eliminando asistencia:', error);
-        showToast(`Error: ${error.message || 'Error al eliminar asistencia'}`);
+        console.error('Error eliminando asistencia:', error);
+        Swal.fire({
+            icon: 'error',
+            title: 'Error',
+            text: error.message || 'Error al eliminar asistencia',
+            confirmButtonText: 'Intentar de nuevo',
+            customClass: {
+                popup: 'swal2-popup'
+            }
+        });
     }
 };
 
@@ -521,7 +569,6 @@ window.deleteAsistenciaAdmin = async function(id) {
 // ========================================================
 
 function initAdminAsistenciasEvents() {
-    // Botón de actualizar
     const refreshBtn = document.getElementById('refreshBtn');
     if (refreshBtn) {
         refreshBtn.addEventListener('click', async () => {
@@ -533,7 +580,6 @@ function initAdminAsistenciasEvents() {
         });
     }
 
-    // Filtros
     const filterStatus = document.getElementById('filterStatus');
     const filterSearch = document.getElementById('filterSearch');
     const filterDateFrom = document.getElementById('filterDateFrom');
@@ -549,7 +595,6 @@ function initAdminAsistenciasEvents() {
         }
     });
 
-    // Paginación
     const prevBtn = document.getElementById('prevPage');
     const nextBtn = document.getElementById('nextPage');
 
@@ -572,7 +617,6 @@ function initAdminAsistenciasEvents() {
         });
     }
 
-    // Tecla Escape para limpiar búsqueda
     if (filterSearch) {
         filterSearch.addEventListener('keydown', (e) => {
             if (e.key === 'Escape') {

@@ -168,6 +168,58 @@ export const AsistenciaRepository = {
         return !!active;
     },
 
+    // ✅ NUEVO: Verificar si un colaborador ya tiene asistencia registrada en el día actual
+    /**
+     * Verificar si un colaborador ya tiene asistencia registrada en el día actual
+     * @param {string} collaboratorId - ID del colaborador
+     * @param {string} date - Fecha en formato ISO (YYYY-MM-DD) o null para usar hoy
+     * @returns {Promise<boolean>} - true si ya tiene asistencia en ese día
+     */
+    async hasAsistenciaToday(collaboratorId, date = null) {
+        if (!collaboratorId) return false;
+        
+        // Si no se especifica fecha, usar hoy
+        const today = date || new Date().toISOString().split('T')[0];
+        
+        // Crear rangos de fecha para el día completo (00:00:00 - 23:59:59)
+        const startDate = `${today}T00:00:00.000Z`;
+        const endDate = `${today}T23:59:59.999Z`;
+        
+        const q = query(
+            collection(db, ASISTENCIAS_COLLECTION),
+            where('collaboratorId', '==', collaboratorId),
+            where('createdAt', '>=', startDate),
+            where('createdAt', '<=', endDate),
+            limit(1)
+        );
+        
+        const querySnapshot = await getDocs(q);
+        return !querySnapshot.empty;
+    },
+
+    /**
+     * Obtener la asistencia del día actual de un colaborador (si existe)
+     */
+    async getAsistenciaToday(collaboratorId, date = null) {
+        if (!collaboratorId) return null;
+        
+        const today = date || new Date().toISOString().split('T')[0];
+        const startDate = `${today}T00:00:00.000Z`;
+        const endDate = `${today}T23:59:59.999Z`;
+        
+        const q = query(
+            collection(db, ASISTENCIAS_COLLECTION),
+            where('collaboratorId', '==', collaboratorId),
+            where('createdAt', '>=', startDate),
+            where('createdAt', '<=', endDate),
+            orderBy('createdAt', 'desc'),
+            limit(1)
+        );
+        
+        const querySnapshot = await getDocs(q);
+        return querySnapshot.empty ? null : { id: querySnapshot.docs[0].id, ...querySnapshot.docs[0].data() };
+    },
+
     // ========== UPDATE ==========
 
     /**

@@ -28,7 +28,7 @@ function loadThreeJs() {
         createCollaboratorGlobe();
     };
     script.onerror = () => {
-        console.warn('⚠️ Three.js no pudo cargarse para crear colaborador');
+        console.warn('Three.js no pudo cargarse para crear colaborador');
     };
     document.head.appendChild(script);
 }
@@ -40,7 +40,7 @@ function createCollaboratorGlobe() {
     container.innerHTML = '';
 
     if (typeof THREE === 'undefined') {
-        console.warn('⚠️ Three.js no disponible para crear colaborador');
+        console.warn('Three.js no disponible para crear colaborador');
         return;
     }
 
@@ -221,7 +221,6 @@ function getDOMRefs() {
         toggleConfirm: document.getElementById('createCollaboratorToggleConfirm'),
         loginBtn: document.getElementById('createCollaboratorLoginBtn'),
         
-        // Avatar
         avatar: document.getElementById('createCollaboratorAvatar'),
         avatarPreview: document.getElementById('createCollaboratorAvatarPreview'),
         avatarPlaceholder: document.getElementById('createCollaboratorAvatarPlaceholder'),
@@ -297,7 +296,7 @@ function showError(DOM, message) {
 function showSuccess(DOM, message) {
     if (!DOM.success) return;
     DOM.success.style.display = 'flex';
-    DOM.successMessage.textContent = message || '¡Colaborador registrado exitosamente!';
+    DOM.successMessage.textContent = message || 'Colaborador registrado exitosamente';
     if (DOM.error) DOM.error.style.display = 'none';
 }
 
@@ -343,7 +342,7 @@ function resetForm(DOM) {
 
 function setupAvatar(DOM) {
     if (!DOM.photoInput) {
-        console.warn('⚠️ photoInput no encontrado, omitiendo setupAvatar');
+        console.warn('photoInput no encontrado, omitiendo setupAvatar');
         return;
     }
 
@@ -354,6 +353,15 @@ function setupAvatar(DOM) {
         const validation = validations.photo(file);
         if (!validation.valid) {
             showError(DOM, validation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Formato no soportado',
+                text: validation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             DOM.photoInput.value = '';
             return;
         }
@@ -414,7 +422,7 @@ function setupPasswordToggles(DOM) {
 }
 
 // ========================================================
-// REGISTRO DE COLABORADOR - ACTUALIZADO
+// REGISTRO DE COLABORADOR - CON SWEETALERT
 // ========================================================
 
 function handleSubmit(DOM) {
@@ -424,9 +432,6 @@ function handleSubmit(DOM) {
         if (state.isSubmitting) return;
         hideMessages(DOM);
 
-        // ========================================================
-        // 1. RECOLECTAR DATOS
-        // ========================================================
         const formData = {
             firstName: DOM.firstName?.value?.trim() || '',
             lastName: DOM.lastName?.value?.trim() || '',
@@ -438,15 +443,18 @@ function handleSubmit(DOM) {
             photoDataURL: state.photoDataURL
         };
 
-        console.log('📝 Registrando colaborador con rol:', formData.role);
-
-        // ========================================================
-        // 2. VALIDAR CAMPOS
-        // ========================================================
-        
         const firstNameValidation = validations.firstName(formData.firstName);
         if (!firstNameValidation.valid) {
             showError(DOM, firstNameValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Nombre requerido',
+                text: firstNameValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.firstName) DOM.firstName.focus();
             return;
         }
@@ -454,6 +462,15 @@ function handleSubmit(DOM) {
         const lastNameValidation = validations.lastName(formData.lastName);
         if (!lastNameValidation.valid) {
             showError(DOM, lastNameValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Apellido requerido',
+                text: lastNameValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.lastName) DOM.lastName.focus();
             return;
         }
@@ -461,6 +478,15 @@ function handleSubmit(DOM) {
         const emailValidation = validations.email(formData.email);
         if (!emailValidation.valid) {
             showError(DOM, emailValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Correo inválido',
+                text: emailValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.email) DOM.email.focus();
             return;
         }
@@ -468,6 +494,15 @@ function handleSubmit(DOM) {
         const passwordValidation = validations.password(formData.password);
         if (!passwordValidation.valid) {
             showError(DOM, passwordValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Contraseña muy corta',
+                text: passwordValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.password) DOM.password.focus();
             return;
         }
@@ -475,14 +510,19 @@ function handleSubmit(DOM) {
         const confirmValidation = validations.confirmPassword(formData.confirmPassword, formData.password);
         if (!confirmValidation.valid) {
             showError(DOM, confirmValidation.message);
+            Swal.fire({
+                icon: 'warning',
+                title: 'Contraseñas no coinciden',
+                text: confirmValidation.message,
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             if (DOM.confirmPassword) DOM.confirmPassword.focus();
             return;
         }
 
-        // ========================================================
-        // 3. ENVIAR REGISTRO
-        // ========================================================
-        
         setLoading(DOM, true);
 
         try {
@@ -496,27 +536,51 @@ function handleSubmit(DOM) {
                 provider: 'email'
             };
 
-            console.log('📦 Enviando datos del colaborador:', collaboratorData);
-
             const result = await CollaboratorService.register(collaboratorData, formData.password);
             
-            console.log('✅ Colaborador registrado exitosamente:', result);
-            
-            // ⭐ MANEJAR LA RESPUESTA CORRECTAMENTE
             const collaboratorInfo = result.collaboratorData || result;
-            console.log('👤 Datos del colaborador:', collaboratorInfo);
 
-            showSuccess(DOM, `¡Colaborador ${formData.firstName} ${formData.lastName} registrado exitosamente!`);
+            showSuccess(DOM, `Colaborador ${formData.firstName} ${formData.lastName} registrado exitosamente`);
             state.isSuccess = true;
 
-            // Redirigir al dashboard después de 3 segundos
+            const roleName = formData.role === 'admin' ? 'Administrador' : 'Colaborador';
+            
+            await Swal.fire({
+                icon: 'success',
+                title: 'Registro exitoso',
+                html: `
+                    <div style="text-align:center; padding:4px 0;">
+                        <span class="material-symbols-outlined" style="font-size:2.8rem; color:var(--shekinah-accent-light, #7AC6E6); margin-bottom:6px; display:block;">
+                            how_to_reg
+                        </span>
+                        <p style="color:var(--shekinah-accent-light, #7AC6E6); font-weight:600; font-size:0.95rem; margin-bottom:4px;">
+                            ${formData.firstName} ${formData.lastName}
+                        </p>
+                        <p style="color:rgba(255,255,255,0.5); font-size:0.75rem; margin-bottom:4px;">
+                            <span style="display:inline-block; background:rgba(62,146,204,0.1); padding:2px 12px; border-radius:20px; border:1px solid rgba(62,146,204,0.1);">
+                                ${roleName}
+                            </span>
+                        </p>
+                        <p style="color:rgba(255,255,255,0.3); font-size:0.65rem; margin-top:6px;">
+                            ${formData.email}
+                        </p>
+                    </div>
+                `,
+                confirmButtonText: 'Ir al Dashboard',
+                timer: 4000,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
+
             setTimeout(() => {
                 resetForm(DOM);
                 window.location.href = '/dashboard';
-            }, 3000);
+            }, 500);
 
         } catch (error) {
-            console.error('❌ Error al registrar colaborador:', error);
+            console.error('Error al registrar colaborador:', error);
             
             let errorMessage = error.message || 'Error al registrar el colaborador';
             
@@ -529,6 +593,17 @@ function handleSubmit(DOM) {
             }
             
             showError(DOM, errorMessage);
+            
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de registro',
+                text: errorMessage,
+                confirmButtonText: 'Intentar de nuevo',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
+            
         } finally {
             setLoading(DOM, false);
         }
@@ -560,7 +635,6 @@ function setupNavigation(DOM) {
 // ========================================================
 
 export function initCreateCollaborator() {
-    // ⭐ FORZAR SCROLL en esta página
     document.documentElement.style.overflow = 'auto';
     document.body.style.overflow = 'auto';
     
@@ -581,13 +655,13 @@ export function initCreateCollaborator() {
     const DOM = getDOMRefs();
     
     if (!DOM.form) {
-        console.warn('⚠️ Formulario no encontrado, esperando DOM...');
+        console.warn('Formulario no encontrado, esperando DOM...');
         setTimeout(() => {
             const newDOM = getDOMRefs();
             if (newDOM.form) {
                 initCreateCollaborator();
             } else {
-                console.error('❌ Formulario no encontrado después de reintentar');
+                console.error('Formulario no encontrado después de reintentar');
             }
         }, 100);
         return;
@@ -612,8 +686,6 @@ export function initCreateCollaborator() {
             DOM.email.style.borderColor = (!validation.valid && DOM.email.value) ? '#ff6b6b' : '';
         });
     }
-
-    console.log('✅ CreateCollaborator inicializado con scroll');
 }
 
 // ========================================================

@@ -2,7 +2,7 @@
 /* SHEKINAH - Login para Administradores y Colaboradores */
 
 // ========================================================
-// PLANETA 3D (Sin cambios)
+// PLANETA 3D
 // ========================================================
 
 let planetInitialized = false;
@@ -190,7 +190,7 @@ function createLoginGlobe() {
 // ========================================================
 
 function setupLoginForm() {
-    console.log('🔧 Configurando formulario de login...');
+    console.log('Configurando formulario de login...');
 
     const form = document.getElementById('loginForm');
     const emailInput = document.getElementById('loginUser');
@@ -203,11 +203,11 @@ function setupLoginForm() {
     const togglePassword = document.getElementById('togglePassword');
 
     if (!form) {
-        console.error('❌ Formulario de login NO encontrado');
+        console.error('Formulario de login NO encontrado');
         return;
     }
 
-    console.log('✅ Formulario de login encontrado');
+    console.log('Formulario de login encontrado');
 
     if (togglePassword && passwordInput) {
         togglePassword.addEventListener('click', () => {
@@ -218,13 +218,9 @@ function setupLoginForm() {
         });
     }
 
-    // ========================================
-    // HANDLE LOGIN - DUAL
-    // ========================================
-
     form.addEventListener('submit', async (e) => {
         e.preventDefault();
-        console.log('📤 Formulario enviado');
+        console.log('Formulario enviado');
 
         error.style.display = 'none';
         error.classList.remove('show');
@@ -232,22 +228,49 @@ function setupLoginForm() {
         const email = emailInput?.value?.trim() || '';
         const password = passwordInput?.value || '';
 
-        console.log('📧 Email:', email);
+        console.log('Email:', email);
 
         if (!email) {
             showError(error, errorMessage, 'Por favor ingresa tu correo electrónico');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Correo requerido',
+                text: 'Por favor ingresa tu correo electrónico',
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             emailInput?.focus();
             return;
         }
 
         if (!email.includes('@') || !email.includes('.')) {
             showError(error, errorMessage, 'Por favor ingresa un correo electrónico válido');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Correo inválido',
+                text: 'Por favor ingresa un correo electrónico válido (ejemplo: usuario@dominio.com)',
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             emailInput?.focus();
             return;
         }
 
         if (!password || password.length < 6) {
             showError(error, errorMessage, 'La contraseña debe tener al menos 6 caracteres');
+            Swal.fire({
+                icon: 'warning',
+                title: 'Contraseña muy corta',
+                text: 'La contraseña debe tener al menos 6 caracteres',
+                confirmButtonText: 'Entendido',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
             passwordInput?.focus();
             return;
         }
@@ -258,47 +281,41 @@ function setupLoginForm() {
         btn.disabled = true;
 
         try {
-            // 1. IMPORTAR SERVICIOS
             const { AdminService } = await import('../../../services/adminService.js');
             const { CollaboratorService } = await import('../../../services/collaboratorService.js');
             
-            console.log('🔍 Intentando login...');
+            console.log('Intentando login...');
             
             let userData = null;
             let role = null;
             let loginSuccess = false;
 
-            // 2. PRIMERO: INTENTAR COMO ADMIN
             try {
-                console.log('👑 Intentando como Administrador...');
+                console.log('Intentando como Administrador...');
                 const adminResult = await AdminService.login(email, password);
                 userData = adminResult.adminData;
                 role = 'admin';
                 loginSuccess = true;
-                console.log('✅ Login exitoso como Administrador');
+                console.log('Login exitoso como Administrador');
             } catch (adminError) {
-                console.log('⚠️ No es Administrador, intentando como Colaborador...');
+                console.log('No es Administrador, intentando como Colaborador...');
                 
-                // 3. SEGUNDO: INTENTAR COMO COLABORADOR
                 try {
                     const collaboratorResult = await CollaboratorService.login(email, password);
                     userData = collaboratorResult.collaboratorData;
                     role = userData.role || 'collaborator';
                     loginSuccess = true;
-                    console.log('✅ Login exitoso como Colaborador');
+                    console.log('Login exitoso como Colaborador');
                 } catch (collabError) {
-                    console.error('❌ Error en login de Colaborador:', collabError);
-                    // Si ambos fallan, lanzar error del admin (más genérico)
+                    console.error('Error en login de Colaborador:', collabError);
                     throw new Error('Credenciales incorrectas o usuario no registrado');
                 }
             }
 
-            // 4. VERIFICAR QUE HAYA DATOS DE USUARIO
             if (!loginSuccess || !userData) {
                 throw new Error('No se pudo obtener la información del usuario');
             }
 
-            // 5. GUARDAR SESIÓN UNIFICADA
             const sessionData = {
                 id: userData.id,
                 firstName: userData.firstName || '',
@@ -314,9 +331,8 @@ function setupLoginForm() {
             };
 
             localStorage.setItem('shekinahSession', JSON.stringify(sessionData));
-            console.log('💾 Sesión guardada:', sessionData);
+            console.log('Sesión guardada:', sessionData);
 
-            // 6. LIMPIAR KEYS ANTIGUAS
             const oldKeys = [
                 'adminShekinah', 
                 'collaboratorShekinah',
@@ -329,32 +345,58 @@ function setupLoginForm() {
             oldKeys.forEach(key => {
                 if (localStorage.getItem(key) !== null) {
                     localStorage.removeItem(key);
-                    console.log(`🗑️ Key eliminada: ${key}`);
+                    console.log(`Key eliminada: ${key}`);
                 }
             });
 
-            // 7. DISPARAR EVENTO
             window.dispatchEvent(new CustomEvent('auth:stateChanged', { detail: sessionData }));
 
-            // 8. REDIRIGIR SEGÚN ROL
+            const roleName = role === 'admin' || role === 'super_admin' ? 'Administrador' : 'Colaborador';
+            await Swal.fire({
+                icon: 'success',
+                title: 'Bienvenido',
+                html: `
+                    <div style="text-align:center; padding:4px 0;">
+                        <span class="material-symbols-outlined" style="font-size:2.8rem; color:var(--shekinah-accent-light, #7AC6E6); margin-bottom:6px; display:block;">
+                            verified
+                        </span>
+                        <p style="color:var(--shekinah-accent-light, #7AC6E6); font-weight:600; font-size:0.95rem; margin-bottom:4px;">
+                            ${sessionData.fullName}
+                        </p>
+                        <p style="color:rgba(255,255,255,0.5); font-size:0.75rem; margin-bottom:4px;">
+                            <span style="display:inline-block; background:rgba(62,146,204,0.1); padding:2px 12px; border-radius:20px; border:1px solid rgba(62,146,204,0.1);">
+                                ${roleName}
+                            </span>
+                        </p>
+                        <p style="color:rgba(255,255,255,0.3); font-size:0.65rem; margin-top:6px;">
+                            ${userData.email || ''}
+                        </p>
+                    </div>
+                `,
+                confirmButtonText: 'Continuar',
+                timer: 3000,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
+
             if (role === 'admin' || role === 'super_admin') {
-                console.log('🔀 Redirigiendo a /dashboard');
+                console.log('Redirigiendo a /dashboard');
                 window.location.href = '/dashboard';
             } else if (role === 'collaborator') {
-                console.log('🔀 Redirigiendo a /asistencia');
+                console.log('Redirigiendo a /asistencia');
                 window.location.href = '/asistencia';
             } else {
-                // Fallback: si el rol no es reconocido, ir a home
-                console.warn('⚠️ Rol no reconocido, redirigiendo a home');
+                console.warn('Rol no reconocido, redirigiendo a home');
                 window.location.href = '/';
             }
 
         } catch (err) {
-            console.error('❌ Error en el login:', err);
+            console.error('Error en el login:', err);
             
             let errorMsg = err.message || 'Error al iniciar sesión';
             
-            // Manejar errores específicos de Firebase
             if (err.code === 'auth/user-not-found') {
                 errorMsg = 'No existe un usuario con este correo electrónico';
             } else if (err.code === 'auth/wrong-password') {
@@ -370,6 +412,17 @@ function setupLoginForm() {
             }
             
             showError(error, errorMessage, errorMsg);
+
+            Swal.fire({
+                icon: 'error',
+                title: 'Error de inicio de sesión',
+                text: errorMsg,
+                confirmButtonText: 'Intentar de nuevo',
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
+
         } finally {
             btn.classList.remove('loading');
             if (btnText) btnText.style.display = 'inline';
@@ -378,7 +431,7 @@ function setupLoginForm() {
         }
     });
 
-    console.log('✅ Login configurado correctamente');
+    console.log('Login configurado correctamente');
 }
 
 function showError(error, errorMessage, message) {
@@ -396,10 +449,10 @@ function showError(error, errorMessage, message) {
 // ========================================================
 
 export function initLoginController() {
-    console.log('🚀 Inicializando Login Controller (Dual)...');
+    console.log('Inicializando Login Controller (Dual)...');
     
     setupLoginForm();
     initLoginPlanet();
     
-    console.log('✅ Login Controller inicializado correctamente');
+    console.log('Login Controller inicializado correctamente');
 }

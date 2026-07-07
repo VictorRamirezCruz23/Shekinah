@@ -1,0 +1,431 @@
+/* ========================================================
+   FILE: components/visitor/sweetAlerts.css
+   SHEKINAH - Estilos globales para SweetAlert2
+   Basado en los estilos del demo y las variables globales
+   ======================================================== */
+
+/* ========================================================
+   CONTENEDOR PRINCIPAL - FONDO Y BLUR
+   ======================================================== */
+
+.swal2-container {
+  backdrop-filter: blur(8px) !important;
+  background: rgba(0, 12, 20, 0.7) !important;
+}
+
+/* ========================================================
+   POPUP - GLASSMORPHISM
+   ======================================================== */
+
+.swal2-popup {
+  background: var(--shekinah-bg-card, rgba(2, 43, 58, 0.85)) !important;
+  backdrop-filter: blur(24px) !important;
+  -webkit-backdrop-filter: blur(24px) !important;
+  border: 1px solid var(--shekinah-border-card, rgba(62, 146, 204, 0.25)) !important;
+  border-radius: var(--shekinah-radius-xl, 16px) !important;
+  box-shadow: var(--shekinah-shadow-lg, 0 30px 60px rgba(0,0,0,0.5)) !important;
+  padding: 28px 24px 24px !important;
+  color: var(--shekinah-text-primary, #ffffff) !important;
+  font-family: 'Work Sans', sans-serif !important;
+}
+
+/* ========================================================
+   TÍTULO
+   ======================================================== */
+
+.swal2-title {
+  color: var(--shekinah-text-primary, #ffffff) !important;
+  font-family: 'Hanken Grotesk', sans-serif !important;
+  font-weight: 700 !important;
+  font-size: 1.3rem !important;
+  letter-spacing: -0.02em !important;
+  padding: 0 !important;
+  margin-bottom: 4px !important;
+}
+
+/* ========================================================
+   CONTENIDO / TEXTO
+   ======================================================== */
+
+.swal2-html-container {
+  color: var(--shekinah-text-secondary, rgba(255,255,255,0.85)) !important;
+  font-size: 0.85rem !important;
+  line-height: 1.6 !important;
+  padding: 0 !important;
+  margin: 4px 0 12px !important;
+}
+
+/* ========================================================
+   ICONOS - TODOS LOS TIPOS
+   ======================================================== */
+
+.swal2-icon {
+  border-color: transparent !important;
+  margin: 0 auto 10px !important;
+}
+
+.swal2-icon .swal2-icon-content {
+  font-size: 3rem !important;
+}
+
+/* --- Éxito --- */
+.swal2-success {
+  border-color: #2ed573 !important;
+}
+.swal2-success .swal2-success-ring {
+  border-color: rgba(46, 213, 115, 0.3) !important;
+}
+.swal2-success .swal2-success-line-tip,
+.swal2-success .swal2-success-line-long {
+  background: #2ed573 !important;
+}
+
+/* --- Error --- */
+.swal2-error {
+  border-color: #ff6b6b !important;
+}
+.swal2-error .swal2-error-line-tip,
+.swal2-error .swal2-error-line-long {
+  background: #ff6b6b !important;
+}
+.swal2-error .swal2-error-ring {
+  border-color: rgba(255, 107, 107, 0.3) !important;
+}
+
+/* --- Advertencia --- */
+.swal2-warning {
+  border-color: #f9ca24 !important;
+  color: #f9ca24 !important;
+}
+.swal2-warning .swal2-icon-content {
+  color: #f9ca24 !important;
+}
+
+/* --- Información --- */
+.swal2-info {
+  border-color: var(--shekinah-accent, #3E92CC) !important;
+  color: var(--shekinah-accent-light, #7AC6E6) !important;
+}
+.swal2-info .swal2-icon-content {
+  color: var(--shekinah-accent-light, #7AC6E6) !important;
+}
+
+/* --- Pregunta --- */
+.swal2-question {
+  border-color: var(--shekinah-accent-light, #7AC6E6) !important;
+  color: var(--shekinah-accent-light, #7AC6E6) !important;
+}
+.swal2-question .swal2-icon-content {
+  color: var(--shekinah-accent-light, #7AC6E6) !important;
+}
+
+/* ========================================================
+   BOTONES - ACCIONES
+   ======================================================== */
+
+.swal2-actions {
+  gap: 10px !important;
+  margin-top: 4px !important;
+}
+
+/* --- Confirmar --- */
+.swal2-confirm {
+  background: var(--shekinah-btn-primary-bg, #1F7A8C) !important;
+  border: none !important;
+  border-radius: var(--shekinah-radius-md, 8px) !important;
+  font-family: 'Hanken Grotesk', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
+  padding: 10px 24px !important;
+  color: var(--shekinah-btn-text, #ffffff) !important;
+  box-shadow: none !important;
+  transition: all 0.3s ease !important;
+  letter-spacing: 0.5px !important;
+  min-width: 80px !important;
+}
+
+.swal2-confirm:hover {
+  background: var(--shekinah-btn-primary-hover, #2a9bb0) !important;
+  transform: translateY(-2px) !important;
+  box-shadow: var(--shekinah-shadow-glow, 0 10px 30px rgba(31,122,140,0.4)) !important;
+}
+
+.swal2-confirm:focus {
+  box-shadow: 0 0 0 3px rgba(62, 146, 204, 0.2) !important;
+}
+
+/* --- Deny / Eliminar --- */
+.swal2-deny {
+  background: rgba(255, 107, 107, 0.15) !important;
+  border: 1px solid rgba(255, 107, 107, 0.2) !important;
+  border-radius: var(--shekinah-radius-md, 8px) !important;
+  font-family: 'Hanken Grotesk', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
+  padding: 10px 24px !important;
+  color: #ff6b6b !important;
+  transition: all 0.3s ease !important;
+  min-width: 80px !important;
+}
+
+.swal2-deny:hover {
+  background: rgba(255, 107, 107, 0.25) !important;
+  transform: translateY(-2px) !important;
+}
+
+/* --- Cancelar --- */
+.swal2-cancel {
+  background: rgba(255, 255, 255, 0.05) !important;
+  border: 1px solid var(--shekinah-border-soft, rgba(62,146,204,0.12)) !important;
+  border-radius: var(--shekinah-radius-md, 8px) !important;
+  font-family: 'Hanken Grotesk', sans-serif !important;
+  font-weight: 600 !important;
+  font-size: 0.8rem !important;
+  padding: 10px 24px !important;
+  color: var(--shekinah-text-muted, rgba(255,255,255,0.6)) !important;
+  transition: all 0.3s ease !important;
+  min-width: 80px !important;
+}
+
+.swal2-cancel:hover {
+  background: rgba(255, 255, 255, 0.08) !important;
+  border-color: var(--shekinah-border-card, rgba(62,146,204,0.25)) !important;
+  color: var(--shekinah-text-primary, #ffffff) !important;
+}
+
+/* ========================================================
+   INPUTS - TEXT, TEXTAREA, SELECT, CHECKBOX
+   ======================================================== */
+
+.swal2-input,
+.swal2-textarea,
+.swal2-select {
+  background: rgba(11, 15, 26, 0.6) !important;
+  border: 1px solid var(--shekinah-border-soft, rgba(62,146,204,0.12)) !important;
+  border-radius: var(--shekinah-radius-md, 8px) !important;
+  color: var(--shekinah-text-primary, #ffffff) !important;
+  font-family: 'Work Sans', sans-serif !important;
+  font-size: 0.85rem !important;
+  padding: 10px 14px !important;
+  transition: all 0.3s ease !important;
+  outline: none !important;
+  width: 100% !important;
+}
+
+.swal2-input:focus,
+.swal2-textarea:focus,
+.swal2-select:focus {
+  border-color: var(--shekinah-accent, #3E92CC) !important;
+  box-shadow: 0 0 0 4px rgba(62, 146, 204, 0.08) !important;
+  background: rgba(11, 15, 26, 0.8) !important;
+}
+
+.swal2-input::placeholder,
+.swal2-textarea::placeholder {
+  color: var(--shekinah-text-dim, rgba(255,255,255,0.4)) !important;
+}
+
+.swal2-select option {
+  background: #001e2f !important;
+  color: var(--shekinah-text-primary, #ffffff) !important;
+}
+
+/* --- Checkbox / Radio --- */
+.swal2-checkbox {
+  color: var(--shekinah-text-secondary, rgba(255,255,255,0.85)) !important;
+  font-size: 0.8rem !important;
+  gap: 10px !important;
+}
+
+.swal2-checkbox input {
+  accent-color: var(--shekinah-accent, #3E92CC) !important;
+  width: 18px !important;
+  height: 18px !important;
+  cursor: pointer !important;
+}
+
+/* ========================================================
+   TIMER - BARRA DE PROGRESO
+   ======================================================== */
+
+.swal2-timer-progress-bar {
+  background: var(--shekinah-accent, #3E92CC) !important;
+  opacity: 0.5 !important;
+}
+
+/* ========================================================
+   BOTÓN DE CIERRE (X)
+   ======================================================== */
+
+.swal2-close {
+  color: var(--shekinah-text-dim, rgba(255,255,255,0.4)) !important;
+  transition: all 0.3s ease !important;
+}
+
+.swal2-close:hover {
+  color: var(--shekinah-text-primary, #ffffff) !important;
+  transform: scale(1.1) !important;
+}
+
+/* ========================================================
+   TOASTS - NOTIFICACIONES LIGERAS
+   ======================================================== */
+
+.swal2-popup.shekinah-toast-popup {
+  padding: 10px 16px !important;
+  min-width: 200px !important;
+  max-width: 340px !important;
+  width: auto !important;
+  border-radius: 10px !important;
+  box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5) !important;
+  backdrop-filter: blur(12px) !important;
+  -webkit-backdrop-filter: blur(12px) !important;
+  margin: 0 12px !important;
+}
+
+.swal2-popup.shekinah-toast-popup .swal2-title {
+  font-size: 0.8rem !important;
+  font-weight: 600 !important;
+  font-family: 'Hanken Grotesk', sans-serif !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  text-align: left !important;
+  color: var(--shekinah-text-primary, #ffffff) !important;
+  letter-spacing: 0px !important;
+  line-height: 1.3 !important;
+}
+
+.swal2-popup.shekinah-toast-popup .swal2-html-container {
+  font-size: 0.65rem !important;
+  font-weight: 400 !important;
+  font-family: 'Work Sans', sans-serif !important;
+  padding: 0 !important;
+  margin: 2px 0 0 0 !important;
+  text-align: left !important;
+  color: rgba(255, 255, 255, 0.6) !important;
+  line-height: 1.3 !important;
+}
+
+.swal2-popup.shekinah-toast-popup .swal2-icon {
+  width: 28px !important;
+  height: 28px !important;
+  min-width: 28px !important;
+  min-height: 28px !important;
+  margin: 0 10px 0 0 !important;
+  flex-shrink: 0 !important;
+  border-width: 2px !important;
+}
+
+.swal2-popup.shekinah-toast-popup .swal2-icon .swal2-icon-content {
+  font-size: 1.2rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+
+/* Toast: colores de borde específicos */
+.swal2-popup.shekinah-toast-popup .swal2-icon.swal2-success {
+  border-color: rgba(46, 213, 115, 0.4) !important;
+}
+.swal2-popup.shekinah-toast-popup .swal2-icon.swal2-success .swal2-success-ring {
+  border-color: rgba(46, 213, 115, 0.15) !important;
+}
+.swal2-popup.shekinah-toast-popup .swal2-icon.swal2-error {
+  border-color: rgba(255, 107, 107, 0.4) !important;
+}
+.swal2-popup.shekinah-toast-popup .swal2-icon.swal2-warning {
+  border-color: rgba(249, 202, 36, 0.4) !important;
+}
+.swal2-popup.shekinah-toast-popup .swal2-icon.swal2-info {
+  border-color: rgba(62, 146, 204, 0.4) !important;
+}
+.swal2-popup.shekinah-toast-popup .swal2-icon.swal2-question {
+  border-color: rgba(122, 198, 230, 0.4) !important;
+}
+
+/* Toast: layout horizontal (icono + texto) */
+.swal2-popup.shekinah-toast-popup .swal2-icon {
+  float: left !important;
+}
+.swal2-popup.shekinah-toast-popup .swal2-title,
+.swal2-popup.shekinah-toast-popup .swal2-html-container {
+  display: block !important;
+  margin-left: 38px !important;
+}
+
+/* Toast: barra de progreso más delgada */
+.swal2-popup.shekinah-toast-popup .swal2-timer-progress-bar {
+  height: 2px !important;
+  background: var(--shekinah-accent, #3E92CC) !important;
+  opacity: 0.5 !important;
+}
+
+/* ========================================================
+   RESPONSIVE
+   ======================================================== */
+
+/* --- Móvil pequeño (≤ 400px) --- */
+@media (max-width: 400px) {
+  .swal2-popup {
+    padding: 20px 16px 18px !important;
+    border-radius: var(--shekinah-radius-lg, 12px) !important;
+    margin: 0 8px !important;
+  }
+
+  .swal2-title {
+    font-size: 1.1rem !important;
+  }
+
+  .swal2-html-container {
+    font-size: 0.75rem !important;
+  }
+
+  .swal2-confirm,
+  .swal2-deny,
+  .swal2-cancel {
+    font-size: 0.7rem !important;
+    padding: 8px 16px !important;
+    min-width: 60px !important;
+  }
+
+  .swal2-icon .swal2-icon-content {
+    font-size: 2.4rem !important;
+  }
+
+  /* Toast en móvil pequeño */
+  .swal2-popup.shekinah-toast-popup {
+    padding: 8px 12px !important;
+    max-width: 280px !important;
+  }
+
+  .swal2-popup.shekinah-toast-popup .swal2-title {
+    font-size: 0.7rem !important;
+  }
+
+  .swal2-popup.shekinah-toast-popup .swal2-html-container {
+    font-size: 0.55rem !important;
+  }
+
+  .swal2-popup.shekinah-toast-popup .swal2-icon {
+    width: 22px !important;
+    height: 22px !important;
+    min-width: 22px !important;
+    min-height: 22px !important;
+  }
+
+  .swal2-popup.shekinah-toast-popup .swal2-icon .swal2-icon-content {
+    font-size: 1rem !important;
+  }
+
+  .swal2-popup.shekinah-toast-popup .swal2-title,
+  .swal2-popup.shekinah-toast-popup .swal2-html-container {
+    margin-left: 32px !important;
+  }
+}
+
+/* --- Tablet y escritorio (≥ 500px) --- */
+@media (min-width: 500px) {
+  .swal2-popup.shekinah-toast-popup {
+    max-width: 400px !important;
+  }
+}

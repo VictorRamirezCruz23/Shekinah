@@ -12,13 +12,10 @@ let refreshInterval = null;
  * Se ejecuta cuando el router carga la vista
  */
 export async function homeAdminController() {
-    console.log('🏠 Inicializando Dashboard de Administrador');
-    
-    // ⭐ FORZAR SCROLL en esta página
+    // Forzar scroll en esta página
     document.documentElement.style.overflow = 'auto';
     document.body.style.overflow = 'auto';
     
-    // Asegurar que el contenedor #app permita scroll
     const app = document.getElementById('app');
     if (app) {
         app.style.height = 'auto';
@@ -26,7 +23,6 @@ export async function homeAdminController() {
         app.style.minHeight = '100vh';
     }
     
-    // Asegurar que el main-content permita scroll
     const mainContent = document.querySelector('.main-content');
     if (mainContent) {
         mainContent.style.height = 'auto';
@@ -34,25 +30,13 @@ export async function homeAdminController() {
         mainContent.style.minHeight = 'calc(100vh - 80px)';
     }
     
-    // Esperar un frame para que el DOM esté listo
     await new Promise(resolve => requestAnimationFrame(resolve));
     
-    // Cargar datos del usuario
     loadUserData();
-    
-    // Inicializar el planeta 3D
     initAdminPlanet();
-    
-    // Cargar estadísticas y datos
     await loadDashboardData();
-    
-    // Inicializar eventos del dashboard
     initDashboardEvents();
-    
-    // Iniciar auto-refresh cada 30 segundos
     startAutoRefresh();
-    
-    console.log('✅ Dashboard de Administrador inicializado correctamente');
 }
 
 /* ========================================================
@@ -70,7 +54,6 @@ function loadUserData() {
                 greetingName.textContent = name;
             }
             
-            // Actualizar avatar con iniciales
             const avatar = document.getElementById('adminAvatar');
             if (avatar) {
                 const initials = userData.initials || 'A';
@@ -83,7 +66,7 @@ function loadUserData() {
             }
         }
     } catch (error) {
-        console.warn('⚠️ Error cargando datos del usuario:', error);
+        console.warn('Error cargando datos del usuario:', error);
     }
 }
 
@@ -110,7 +93,7 @@ function loadThreeJs() {
         createAdminGlobe();
     };
     script.onerror = () => {
-        console.warn('⚠️ Three.js no pudo cargarse para el dashboard');
+        console.warn('Three.js no pudo cargarse para el dashboard');
     };
     document.head.appendChild(script);
 }
@@ -122,7 +105,7 @@ function createAdminGlobe() {
     container.innerHTML = '';
 
     if (typeof THREE === 'undefined') {
-        console.warn('⚠️ Three.js no disponible para el dashboard');
+        console.warn('Three.js no disponible para el dashboard');
         return;
     }
 
@@ -141,7 +124,6 @@ function createAdminGlobe() {
     renderer.setClearColor(0x000000, 0);
     container.appendChild(renderer.domElement);
 
-    // Luces
     const ambient = new THREE.AmbientLight(0x1a4763, 0.4);
     scene.add(ambient);
 
@@ -157,13 +139,11 @@ function createAdminGlobe() {
     backLight.position.set(0, 1, -3);
     scene.add(backLight);
 
-    // Grupo del planeta
     const earthGroup = new THREE.Group();
     scene.add(earthGroup);
 
     const geo = new THREE.SphereGeometry(1, 128, 128);
 
-    // Océano
     const oceanMat = new THREE.MeshStandardMaterial({
         color: 0x0a2a3a,
         emissive: 0x031a22,
@@ -174,7 +154,6 @@ function createAdminGlobe() {
     const ocean = new THREE.Mesh(geo, oceanMat);
     earthGroup.add(ocean);
 
-    // Tierra
     const loader = new THREE.TextureLoader();
     const landMap = loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
     const landMat = new THREE.MeshStandardMaterial({
@@ -189,7 +168,6 @@ function createAdminGlobe() {
     land.scale.set(1.002, 1.002, 1.002);
     earthGroup.add(land);
 
-    // Wireframe sutil
     const wireMat = new THREE.MeshBasicMaterial({
         color: 0x2a6a8a,
         wireframe: true,
@@ -200,7 +178,6 @@ function createAdminGlobe() {
     wire.scale.set(1.008, 1.008, 1.008);
     earthGroup.add(wire);
 
-    // Nubes
     const cloudTex = loader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
     const cloudMat = new THREE.MeshPhongMaterial({
         map: cloudTex,
@@ -212,7 +189,6 @@ function createAdminGlobe() {
     const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 96), cloudMat);
     earthGroup.add(clouds);
 
-    // Anillos decorativos
     const ringPts = [];
     for (let i = 0; i <= 360; i += 6) {
         const rad = i * Math.PI / 180;
@@ -233,7 +209,6 @@ function createAdminGlobe() {
     const ring2 = new THREE.LineLoop(ring2Geo, ring2Mat);
     earthGroup.add(ring2);
 
-    // Estrellas
     const starGeo = new THREE.BufferGeometry();
     const starCount = 1800;
     const positions = new Float32Array(starCount * 3);
@@ -252,7 +227,6 @@ function createAdminGlobe() {
     const stars = new THREE.Points(starGeo, starMat);
     scene.add(stars);
 
-    // Animación
     let autoRotationSpeed = 0.0012;
 
     const resizeHandler = () => {
@@ -282,17 +256,11 @@ function createAdminGlobe() {
 
 async function loadDashboardData() {
     try {
-        // Cargar estadísticas de asistencias
         await loadStats();
-        
-        // Cargar últimas asistencias
         await loadRecentAsistencias();
-        
-        // Cargar actividades recientes
         await loadRecentActivities();
-        
     } catch (error) {
-        console.error('❌ Error cargando datos del dashboard:', error);
+        console.error('Error cargando datos del dashboard:', error);
         showToast('Error al cargar los datos del dashboard');
     }
 }
@@ -303,7 +271,6 @@ async function loadDashboardData() {
 
 async function loadStats() {
     try {
-        // Obtener todas las asistencias
         const asistencias = await AsistenciaService.getAllAsistencias({
             order: 'desc',
             limit: 100
@@ -313,17 +280,14 @@ async function loadStats() {
         const abiertas = asistencias.filter(a => a.isOpen).length;
         const cerradas = asistencias.filter(a => a.isClosed).length;
         
-        // Colaboradores únicos
         const colaboradores = new Set(asistencias.map(a => a.collaboratorId));
         const totalColaboradores = colaboradores.size;
         
-        // Actualizar UI
         document.getElementById('statTotalAsistencias').textContent = total;
         document.getElementById('statActivas').textContent = abiertas;
         document.getElementById('statCerradas').textContent = cerradas;
         document.getElementById('statColaboradores').textContent = totalColaboradores;
         
-        // Calcular porcentajes de cambio (simulados)
         const cambios = {
             asistencias: Math.floor(Math.random() * 20) + 5,
             activas: Math.floor(Math.random() * 15) + 2,
@@ -337,7 +301,7 @@ async function loadStats() {
         document.getElementById('statChangeColaboradores').textContent = `+${cambios.colaboradores}%`;
         
     } catch (error) {
-        console.error('❌ Error cargando estadísticas:', error);
+        console.error('Error cargando estadísticas:', error);
     }
 }
 
@@ -404,7 +368,7 @@ async function loadRecentAsistencias() {
         }).join('');
         
     } catch (error) {
-        console.error('❌ Error cargando asistencias recientes:', error);
+        console.error('Error cargando asistencias recientes:', error);
         tbody.innerHTML = `<tr><td colspan="6" class="admin-table-empty">Error al cargar asistencias</td></tr>`;
     }
 }
@@ -436,7 +400,6 @@ async function loadRecentActivities() {
             return;
         }
         
-        // Tomar las 4 más recientes
         const recent = asistencias.slice(0, 4);
         
         list.innerHTML = recent.map((item, index) => {
@@ -455,7 +418,6 @@ async function loadRecentActivities() {
                 action = 'cerró jornada';
             }
             
-            // Alternar iconos para variedad
             if (index === 2) {
                 icon = 'person_add';
                 action = 'se registró en el sistema';
@@ -473,7 +435,7 @@ async function loadRecentActivities() {
         }).join('');
         
     } catch (error) {
-        console.error('❌ Error cargando actividades:', error);
+        console.error('Error cargando actividades:', error);
     }
 }
 
@@ -510,9 +472,8 @@ function startAutoRefresh() {
     }
     
     refreshInterval = setInterval(async () => {
-        console.log('🔄 Refrescando dashboard...');
         await loadDashboardData();
-    }, 30000); // Cada 30 segundos
+    }, 30000);
 }
 
 /* ========================================================
@@ -520,15 +481,23 @@ function startAutoRefresh() {
    ======================================================== */
 
 function initDashboardEvents() {
-    // Botón de notificaciones
     const notifBtn = document.getElementById('adminNotifBtn');
     if (notifBtn) {
         notifBtn.addEventListener('click', () => {
-            showToast('📬 Tienes 3 notificaciones sin leer');
+            Swal.fire({
+                icon: 'info',
+                title: 'Notificaciones',
+                text: 'Tienes 3 notificaciones sin leer',
+                confirmButtonText: 'Ver notificaciones',
+                timer: 4000,
+                timerProgressBar: true,
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
         });
     }
     
-    // Botón de actualizar (Acción rápida)
     const refreshAction = document.getElementById('adminActionDashboard');
     if (refreshAction) {
         refreshAction.addEventListener('click', async () => {
@@ -543,11 +512,21 @@ function initDashboardEvents() {
                 <span>Actualizar</span>
             `;
             refreshAction.disabled = false;
-            showToast('✅ Datos actualizados correctamente');
+            
+            Swal.fire({
+                icon: 'success',
+                title: 'Datos actualizados',
+                text: 'El dashboard se ha actualizado correctamente',
+                timer: 2000,
+                timerProgressBar: true,
+                showConfirmButton: false,
+                customClass: {
+                    popup: 'swal2-popup'
+                }
+            });
         });
     }
     
-    // Ver todas las actividades
     const verActividades = document.getElementById('adminVerTodasActividades');
     if (verActividades) {
         verActividades.addEventListener('click', () => {
