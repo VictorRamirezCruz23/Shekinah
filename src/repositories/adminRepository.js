@@ -19,6 +19,9 @@ export const AdminRepository = {
     // ========== CREATE ==========
 
     async save(adminData) {
+        if (!adminData.id) {
+            throw new Error('El campo id es requerido para guardar un administrador');
+        }
         const adminRef = doc(db, ADMINS_COLLECTION, adminData.id);
         await setDoc(adminRef, adminData);
         return { id: adminData.id, ...adminData };
@@ -50,17 +53,21 @@ export const AdminRepository = {
         console.log('📝 registerWithEmail:', { email });
         
         try {
+            // 1. Crear usuario en Firebase Auth
             const userCredential = await createUserWithEmailAndPassword(auth, email, password);
             const firebaseUser = userCredential.user;
 
+            // 2. Actualizar perfil con nombre completo
             const fullName = `${adminData.firstName || ''} ${adminData.lastName || ''}`.trim();
             await updateProfile(firebaseUser, { 
                 displayName: fullName || email,
                 photoURL: adminData.photoURL || null
             });
 
+            // 3. Enviar email de verificación
             await sendEmailVerification(firebaseUser);
 
+            // 4. Crear objeto admin con TODOS los campos necesarios
             const adminToSave = {
                 id: firebaseUser.uid,
                 firstName: adminData.firstName || '',
@@ -85,7 +92,13 @@ export const AdminRepository = {
                 }
             };
 
+            // 5. Guardar en Firestore
+            console.log('💾 Guardando admin en Firestore:', adminToSave);
             await this.save(adminToSave);
+
+            // 6. Obtener el admin guardado para verificar
+            const savedAdmin = await this.getById(firebaseUser.uid);
+            console.log('✅ Admin guardado correctamente:', savedAdmin);
 
             return { 
                 user: firebaseUser, 

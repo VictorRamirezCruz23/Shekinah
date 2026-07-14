@@ -11,13 +11,55 @@ export { ADMIN_ROLES };
 // CONSTANTE DE SESIÓN - UNIFICADA
 // ========================================
 
-const SESSION_KEY = 'shekinahSession';  // ✅ CAMBIADO
+const SESSION_KEY = 'shekinahSession';
 
 export const AdminService = {
     // ========== REGISTER ==========
 
     async register(adminData, password) {
-        // ... (igual, sin cambios)
+        console.log('📝 AdminService.register:', { email: adminData.email });
+
+        // 1. VALIDAR datos de entrada
+        if (!adminData.firstName || adminData.firstName.trim().length < 2) {
+            throw new Error('El nombre debe tener al menos 2 caracteres');
+        }
+        if (!adminData.lastName || adminData.lastName.trim().length < 2) {
+            throw new Error('El apellido debe tener al menos 2 caracteres');
+        }
+        if (!adminData.email || !this._validateEmail(adminData.email)) {
+            throw new Error('Correo electrónico inválido');
+        }
+        if (!password || password.length < 6) {
+            throw new Error('La contraseña debe tener al menos 6 caracteres');
+        }
+
+        // 2. REPOSITORY: Crear admin en Firebase Auth y Firestore
+        const result = await AdminRepository.registerWithEmail(
+            adminData.email.toLowerCase().trim(),
+            password,
+            adminData
+        );
+
+        console.log('✅ Admin registrado:', result.adminData.id);
+        console.log('📦 Datos completos:', result.adminData);
+
+        // 3. CREAR instancia del Admin
+        const adminInstance = new Admin(result.adminData);
+
+        // 4. VERIFICAR que se guardó correctamente en Firestore
+        const savedAdmin = await AdminRepository.getById(result.adminData.id);
+        if (!savedAdmin) {
+            throw new Error('Error al guardar el administrador en la base de datos');
+        }
+
+        // 5. NO guardar sesión automáticamente (el admin debe hacer login)
+        // Solo retornamos el resultado
+
+        return {
+            user: result.user,
+            adminData: result.adminData,
+            adminInstance: adminInstance
+        };
     },
 
     // ========================================
@@ -95,6 +137,40 @@ export const AdminService = {
         return !!session;
     },
 
+    getAdminRoleSync() {
+        const session = this._getSession();
+        return session ? session.role : null;
+    },
+
+    async getAdmins(filters = {}) {
+        // Implementar según necesidad
+        console.warn('getAdmins no implementado aún');
+        return [];
+    },
+
+    async promoteToSuperAdmin(adminId) {
+        if (!adminId) throw new Error('Admin ID requerido');
+        const adminData = await AdminRepository.getById(adminId);
+        if (!adminData) throw new Error('Administrador no encontrado');
+        
+        adminData.role = ADMIN_ROLES.SUPER_ADMIN;
+        adminData.permissions = {
+            canManageUsers: true,
+            canManageAdmins: true,
+            canViewReports: true,
+            canManageOperations: true,
+            canManageSettings: true,
+            canDeleteData: true
+        };
+        
+        await AdminRepository.update(adminId, {
+            role: adminData.role,
+            permissions: adminData.permissions
+        });
+        
+        return adminData;
+    },
+
     // ========== PRIVATE METHODS ==========
 
     _validateEmail(email) {
@@ -121,8 +197,8 @@ export const AdminService = {
     // ✅ LIMPIAR KEYS ANTIGUAS
     _cleanupOldKeys() {
         const oldKeys = [
-            'adminShekinah',          // ✅ AGREGADO
-            'collaboratorShekinah',   // ✅ AGREGADO
+            'adminShekinah',
+            'collaboratorShekinah',
             'shekinah-user-type',
             'shekinah-user-role',
             'shekinah-user-name',

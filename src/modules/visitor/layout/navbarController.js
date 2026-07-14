@@ -356,7 +356,7 @@ function bindEvents() {
     container.addEventListener('scroll', syncHandler, { passive: true });
   }
 
-  // ✅ SIMPLIFICADO: Manejar clics en TODOS los enlaces del navbar
+  // ✅ MANEJAR CLICKS EN ENLACES DEL NAV - CORREGIDO
   if (elements.navLinks) {
     elements.navLinks.forEach(link => {
       link.removeEventListener('click', handleNavClick);
@@ -388,7 +388,7 @@ function bindEvents() {
 }
 
 /* ========================================
-   MANEJAR CLICK EN ENLACES DEL NAV - SIMPLIFICADO
+   MANEJAR CLICK EN ENLACES DEL NAV - CORREGIDO
    ======================================== */
 function handleNavClick(e) {
   const link = e.currentTarget;
@@ -397,7 +397,6 @@ function handleNavClick(e) {
   const href = link.getAttribute('href');
   if (href && href !== '#' && href !== '') {
     e.preventDefault();
-    // ✅ SIMPLE: Usar window.location.href
     window.location.href = href;
     closeMobileMenu();
     return;
@@ -407,7 +406,15 @@ function handleNavClick(e) {
   const slideIndex = parseInt(link.dataset.nav);
   if (!isNaN(slideIndex)) {
     e.preventDefault();
-    goToSlide(slideIndex);
+    closeMobileMenu();
+    
+    // ✅ Usar la función global si existe, o redirigir con parámetro
+    if (typeof window.goToHomeSlide === 'function') {
+      window.goToHomeSlide(slideIndex);
+    } else {
+      // Si no está definida (porque el home no está cargado), redirigir
+      window.location.href = `/?slide=${slideIndex}`;
+    }
   }
 }
 

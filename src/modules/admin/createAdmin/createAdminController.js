@@ -361,15 +361,14 @@ function setupAvatar(DOM) {
         const validation = validations.photo(file);
         if (!validation.valid) {
             showError(DOM, validation.message);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Formato no soportado',
-                text: validation.message,
-                confirmButtonText: 'Entendido',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Formato no soportado',
+                    text: validation.message,
+                    confirmButtonText: 'Entendido'
+                });
+            }
             DOM.photoInput.value = '';
             return;
         }
@@ -452,18 +451,18 @@ function handleSubmit(DOM) {
             photoDataURL: state.photoDataURL
         };
 
+        // Validaciones
         const firstNameValidation = validations.firstName(formData.firstName);
         if (!firstNameValidation.valid) {
             showError(DOM, firstNameValidation.message);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Nombre requerido',
-                text: firstNameValidation.message,
-                confirmButtonText: 'Entendido',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Nombre requerido',
+                    text: firstNameValidation.message,
+                    confirmButtonText: 'Entendido'
+                });
+            }
             if (DOM.firstName) DOM.firstName.focus();
             return;
         }
@@ -471,15 +470,14 @@ function handleSubmit(DOM) {
         const lastNameValidation = validations.lastName(formData.lastName);
         if (!lastNameValidation.valid) {
             showError(DOM, lastNameValidation.message);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Apellido requerido',
-                text: lastNameValidation.message,
-                confirmButtonText: 'Entendido',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Apellido requerido',
+                    text: lastNameValidation.message,
+                    confirmButtonText: 'Entendido'
+                });
+            }
             if (DOM.lastName) DOM.lastName.focus();
             return;
         }
@@ -487,15 +485,14 @@ function handleSubmit(DOM) {
         const emailValidation = validations.email(formData.email);
         if (!emailValidation.valid) {
             showError(DOM, emailValidation.message);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Correo inválido',
-                text: emailValidation.message,
-                confirmButtonText: 'Entendido',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Correo inválido',
+                    text: emailValidation.message,
+                    confirmButtonText: 'Entendido'
+                });
+            }
             if (DOM.email) DOM.email.focus();
             return;
         }
@@ -503,15 +500,14 @@ function handleSubmit(DOM) {
         const passwordValidation = validations.password(formData.password);
         if (!passwordValidation.valid) {
             showError(DOM, passwordValidation.message);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Contraseña muy corta',
-                text: passwordValidation.message,
-                confirmButtonText: 'Entendido',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Contraseña muy corta',
+                    text: passwordValidation.message,
+                    confirmButtonText: 'Entendido'
+                });
+            }
             if (DOM.password) DOM.password.focus();
             return;
         }
@@ -519,15 +515,14 @@ function handleSubmit(DOM) {
         const confirmValidation = validations.confirmPassword(formData.confirmPassword, formData.password);
         if (!confirmValidation.valid) {
             showError(DOM, confirmValidation.message);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Contraseñas no coinciden',
-                text: confirmValidation.message,
-                confirmButtonText: 'Entendido',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Contraseñas no coinciden',
+                    text: confirmValidation.message,
+                    confirmButtonText: 'Entendido'
+                });
+            }
             if (DOM.confirmPassword) DOM.confirmPassword.focus();
             return;
         }
@@ -535,15 +530,14 @@ function handleSubmit(DOM) {
         const termsValidation = validations.terms(formData.terms);
         if (!termsValidation.valid) {
             showError(DOM, termsValidation.message);
-            Swal.fire({
-                icon: 'warning',
-                title: 'Términos requeridos',
-                text: termsValidation.message,
-                confirmButtonText: 'Entendido',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Términos requeridos',
+                    text: termsValidation.message,
+                    confirmButtonText: 'Entendido'
+                });
+            }
             if (DOM.terms) DOM.terms.focus();
             return;
         }
@@ -561,39 +555,43 @@ function handleSubmit(DOM) {
                 phone: formData.phone
             };
 
+            console.log('📝 Datos a enviar:', adminData);
+
             const result = await AdminService.register(adminData, formData.password);
+            
+            console.log('✅ Resultado del registro:', result);
+            console.log('📦 Admin creado:', result.adminData);
 
             showSuccess(DOM, `Administrador ${formData.firstName} ${formData.lastName} registrado exitosamente`);
             state.isSuccess = true;
 
-            await Swal.fire({
-                icon: 'success',
-                title: 'Registro exitoso',
-                html: `
-                    <div style="text-align:center; padding:4px 0;">
-                        <span class="material-symbols-outlined" style="font-size:2.8rem; color:var(--shekinah-accent-light, #7AC6E6); margin-bottom:6px; display:block;">
-                            admin_panel_settings
-                        </span>
-                        <p style="color:var(--shekinah-accent-light, #7AC6E6); font-weight:600; font-size:0.95rem; margin-bottom:4px;">
-                            ${formData.firstName} ${formData.lastName}
-                        </p>
-                        <p style="color:rgba(255,255,255,0.5); font-size:0.75rem; margin-bottom:4px;">
-                            <span style="display:inline-block; background:rgba(62,146,204,0.1); padding:2px 12px; border-radius:20px; border:1px solid rgba(62,146,204,0.1);">
-                                Administrador
+            if (typeof Swal !== 'undefined') {
+                await Swal.fire({
+                    icon: 'success',
+                    title: 'Registro exitoso',
+                    html: `
+                        <div style="text-align:center; padding:4px 0;">
+                            <span class="material-symbols-outlined" style="font-size:2.8rem; color:var(--shekinah-accent-light, #7AC6E6); margin-bottom:6px; display:block;">
+                                admin_panel_settings
                             </span>
-                        </p>
-                        <p style="color:rgba(255,255,255,0.3); font-size:0.65rem; margin-top:6px;">
-                            ${formData.email}
-                        </p>
-                    </div>
-                `,
-                confirmButtonText: 'Ir al Dashboard',
-                timer: 4000,
-                timerProgressBar: true,
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+                            <p style="color:var(--shekinah-accent-light, #7AC6E6); font-weight:600; font-size:0.95rem; margin-bottom:4px;">
+                                ${formData.firstName} ${formData.lastName}
+                            </p>
+                            <p style="color:rgba(255,255,255,0.5); font-size:0.75rem; margin-bottom:4px;">
+                                <span style="display:inline-block; background:rgba(62,146,204,0.1); padding:2px 12px; border-radius:20px; border:1px solid rgba(62,146,204,0.1);">
+                                    Administrador
+                                </span>
+                            </p>
+                            <p style="color:rgba(255,255,255,0.3); font-size:0.65rem; margin-top:6px;">
+                                ${formData.email}
+                            </p>
+                        </div>
+                    `,
+                    confirmButtonText: 'Ir al Dashboard',
+                    timer: 4000,
+                    timerProgressBar: true
+                });
+            }
 
             setTimeout(() => {
                 resetForm(DOM);
@@ -601,7 +599,8 @@ function handleSubmit(DOM) {
             }, 500);
 
         } catch (error) {
-            console.error('Error al registrar administrador:', error);
+            console.error('❌ Error al registrar administrador:', error);
+            console.error('📋 Stack trace:', error.stack);
             
             let errorMessage = error.message || 'Error al registrar el administrador';
             
@@ -611,19 +610,20 @@ function handleSubmit(DOM) {
                 errorMessage = 'La contraseña es muy débil. Debe tener al menos 6 caracteres.';
             } else if (errorMessage.includes('invalid-email')) {
                 errorMessage = 'El correo electrónico no es válido.';
+            } else if (errorMessage.includes('network-request-failed')) {
+                errorMessage = 'Error de conexión. Verifica tu internet.';
             }
             
             showError(DOM, errorMessage);
             
-            Swal.fire({
-                icon: 'error',
-                title: 'Error de registro',
-                text: errorMessage,
-                confirmButtonText: 'Intentar de nuevo',
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Error de registro',
+                    text: errorMessage,
+                    confirmButtonText: 'Intentar de nuevo'
+                });
+            }
             
         } finally {
             setLoading(DOM, false);

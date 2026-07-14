@@ -28,6 +28,19 @@ export async function homeController() {
 
     await new Promise(resolve => setTimeout(resolve, 100));
 
+    // =========================================================
+    // NUEVO: Leer parámetro slide de la URL para navegación directa
+    // =========================================================
+    const urlParams = new URLSearchParams(window.location.search);
+    const slideParam = urlParams.get('slide');
+    if (slideParam !== null) {
+        const targetSlide = parseInt(slideParam, 10);
+        if (!isNaN(targetSlide) && targetSlide >= 0 && targetSlide < totalSlides) {
+            currentSlide = targetSlide;
+        }
+    }
+    // =========================================================
+
     // Inicializar el contenido principal
     initScrollDetection();
     initTouchDetection();
@@ -55,6 +68,16 @@ export async function homeController() {
             }, 1500);
         }
     });
+
+    // ✅ Exponer goToSlide globalmente para que el navbar pueda usarlo
+    window.goToHomeSlide = function(index) {
+        goToSlide(index);
+    };
+
+    // ✅ Limpiar la URL después de aplicar el slide (opcional)
+    if (slideParam !== null) {
+        window.history.replaceState({}, '', '/');
+    }
 }
 
 /* ========================================================
