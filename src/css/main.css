@@ -8,7 +8,7 @@
 
 /* Pages */
 @import url('./pages/visitor/home/home.css');
-@import url('./components/buttons');
+@import url('./components/buttons.css');
 @import url('./components/cards.css');
 @import url('./pages/visitor/home/homeAnimation.css');
 

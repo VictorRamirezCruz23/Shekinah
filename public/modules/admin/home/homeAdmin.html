@@ -1,14 +1,9 @@
 <!-- ========================================================
-     FILE: modules/admin/homeAdmin/homeAdmin.html
-     SHEKINAH - Dashboard de Administrador
+     FILE: modules/admin/home/homeAdmin.html
+     SHEKINAH - Dashboard de Administrador con Gestión de Colaboradores
      ======================================================== -->
 
 <div class="admin-dashboard-page">
-    <!-- Planeta 3D de fondo -->
-    <div id="admin-three-canvas" class="admin-planet-container"></div>
-    <div class="admin-glow"></div>
-
-    <!-- Contenido del Dashboard -->
     <div class="admin-wrapper">
         <!-- Header del Dashboard -->
         <div class="admin-header">
@@ -19,136 +14,124 @@
                 </h1>
                 <p class="admin-subtitle">Bienvenido de vuelta, <span id="adminGreetingName">Administrador</span></p>
             </div>
-       
         </div>
 
         <!-- Grid de Tarjetas de Resumen (Stats) -->
         <div class="admin-stats-grid">
             <div class="admin-stat-card">
-                <div class="admin-stat-icon" style="background: rgba(62, 146, 204, 0.12); color: #3E92CC;">
+                <div class="admin-stat-icon" style="background: rgba(56, 189, 248, 0.14); color: #38BDF8;">
                     <span class="material-symbols-outlined">event_note</span>
                 </div>
                 <div class="admin-stat-info">
                     <h3>Total Asistencias</h3>
                     <p class="admin-stat-number" id="statTotalAsistencias">0</p>
-                    <span class="admin-stat-change positive" id="statChangeAsistencias">+0%</span>
                 </div>
             </div>
             <div class="admin-stat-card">
-                <div class="admin-stat-icon" style="background: rgba(46, 213, 115, 0.12); color: #2ed573;">
+                <div class="admin-stat-icon" style="background: rgba(46, 213, 115, 0.14); color: #4ADE80;">
                     <span class="material-symbols-outlined">check_circle</span>
                 </div>
                 <div class="admin-stat-info">
-                    <h3>Asistencias Activas</h3>
+                    <h3>En Jornada Hoy</h3>
                     <p class="admin-stat-number" id="statActivas">0</p>
-                    <span class="admin-stat-change positive" id="statChangeActivas">+0%</span>
                 </div>
             </div>
             <div class="admin-stat-card">
-                <div class="admin-stat-icon" style="background: rgba(255, 107, 107, 0.12); color: #ff6b6b;">
-                    <span class="material-symbols-outlined">cancel</span>
+                <div class="admin-stat-icon" style="background: rgba(248, 113, 113, 0.14); color: #F87171;">
+                    <span class="material-symbols-outlined">person_off</span>
                 </div>
                 <div class="admin-stat-info">
-                    <h3>Asistencias Cerradas</h3>
+                    <h3>Sin Asistencia Hoy</h3>
                     <p class="admin-stat-number" id="statCerradas">0</p>
-                    <span class="admin-stat-change negative" id="statChangeCerradas">-0%</span>
                 </div>
             </div>
             <div class="admin-stat-card">
-                <div class="admin-stat-icon" style="background: rgba(255, 165, 0, 0.12); color: #ffa500;">
+                <div class="admin-stat-icon" style="background: rgba(212, 175, 55, 0.16); color: #FCE7A2;">
                     <span class="material-symbols-outlined">people</span>
                 </div>
                 <div class="admin-stat-info">
                     <h3>Colaboradores</h3>
                     <p class="admin-stat-number" id="statColaboradores">0</p>
-                    <span class="admin-stat-change positive" id="statChangeColaboradores">+0%</span>
                 </div>
             </div>
         </div>
 
-        <!-- Sección de Actividad Reciente y Acciones Rápidas -->
-        <div class="admin-charts-grid">
-            <!-- Actividad Reciente -->
-            <div class="admin-card admin-activity-card">
-                <div class="admin-card-header">
-                    <h3>
-                        <span class="material-symbols-outlined" style="font-size: 22px; color: #7AC6E6;">history</span>
-                        Actividad Reciente
-                    </h3>
-                    <button class="admin-card-link-btn" id="adminVerTodasActividades">
-                        Ver todas
-                        <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
-                    </button>
-                </div>
-                <div class="admin-activity-list" id="adminActivityList">
-                    <div class="admin-activity-item">
-                        <span class="admin-activity-icon material-symbols-outlined">check_circle</span>
-                        <div>
-                            <p class="admin-activity-text">Asistencia registrada por <strong>María Trejo</strong></p>
-                            <span class="admin-activity-time">Hace 5 minutos</span>
-                        </div>
-                    </div>
-                    <div class="admin-activity-item">
-                        <span class="admin-activity-icon material-symbols-outlined">logout</span>
-                        <div>
-                            <p class="admin-activity-text"><strong>Juan Carlos</strong> cerró su jornada</p>
-                            <span class="admin-activity-time">Hace 1 hora</span>
-                        </div>
-                    </div>
-                    <div class="admin-activity-item">
-                        <span class="admin-activity-icon material-symbols-outlined">person_add</span>
-                        <div>
-                            <p class="admin-activity-text">Nuevo colaborador: <strong>Ana López</strong></p>
-                            <span class="admin-activity-time">Hace 2 horas</span>
-                        </div>
-                    </div>
-                    <div class="admin-activity-item">
-                        <span class="admin-activity-icon material-symbols-outlined">schedule</span>
-                        <div>
-                            <p class="admin-activity-text"><strong>Pedro Ramírez</strong> tiene 3 asistencias activas</p>
-                            <span class="admin-activity-time">Hace 4 horas</span>
-                        </div>
-                    </div>
-                </div>
+        <!-- Acciones Rápidas -->
+        <div class="admin-card admin-actions-card" style="margin-bottom: 24px;">
+            <div class="admin-card-header">
+                <h3>
+                    <span class="material-symbols-outlined" style="font-size: 22px; color: #38BDF8;">bolt</span>
+                    Acciones Rápidas
+                </h3>
             </div>
-
-            <!-- Acciones Rápidas -->
-            <div class="admin-card admin-actions-card">
-                <div class="admin-card-header">
-                    <h3>
-                        <span class="material-symbols-outlined" style="font-size: 22px; color: #7AC6E6;">bolt</span>
-                        Acciones Rápidas
-                    </h3>
-                </div>
-                <div class="admin-actions-grid">
-                    <button class="admin-action-btn" id="adminActionAsistencias" onclick="window.location.href='/asistencias'">
-                        <span class="material-symbols-outlined">event_note</span>
-                        <span>Ver Asistencias</span>
-                    </button>
-                    <button class="admin-action-btn" id="adminActionCrearColaborador" onclick="window.location.href='/crearColaborador'">
-                        <span class="material-symbols-outlined">person_add</span>
-                        <span>Crear Colaborador</span>
-                    </button>
-                    <button class="admin-action-btn" id="adminActionCrearAdmin" onclick="window.location.href='/crearAdmin'">
-                        <span class="material-symbols-outlined">admin_panel_settings</span>
-                        <span>Crear Admin</span>
-                    </button>
-                    <button class="admin-action-btn" id="adminActionDashboard">
-                        <span class="material-symbols-outlined">refresh</span>
-                        <span>Actualizar</span>
-                    </button>
-                </div>
+            <div class="admin-actions-grid">
+                <button type="button" class="admin-action-btn" id="adminActionAsistencias">
+                    <span class="material-symbols-outlined">event_note</span>
+                    <span>Ver Asistencias</span>
+                </button>
+                <button type="button" class="admin-action-btn" id="adminActionCrearColaborador">
+                    <span class="material-symbols-outlined">person_add</span>
+                    <span>Nuevo Colaborador</span>
+                </button>
+                <button type="button" class="admin-action-btn" id="adminActionCrearAdmin">
+                    <span class="material-symbols-outlined">admin_panel_settings</span>
+                    <span>Crear Admin</span>
+                </button>
+                <button type="button" class="admin-action-btn" id="adminActionDashboard">
+                    <span class="material-symbols-outlined">refresh</span>
+                    <span>Actualizar</span>
+                </button>
             </div>
         </div>
 
-        <!-- Tabla de Asistencias Recientes -->
+        <!-- Gestión de Colaboradores -->
+        <div class="admin-card admin-table-card" style="margin-bottom: 24px;">
+            <div class="admin-card-header" style="flex-wrap: wrap; gap: 12px;">
+                <h3>
+                    <span class="material-symbols-outlined" style="font-size: 22px; color: #FCE7A2;">groups</span>
+                    Gestión de Colaboradores
+                </h3>
+                <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+                    <input
+                        type="text"
+                        id="collabSearchInput"
+                        placeholder="Buscar colaborador..."
+                        style="padding:8px 14px;border-radius:10px;border:1px solid rgba(56,189,248,0.28);background:rgba(4,11,20,0.7);color:#F8FAFC;font-size:0.84rem;"
+                    >
+                    <button type="button" class="asist-primary-btn" id="btnNewCollaboratorTop" style="padding:8px 16px;font-size:0.82rem;">
+                        <span class="material-symbols-outlined" style="font-size:16px;">person_add</span>
+                        Agregar
+                    </button>
+                </div>
+            </div>
+            <div class="admin-table-wrapper">
+                <table class="admin-table">
+                    <thead>
+                        <tr>
+                            <th>Colaborador</th>
+                            <th>Correo</th>
+                            <th>Estado</th>
+                            <th>Registro</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="collaboratorsTableBody">
+                        <tr>
+                            <td colspan="5" style="text-align:center;padding:28px;color:#94A3B8;">Cargando colaboradores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Últimas Asistencias -->
         <div class="admin-card admin-table-card">
             <div class="admin-card-header">
                 <h3>
-                    <span class="material-symbols-outlined" style="font-size: 22px; color: #7AC6E6;">table_rows</span>
+                    <span class="material-symbols-outlined" style="font-size: 22px; color: #38BDF8;">table_rows</span>
                     Últimas Asistencias Registradas
                 </h3>
-                <button class="admin-card-link-btn" id="adminVerTodasAsistencias" onclick="window.location.href='/asistencias'">
+                <button type="button" class="admin-card-link-btn" id="adminVerTodasAsistencias">
                     Ver todas
                     <span class="material-symbols-outlined" style="font-size: 16px;">arrow_forward</span>
                 </button>
@@ -161,13 +144,12 @@
                             <th>Fecha</th>
                             <th>Entrada</th>
                             <th>Salida</th>
-                            <th>Duración</th>
                             <th>Estado</th>
                         </tr>
                     </thead>
-                    <tbody id="adminTableBody">
+                    <tbody id="adminRecentAsistenciasBody">
                         <tr>
-                            <td colspan="6" class="admin-table-loading">Cargando asistencias...</td>
+                            <td colspan="5" style="text-align:center;padding:24px;color:#94A3B8;">Cargando asistencias...</td>
                         </tr>
                     </tbody>
                 </table>

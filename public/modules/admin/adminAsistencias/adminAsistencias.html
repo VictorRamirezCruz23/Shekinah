@@ -1,16 +1,11 @@
 <!-- ========================================================
-     FILE: modules/admin/asistencias/adminAsistencias.html
-     SHEKINAH - Panel de Administración de Asistencias
+     FILE: modules/admin/adminAsistencias/adminAsistencias.html
+     SHEKINAH - Panel Admin de Asistencias, Calendario Quincenal,
+     Conciliaciones y Justificaciones (LFT México)
      ======================================================== -->
 
 <div class="admin-asistencias-page">
-    <!-- Planeta 3D de fondo -->
-    <div id="admin-asistencias-three-canvas" class="admin-asistencias-planet-container"></div>
-    <div class="admin-asistencias-glow"></div>
-
-    <!-- Contenido principal -->
     <div class="admin-asistencias-wrapper">
-        
         <!-- Header -->
         <div class="admin-asistencias-header">
             <div>
@@ -18,10 +13,10 @@
                     <span class="material-symbols-outlined title-icon">event_note</span>
                     Gestión de Asistencias
                 </h1>
-                <p class="admin-asistencias-subtitle">Visualiza y gestiona todas las asistencias registradas</p>
+                <p class="admin-asistencias-subtitle">Calendario quincenal, conciliación de cierres y aprobación de justificantes</p>
             </div>
             <div class="admin-asistencias-header-actions">
-                <button class="admin-asistencias-refresh-btn" id="refreshBtn">
+                <button type="button" class="admin-asistencias-refresh-btn" id="refreshBtn">
                     <span class="material-symbols-outlined">refresh</span>
                     Actualizar
                 </button>
@@ -35,59 +30,125 @@
                     <span class="material-symbols-outlined">event_note</span>
                 </div>
                 <div class="admin-asistencias-stat-info">
-                    <h3>Total Asistencias</h3>
+                    <h3>Total Registros</h3>
                     <p class="admin-asistencias-stat-number" id="statTotal">0</p>
                 </div>
             </div>
             <div class="admin-asistencias-stat-card">
-                <div class="admin-asistencias-stat-icon" style="background: rgba(46, 213, 115, 0.12); color: #2ed573;">
-                    <span class="material-symbols-outlined">check_circle</span>
+                <div class="admin-asistencias-stat-icon" style="background: rgba(56, 189, 248, 0.14); color: #38BDF8;">
+                    <span class="material-symbols-outlined">play_circle</span>
                 </div>
                 <div class="admin-asistencias-stat-info">
-                    <h3>Activas (Abiertas)</h3>
+                    <h3>En Jornada</h3>
                     <p class="admin-asistencias-stat-number" id="statAbiertas">0</p>
                 </div>
             </div>
             <div class="admin-asistencias-stat-card">
-                <div class="admin-asistencias-stat-icon" style="background: rgba(255, 107, 107, 0.12); color: #ff6b6b;">
-                    <span class="material-symbols-outlined">cancel</span>
+                <div class="admin-asistencias-stat-icon" style="background: rgba(248, 113, 113, 0.16); color: #F87171;">
+                    <span class="material-symbols-outlined">person_off</span>
                 </div>
                 <div class="admin-asistencias-stat-info">
-                    <h3>Cerradas</h3>
-                    <p class="admin-asistencias-stat-number" id="statCerradas">0</p>
+                    <h3>Sin Asistencia Hoy</h3>
+                    <p class="admin-asistencias-stat-number" id="statSinAsistencia">0</p>
                 </div>
             </div>
             <div class="admin-asistencias-stat-card">
-                <div class="admin-asistencias-stat-icon" style="background: rgba(255, 165, 0, 0.12); color: #ffa500;">
-                    <span class="material-symbols-outlined">people</span>
+                <div class="admin-asistencias-stat-icon" style="background: rgba(245, 158, 11, 0.16); color: #FBBF24;">
+                    <span class="material-symbols-outlined">handshake</span>
                 </div>
                 <div class="admin-asistencias-stat-info">
-                    <h3>Colaboradores</h3>
-                    <p class="admin-asistencias-stat-number" id="statColaboradores">0</p>
+                    <h3>Conciliaciones / Justif.</h3>
+                    <p class="admin-asistencias-stat-number" id="statConciliaciones">0</p>
                 </div>
             </div>
         </div>
 
+        <!-- Panel: Colaboradores que NO pasaron asistencia en la fecha seleccionada -->
+        <section class="shekinah-glass-card" id="adminAbsentPanel" style="display:none; border-radius: 20px; padding: 22px 24px; margin-bottom: 24px; border: 1px solid rgba(248, 113, 113, 0.35);">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px;">
+                <h3 style="margin:0;display:flex;align-items:center;gap:8px;color:#FCA5A5;font-family:'Hanken Grotesk',sans-serif;">
+                    <span class="material-symbols-outlined">person_off</span>
+                    Colaboradores Sin Asistencia (<span id="absentDateTitle">Hoy</span>)
+                </h3>
+                <span id="absentCountBadge" style="font-size:0.82rem;color:#FCA5A5;">0 sin asistencia</span>
+            </div>
+            <div id="adminAbsentList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:10px;"></div>
+        </section>
+
+        <!-- Matriz de Asistencias por Colaborador y Días del Periodo -->
+        <section class="shekinah-glass-card admin-matrix-card" id="adminMatrixSection" style="border-radius: 20px; padding: 24px; margin-bottom: 24px;">
+            <div class="admin-matrix-toolbar">
+                <div>
+                    <span class="quincena-eyebrow">Control de Nómina y Faltas</span>
+                    <h3 id="matrixPeriodTitle" style="margin:0;color:#F8FAFC;font-family:'Hanken Grotesk',sans-serif;font-size:1.2rem;">Tabla por Colaborador</h3>
+                </div>
+                <div class="admin-matrix-controls">
+                    <input type="month" id="matrixMonthPicker" class="q-month-picker" aria-label="Seleccionar mes">
+                    <select id="matrixPeriodType" class="admin-asistencias-filter-select" aria-label="Seleccionar periodo">
+                        <option value="q1">1ª Quincena (1–15)</option>
+                        <option value="q2">2ª Quincena (16–Fin)</option>
+                        <option value="month">Mes completo</option>
+                        <option value="week">Últimos 7 días</option>
+                    </select>
+                    <button type="button" class="asist-gold-btn" id="btnExportCsv" style="padding:8px 14px;font-size:0.8rem;">
+                        <span class="material-symbols-outlined" style="font-size:16px;">download</span>
+                        Exportar CSV
+                    </button>
+                </div>
+            </div>
+
+            <div class="admin-matrix-scroll" id="adminMatrixContainer">
+                <!-- Renderizado por adminAsistenciasController.js -->
+            </div>
+
+            <div class="quincena-legend" style="margin-top:14px;">
+                <span><i class="dot-ok"></i> <strong>✓</strong> Asistencia / Conciliada</span>
+                <span><i class="dot-open"></i> <strong>●</strong> En jornada</span>
+                <span><i class="dot-warn"></i> <strong>⚠</strong> Sin cerrar / Conciliación</span>
+                <span><i class="dot-info"></i> <strong>J</strong> Justificada</span>
+                <span><i class="dot-absent"></i> <strong>F</strong> Falta (sin registro)</span>
+                <span><i class="dot-rest"></i> <strong>D</strong> Descanso</span>
+            </div>
+        </section>
+
+        <!-- Bandeja de Solicitudes Pendientes (Conciliaciones + Justificaciones) -->
+        <section class="shekinah-glass-card" id="adminPendingPanel" style="display:none; border-radius: 20px; padding: 24px; margin-bottom: 24px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:10px;">
+                <h3 style="margin:0;display:flex;align-items:center;gap:8px;color:#FCE7A2;font-family:'Hanken Grotesk',sans-serif;">
+                    <span class="material-symbols-outlined">pending_actions</span>
+                    Solicitudes Pendientes de Aprobación
+                </h3>
+                <span id="pendingCountBadge" style="font-size:0.82rem;color:#94A3B8;">0 pendientes</span>
+            </div>
+            <div id="adminPendingList" style="display:flex;flex-direction:column;gap:12px;"></div>
+        </section>
+
         <!-- Filtros -->
         <div class="admin-asistencias-filters">
             <div class="admin-asistencias-filter-group">
-                <label>Estado:</label>
+                <label for="filterStatus">Estado:</label>
                 <select id="filterStatus" class="admin-asistencias-filter-select">
-                    <option value="all">Todos</option>
-                    <option value="abierta">Activas</option>
+                    <option value="all">Todos (incluye sin asistencia)</option>
+                    <option value="sin_asistencia">Sin asistencia (Falta)</option>
+                    <option value="abierta">En jornada / Abiertas</option>
                     <option value="cerrada">Cerradas</option>
+                    <option value="pendiente_conciliacion">Conciliación pendiente</option>
+                    <option value="conciliada">Conciliadas</option>
+                    <option value="justificacion_pendiente">Justificación pendiente</option>
+                    <option value="justificada">Justificadas</option>
+                    <option value="rechazada">Rechazadas</option>
                 </select>
             </div>
             <div class="admin-asistencias-filter-group">
-                <label>Buscar:</label>
+                <label for="filterSearch">Buscar:</label>
                 <input type="text" id="filterSearch" class="admin-asistencias-filter-input" placeholder="Nombre o email...">
             </div>
             <div class="admin-asistencias-filter-group">
-                <label>Fecha desde:</label>
+                <label for="filterDateFrom">Desde:</label>
                 <input type="date" id="filterDateFrom" class="admin-asistencias-filter-input">
             </div>
             <div class="admin-asistencias-filter-group">
-                <label>Fecha hasta:</label>
+                <label for="filterDateTo">Hasta:</label>
                 <input type="date" id="filterDateTo" class="admin-asistencias-filter-input">
             </div>
         </div>
@@ -97,7 +158,7 @@
             <div class="admin-asistencias-table-header">
                 <h3>
                     <span class="material-symbols-outlined">table_rows</span>
-                    Registro de Asistencias
+                    Registro Detallado de Asistencias
                 </h3>
                 <span class="admin-asistencias-table-count" id="tableCount">0 registros</span>
             </div>
@@ -109,29 +170,18 @@
                             <th>Fecha</th>
                             <th>Entrada</th>
                             <th>Salida</th>
-                            <th>Duración</th>
-                            <th>Ubicación</th>
+                            <th>Horas</th>
+                            <th>GPS / Bio</th>
                             <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
                     <tbody id="asistenciasTableBody">
-                        <!-- Los datos se cargan con JavaScript -->
                         <tr>
-                            <td colspan="8" class="admin-asistencias-loading">Cargando asistencias...</td>
+                            <td colspan="8" style="text-align:center;padding:32px;color:#94A3B8;">Cargando registros...</td>
                         </tr>
                     </tbody>
                 </table>
-            </div>
-            <!-- Paginación -->
-            <div class="admin-asistencias-pagination">
-                <button class="admin-asistencias-pagination-btn" id="prevPage" disabled>
-                    <span class="material-symbols-outlined">chevron_left</span>
-                </button>
-                <span class="admin-asistencias-pagination-info" id="paginationInfo">Página 1 de 1</span>
-                <button class="admin-asistencias-pagination-btn" id="nextPage" disabled>
-                    <span class="material-symbols-outlined">chevron_right</span>
-                </button>
             </div>
         </div>
     </div>

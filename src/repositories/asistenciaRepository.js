@@ -3,12 +3,12 @@
    SOLO COMUNICACIÓN CON LA BASE DE DATOS
    ======================================== */
 
-import { db } from '../../config/firebaseConfig.js';
+import { db } from '../config/firebaseConfig.js';
 import { 
     collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
     query, where, orderBy, limit, getCountFromServer,
     addDoc
-} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+} from 'firebase/firestore';
 
 const ASISTENCIAS_COLLECTION = 'asistencias';
 

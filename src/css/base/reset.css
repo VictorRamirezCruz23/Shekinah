@@ -1,9 +1,5 @@
 /* FILE: reset.css */
-/* SHEKINAH - Reset específico para control de espacios y layout */
-
-/* ========================================================
-   RESET DE MÁRGENES Y PADDINGS
-   ======================================================== */
+/* SHEKINAH - Reset limpio y responsive para todas las vistas (Desktop y Móvil) */
 
 *,
 *::before,
@@ -13,371 +9,98 @@
     box-sizing: border-box;
 }
 
-/* ========================================================
-   BODY - SIN SCROLL POR DEFECTO
-   ======================================================== */
-
-html,
-body {
+html {
     width: 100%;
-    height: 100%;
-    overflow: hidden; /* ← SIN SCROLL por defecto (solo para home) */
-    background: #000c14;
-    font-family: 'Work Sans', sans-serif;
-    color: #ffffff;
+    min-height: 100%;
+    scroll-behavior: smooth;
+    background-color: var(--bg-canvas, #040B14);
 }
 
 body {
-    padding-top: 80px !important;
-    margin: 0 !important;
+    width: 100%;
     min-height: 100vh;
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: var(--bg-canvas, #040B14);
+    font-family: 'Work Sans', sans-serif;
+    color: var(--text-primary, #F8FAFC);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     position: relative;
 }
 
-/* ========================================================
-   CONTENEDOR PRINCIPAL DE LA APP
-   ======================================================== */
-
+/* Contenedor principal de la SPA */
 #app {
     width: 100%;
-    height: calc(100vh - 80px) !important;
-    max-width: 100%;
-    overflow: hidden; /* ← SIN SCROLL por defecto */
+    min-height: 100vh;
     position: relative;
-    padding: 0 !important;
-    margin: 0 !important;
+    padding: 0;
+    margin: 0;
 }
 
-/* ========================================================
-   ⭐ PÁGINAS QUE NECESITAN SCROLL - SOBREESCRIBIR
-   ======================================================== */
+/* Espacio superior solo para vistas internas que no manejan su propio padding-top */
+body.page-admin #app,
+body.page-collaborator #app {
+    padding-top: 84px;
+    padding-bottom: 48px;
+}
 
-/* Páginas de admin y colaborador que necesitan scroll */
+/* Páginas internas con tablas y formularios */
 .admin-asistencias-page,
 .admin-dashboard-page,
 .create-admin-page,
 .create-collaborator-page,
 .asistencia-page {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    position: relative !important;
-    padding-top: 80px !important;
-    padding-bottom: 30px !important;
+    min-height: calc(100vh - 84px);
+    overflow-x: hidden;
+    position: relative;
+    padding-bottom: 40px;
 }
 
-/* ⭐ Asegurar que el contenedor #app no bloquee el scroll en estas páginas */
-.admin-asistencias-page #app,
-.admin-dashboard-page #app,
-.create-admin-page #app,
-.create-collaborator-page #app,
-.asistencia-page #app {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
-}
-
-/* ⭐ Asegurar que el main-content no bloquee el scroll */
-.admin-asistencias-page .main-content,
-.admin-dashboard-page .main-content,
-.create-admin-page .main-content,
-.create-collaborator-page .main-content,
-.asistencia-page .main-content {
-    height: auto !important;
-    min-height: calc(100vh - 80px) !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
-}
-
-/* ⭐ Asegurar que el wrapper de admin asistencias permita scroll */
 .admin-asistencias-wrapper {
-    position: relative !important;
-    z-index: 1 !important;
-    max-width: 1400px !important;
-    margin: 0 auto !important;
-    padding: 20px 24px 100px !important;
-    overflow: visible !important;
+    position: relative;
+    z-index: 1;
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 20px 24px 64px;
 }
 
-/* ⭐ Asegurar que la tabla no bloquee el scroll */
 .admin-asistencias-table-wrapper {
-    overflow-x: auto !important;
-    overflow-y: visible !important;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
 }
-
-.admin-asistencias-table-card {
-    overflow: visible !important;
-}
-
-/* ========================================================
-   CONTENEDOR DE PÁGINAS - SIN OVERFLOW
-   ======================================================== */
 
 .page-container {
     width: 100%;
-    height: 100%;
-    overflow: hidden;
+    min-height: 100%;
     position: relative;
 }
-
-/* ========================================================
-   NAVBAR - FIJO EN LA PARTE SUPERIOR
-   ======================================================== */
-
-.shekinah-header {
-    position: fixed;
-    top: 0;
-    left: 0;
-    width: 100%;
-    height: 80px;
-    z-index: 1050;
-    background: rgba(2, 43, 58, 0.7);
-    backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(31, 122, 140, 0.4);
-}
-
-/* ========================================================
-   CONTENIDO - RESPETA EL NAVBAR
-   ======================================================== */
 
 .main-content {
     width: 100%;
-    height: calc(100vh - 80px);
-    overflow: hidden;
+    min-height: calc(100vh - 84px);
     position: relative;
-    margin-top: 80px;
 }
 
-/* ⭐ Para páginas con scroll, el main-content debe ser auto */
-.admin-asistencias-page .main-content,
-.admin-dashboard-page .main-content,
-.create-admin-page .main-content,
-.create-collaborator-page .main-content,
-.asistencia-page .main-content {
-    height: auto !important;
-    min-height: calc(100vh - 80px) !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
+img,
+svg {
+    max-width: 100%;
 }
 
-/* ========================================================
-   HOME - CONTENEDOR PRINCIPAL
-   ======================================================== */
-
-.home-main {
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    position: relative;
-    background: var(--shekinah-bg-primary, #0b0f1a);
-}
-
-/* ========================================================
-   RESPONSIVE - AJUSTAR ALTURAS
-   ======================================================== */
-
-/* Tablet */
-@media (max-width: 1024px) {
-    body {
-        padding-top: 70px !important;
-    }
-
-    .shekinah-header {
-        height: 70px;
-    }
-
-    #app {
-        height: calc(100vh - 70px) !important;
-    }
-
-    .main-content {
-        height: calc(100vh - 70px);
-        margin-top: 70px;
-    }
-    
-    .admin-asistencias-page .main-content,
-    .admin-dashboard-page .main-content,
-    .create-admin-page .main-content,
-    .create-collaborator-page .main-content,
-    .asistencia-page .main-content {
-        min-height: calc(100vh - 70px) !important;
-    }
-    
-    .admin-asistencias-page,
-    .admin-dashboard-page,
-    .create-admin-page,
-    .create-collaborator-page,
-    .asistencia-page {
-        padding-top: 70px !important;
-    }
-}
-
-/* Móvil */
-@media (max-width: 768px) {
-    body {
-        padding-top: 60px !important;
-    }
-
-    .shekinah-header {
-        height: 60px;
-    }
-
-    #app {
-        height: calc(100vh - 60px) !important;
-    }
-
-    .main-content {
-        height: calc(100vh - 60px);
-        margin-top: 60px;
-    }
-    
-    .admin-asistencias-page .main-content,
-    .admin-dashboard-page .main-content,
-    .create-admin-page .main-content,
-    .create-collaborator-page .main-content,
-    .asistencia-page .main-content {
-        min-height: calc(100vh - 60px) !important;
-    }
-    
-    .admin-asistencias-page,
-    .admin-dashboard-page,
-    .create-admin-page,
-    .create-collaborator-page,
-    .asistencia-page {
-        padding-top: 60px !important;
-    }
-}
-
-/* Móvil pequeño */
-@media (max-width: 480px) {
-    body {
-        padding-top: 60px !important;
-    }
-
-    .shekinah-header {
-        height: 60px;
-    }
-
-    #app {
-        height: calc(100vh - 60px) !important;
-    }
-
-    .main-content {
-        height: calc(100vh - 60px);
-        margin-top: 60px;
-    }
-    
-    .admin-asistencias-page .main-content,
-    .admin-dashboard-page .main-content,
-    .create-admin-page .main-content,
-    .create-collaborator-page .main-content,
-    .asistencia-page .main-content {
-        min-height: calc(100vh - 60px) !important;
-    }
-    
-    .admin-asistencias-page,
-    .admin-dashboard-page,
-    .create-admin-page,
-    .create-collaborator-page,
-    .asistencia-page {
-        padding-top: 60px !important;
-    }
-}
-
-/* ========================================================
-   UTILIDADES - CLASES DE AYUDA
-   ======================================================== */
-
-/* Contenedor que respeta el navbar */
-.content-with-nav {
-    padding-top: 80px;
-    min-height: 100vh;
-}
-
-/* Contenedor sin overflow */
-.no-overflow {
-    overflow: hidden;
-}
-
-/* Altura completa menos navbar */
-.full-height-minus-nav {
-    height: calc(100vh - 80px);
-}
-
-/* Scroll interno (si se necesita) */
-.scrollable-content {
-    overflow-y: auto;
-    height: calc(100vh - 80px);
-    scroll-behavior: smooth;
-}
-
-/* Ocultar scrollbar pero mantener funcionalidad */
-.scrollable-content::-webkit-scrollbar {
-    width: 0;
-    background: transparent;
-}
-
-.scrollable-content {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
-}
-
-/* ⭐ CLASE PARA PÁGINAS QUE NECESITAN SCROLL */
-.page-with-scroll {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-}
-
-/* ⭐ CLASE PARA QUE EL CONTENIDO FLUYA */
-.content-flow {
-    height: auto !important;
-    overflow: visible !important;
-}
-
-/* ⭐ FORZAR SCROLL EN ADMIN ASISTENCIAS */
-.force-scroll {
-    overflow-y: auto !important;
-    height: auto !important;
-    min-height: 100vh !important;
-}
-
-.force-scroll #app {
-    height: auto !important;
-    overflow: visible !important;
-}
-
-/* ========================================================
-   RESPONSIVE - UTILIDADES
-   ======================================================== */
-
-@media (max-width: 1024px) {
-    .content-with-nav {
-        padding-top: 70px;
-    }
-
-    .full-height-minus-nav {
-        height: calc(100vh - 70px);
-    }
-
-    .scrollable-content {
-        height: calc(100vh - 70px);
-    }
+button,
+input,
+select,
+textarea {
+    font: inherit;
 }
 
 @media (max-width: 768px) {
-    .content-with-nav {
-        padding-top: 60px;
+    body.page-admin #app,
+    body.page-collaborator #app {
+        padding-top: 72px;
     }
 
-    .full-height-minus-nav {
-        height: calc(100vh - 60px);
-    }
-
-    .scrollable-content {
-        height: calc(100vh - 60px);
+    .admin-asistencias-wrapper {
+        padding: 16px 14px 48px;
     }
 }

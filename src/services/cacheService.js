@@ -111,7 +111,8 @@ export async function getCache(storeName, id) {
                     resolve(result.data);
                 } else {
                     if (result) {
-                        store.delete(id);
+                        // Eliminar en una transacción readwrite separada sin bloquear ni fallar en readonly
+                        deleteCacheItem(storeName, id).catch(() => {});
                     }
                     resolve(null);
                 }

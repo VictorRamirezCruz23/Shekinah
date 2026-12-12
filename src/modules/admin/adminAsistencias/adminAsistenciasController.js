@@ -1,649 +1,755 @@
-/* FILE: adminAsistenciasController.js */
-/* SHEKINAH - Controlador para el panel de administración de asistencias */
+/* ========================================================
+   FILE: adminAsistenciasController.js
+   Panel Admin:
+   - Tabla Matricial por Colaborador x Días del Periodo (Q1, Q2, Mes, Semana)
+   - Todo día hábil sin registro se marca automáticamente como FALTA (F)
+   - Exportación CSV de nómina/asistencias
+   - Aprobación de Conciliaciones y Justificaciones LFT
+   ======================================================== */
 
-import { AsistenciaService } from '../../../services/asistenciaService.js';
+import {
+    AsistenciaService,
+    ASISTENCIA_STATUS,
+    JUSTIFICATION_TYPES_LFT,
+} from '../../../services/asistenciaService.js';
 import { CollaboratorService } from '../../../services/collaboratorService.js';
+import { confirmAction, showError, showSuccess, showToast } from '../../../utils/alerts.js';
+import { escapeHtml } from '../../../utils/sanitize.js';
 
-let planetInitialized = false;
-let asistenciasData = [];
-let filteredData = [];
-let currentPage = 1;
-const ITEMS_PER_PAGE = 10;
+const WEEKDAYS_SHORT = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
 
-// ========================================================
-// FUNCIÓN PRINCIPAL - EXPORTADA
-// ========================================================
+let allRecords = [];
+let allCollaborators = [];
+let selectedDayKey = null;
 
-export async function adminAsistenciasController() {
-    // Forzar scroll en esta página
-    document.documentElement.style.overflow = 'auto';
-    document.body.style.overflow = 'auto';
-    
-    const app = document.getElementById('app');
-    if (app) {
-        app.style.height = 'auto';
-        app.style.overflow = 'visible';
-        app.style.minHeight = '100vh';
-    }
-    
-    const mainContent = document.querySelector('.main-content');
-    if (mainContent) {
-        mainContent.style.height = 'auto';
-        mainContent.style.overflow = 'visible';
-        mainContent.style.minHeight = 'calc(100vh - 80px)';
-    }
-    
-    const session = localStorage.getItem('shekinahSession');
-    if (!session) {
-        window.location.href = '/iniciarSesion';
-        return;
-    }
+const nowInit = new Date();
+let periodState = {
+    year: nowInit.getFullYear(),
+    monthIndex: nowInit.getMonth(),
+    type: nowInit.getDate() <= 15 ? 'q1' : 'q2', // q1 | q2 | month | week
+};
 
+function toDateKey(d) {
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function getTodayKey() {
+    return toDateKey(new Date());
+}
+
+function getAdminName() {
     try {
-        const userData = JSON.parse(session);
+        const s = JSON.parse(localStorage.getItem('shekinahSession') || '{}');
+        return s.fullName || s.firstName || s.email || 'Administrador';
+    } catch {
+        return 'Administrador';
+    }
+}
 
-        if (userData.role !== 'admin' && userData.role !== 'super_admin') {
-            window.location.href = '/asistencia';
-            return;
+function formatTime(iso) {
+    if (!iso) return '--:--';
+    return new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+}
+
+function getStatusBadgeHtml(status) {
+    const map = {
+        sin_asistencia: { text: 'Falta (Sin registro)', cls: 'q-badge-absent' },
+        [ASISTENCIA_STATUS.ABIERTA]: { text: 'En jornada', cls: 'q-badge-open' },
+        [ASISTENCIA_STATUS.CERRADA]: { text: 'Cerrada', cls: 'q-badge-ok' },
+        [ASISTENCIA_STATUS.PENDIENTE_CONCILIACION]: { text: 'Concil. pend.', cls: 'q-badge-warning' },
+        [ASISTENCIA_STATUS.CONCILIADA]: { text: 'Conciliada', cls: 'q-badge-ok' },
+        [ASISTENCIA_STATUS.JUSTIFICACION_PENDIENTE]: { text: 'Justif. pend.', cls: 'q-badge-info' },
+        [ASISTENCIA_STATUS.JUSTIFICADA]: { text: 'Justificada', cls: 'q-badge-info' },
+        [ASISTENCIA_STATUS.RECHAZADA]: { text: 'Rechazada', cls: 'q-badge-absent' },
+    };
+    const meta = map[status] || { text: status, cls: 'q-badge-future' };
+    return `<span class="q-badge ${meta.cls}">${meta.text}</span>`;
+}
+
+/**
+ * Genera el arreglo de días del periodo seleccionado (1ª quincena, 2ª quincena, mes completo o últimos 7 días)
+ */
+function getPeriodDays() {
+    const days = [];
+    const { year, monthIndex, type } = periodState;
+
+    if (type === 'week') {
+        const end = new Date();
+        for (let i = 6; i >= 0; i--) {
+            const d = new Date(end.getFullYear(), end.getMonth(), end.getDate() - i);
+            days.push({ dateObj: d, dateKey: toDateKey(d), dayNum: d.getDate(), weekday: WEEKDAYS_SHORT[d.getDay()] });
         }
+        return {
+            days,
+            label: `Últimos 7 días (${days[0].dateKey} al ${days[days.length - 1].dateKey})`,
+        };
+    }
 
-        await new Promise(resolve => setTimeout(resolve, 100));
+    const lastDay = new Date(year, monthIndex + 1, 0).getDate();
+    const startDay = type === 'q2' ? 16 : 1;
+    const endDay = type === 'q1' ? 15 : lastDay;
+    const monthName = new Date(year, monthIndex, 1).toLocaleDateString('es-MX', { month: 'long', year: 'numeric' });
 
-        initAdminAsistenciasPlanet();
-        await loadAsistencias();
-        initAdminAsistenciasEvents();
+    for (let day = startDay; day <= endDay; day++) {
+        const d = new Date(year, monthIndex, day);
+        days.push({ dateObj: d, dateKey: toDateKey(d), dayNum: day, weekday: WEEKDAYS_SHORT[d.getDay()] });
+    }
 
-    } catch (error) {
-        console.error('Error inicializando panel:', error);
-        showToast('Error al cargar el panel de asistencias');
+    const prefix = type === 'q1' ? '1ª Quincena (1–15)' : type === 'q2' ? `2ª Quincena (16–${lastDay})` : 'Mes completo';
+    return {
+        days,
+        label: `${prefix} · ${monthName}`,
+    };
+}
+
+/**
+ * Clasifica la celda (colaborador, día): si no hay registro en día hábil pasado/hoy -> FALTA (F)
+ */
+function classifyCell(record, dateObj, dateKey, todayKey) {
+    const isFuture = dateKey > todayKey;
+    const isSunday = dateObj.getDay() === 0;
+
+    if (!record) {
+        if (isFuture) return { code: 'future', symbol: '·', cls: 'mcell-future', title: 'Día futuro' };
+        if (isSunday) return { code: 'rest', symbol: 'D', cls: 'mcell-rest', title: 'Descanso dominical' };
+        return { code: 'absent', symbol: 'F', cls: 'mcell-absent', title: 'Falta (sin registro) — clic para justificar' };
+    }
+
+    switch (record.status) {
+        case ASISTENCIA_STATUS.CERRADA:
+        case ASISTENCIA_STATUS.CONCILIADA:
+            return {
+                code: 'ok',
+                symbol: '✓',
+                cls: 'mcell-ok',
+                title: `Asistencia: ${formatTime(record.entryTime)} – ${formatTime(record.exitTime)} (${record.lftSummary?.horasTrabajadas || 0}h)`,
+            };
+        case ASISTENCIA_STATUS.ABIERTA:
+            return dateKey < todayKey
+                ? { code: 'warn', symbol: '⚠', cls: 'mcell-warn', title: `Sin cerrar (entrada ${formatTime(record.entryTime)})` }
+                : { code: 'open', symbol: '●', cls: 'mcell-open', title: `En jornada desde ${formatTime(record.entryTime)}` };
+        case ASISTENCIA_STATUS.PENDIENTE_CONCILIACION:
+            return { code: 'warn', symbol: '⚠', cls: 'mcell-warn', title: 'Conciliación pendiente de aprobación' };
+        case ASISTENCIA_STATUS.JUSTIFICACION_PENDIENTE:
+            return { code: 'just-pend', symbol: 'J?', cls: 'mcell-info', title: 'Justificación pendiente de aprobación' };
+        case ASISTENCIA_STATUS.JUSTIFICADA:
+            return { code: 'just', symbol: 'J', cls: 'mcell-info', title: `Justificada: ${record.justification?.typeLabel || ''}` };
+        case ASISTENCIA_STATUS.RECHAZADA:
+            return { code: 'absent', symbol: 'F', cls: 'mcell-absent', title: 'Solicitud rechazada (Falta)' };
+        default:
+            return { code: 'ok', symbol: '✓', cls: 'mcell-ok', title: record.status };
     }
 }
 
-// ========================================================
-// PLANETA 3D
-// ========================================================
-
-function initAdminAsistenciasPlanet() {
-    if (planetInitialized) return;
-    planetInitialized = true;
-
-    if (typeof THREE === 'undefined') {
-        loadThreeJs();
-        return;
-    }
-
-    createAdminAsistenciasGlobe();
+function getMissingCollaboratorsForDate(dateKey) {
+    const presentIds = new Set(
+        allRecords
+            .filter((r) => (r.dateKey || (r.entryTime || r.createdAt || '').slice(0, 10)) === dateKey)
+            .map((r) => r.collaboratorId)
+    );
+    return allCollaborators.filter((c) => c.isActive !== false && !presentIds.has(c.id));
 }
 
-function loadThreeJs() {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    script.onload = () => {
-        createAdminAsistenciasGlobe();
-    };
-    script.onerror = () => {
-        console.warn('Three.js no pudo cargarse para admin asistencias');
-    };
-    document.head.appendChild(script);
+function updateStats() {
+    const todayKey = getTodayKey();
+    const totalEl = document.getElementById('statTotal');
+    const openEl = document.getElementById('statAbiertas');
+    const missingEl = document.getElementById('statSinAsistencia');
+    const pendingEl = document.getElementById('statConciliaciones');
+
+    const abiertas = allRecords.filter((r) => r.status === ASISTENCIA_STATUS.ABIERTA).length;
+    const pendingCount = allRecords.filter(
+        (r) =>
+            r.status === ASISTENCIA_STATUS.PENDIENTE_CONCILIACION ||
+            r.status === ASISTENCIA_STATUS.JUSTIFICACION_PENDIENTE
+    ).length;
+    const missingToday = getMissingCollaboratorsForDate(todayKey).length;
+
+    if (totalEl) totalEl.textContent = String(allRecords.length);
+    if (openEl) openEl.textContent = String(abiertas);
+    if (missingEl) missingEl.textContent = String(missingToday);
+    if (pendingEl) pendingEl.textContent = String(pendingCount);
 }
 
-function createAdminAsistenciasGlobe() {
-    const container = document.getElementById('admin-asistencias-three-canvas');
+/**
+ * Renderiza la Tabla Matricial por Colaborador x Días del Periodo
+ */
+function renderCollaboratorMatrix() {
+    const container = document.getElementById('adminMatrixContainer');
+    const titleEl = document.getElementById('matrixPeriodTitle');
     if (!container) return;
 
-    container.innerHTML = '';
+    const { days, label } = getPeriodDays();
+    if (titleEl) titleEl.textContent = label;
 
-    if (typeof THREE === 'undefined') {
-        console.warn('Three.js no disponible para admin asistencias');
+    const searchVal = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+    const collabs = allCollaborators.filter((c) => {
+        if (!searchVal) return true;
+        return `${c.firstName || ''} ${c.lastName || ''} ${c.email || ''}`.toLowerCase().includes(searchVal);
+    });
+
+    if (!collabs.length) {
+        container.innerHTML = '<p style="text-align:center;padding:28px;color:#94A3B8;">No hay colaboradores registrados para mostrar en el periodo.</p>';
         return;
     }
 
-    const scene = new THREE.Scene();
-    scene.background = null;
-
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 0.1, 2.8);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
-
-    const ambient = new THREE.AmbientLight(0x1a4763, 0.4);
-    scene.add(ambient);
-
-    const mainLight = new THREE.DirectionalLight(0x7bc8e8, 1.0);
-    mainLight.position.set(2, 3, 4);
-    scene.add(mainLight);
-
-    const fillLight = new THREE.PointLight(0x226688, 0.5);
-    fillLight.position.set(-1, 1, 2);
-    scene.add(fillLight);
-
-    const backLight = new THREE.PointLight(0x3E92CC, 0.4);
-    backLight.position.set(0, 1, -3);
-    scene.add(backLight);
-
-    const earthGroup = new THREE.Group();
-    scene.add(earthGroup);
-
-    const geo = new THREE.SphereGeometry(1, 128, 128);
-
-    const oceanMat = new THREE.MeshStandardMaterial({
-        color: 0x0a2a3a,
-        emissive: 0x031a22,
-        emissiveIntensity: 0.12,
-        roughness: 0.6,
-        metalness: 0.4,
+    // Mapa rápido: `${collaboratorId}__${dateKey}` => record
+    const recordMap = new Map();
+    allRecords.forEach((r) => {
+        const key = r.dateKey || (r.entryTime || r.createdAt || '').slice(0, 10);
+        if (r.collaboratorId && key) {
+            recordMap.set(`${r.collaboratorId}__${key}`, r);
+        }
     });
-    const ocean = new THREE.Mesh(geo, oceanMat);
-    earthGroup.add(ocean);
 
-    const loader = new THREE.TextureLoader();
-    const landMap = loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
-    const landMat = new THREE.MeshStandardMaterial({
-        map: landMap,
-        color: 0x6699cc,
-        emissive: 0x0a2a44,
-        emissiveIntensity: 0.06,
-        roughness: 0.6,
-        metalness: 0.15,
+    const todayKey = getTodayKey();
+
+    const headerCells = days
+        .map(
+            (d) => `
+            <th class="matrix-day-th ${d.dateKey === todayKey ? 'is-today-col' : ''} ${d.dateObj.getDay() === 0 ? 'is-sunday-col' : ''}" data-col-date="${d.dateKey}" title="Clic para filtrar ${d.dateKey}">
+                <span>${d.weekday}</span>
+                <strong>${String(d.dayNum).padStart(2, '0')}</strong>
+            </th>
+        `
+        )
+        .join('');
+
+    const bodyRows = collabs
+        .map((c) => {
+            const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || c.email;
+            let countOk = 0;
+            let countFaltas = 0;
+            let countJust = 0;
+            let totalHrs = 0;
+
+            const dayTds = days
+                .map((d) => {
+                    const rec = recordMap.get(`${c.id}__${d.dateKey}`) || null;
+                    const cell = classifyCell(rec, d.dateObj, d.dateKey, todayKey);
+
+                    if (cell.code === 'ok' || cell.code === 'open') countOk++;
+                    if (cell.code === 'absent') countFaltas++;
+                    if (cell.code === 'just') countJust++;
+                    if (rec?.lftSummary?.horasTrabajadas) totalHrs += rec.lftSummary.horasTrabajadas;
+
+                    return `
+                        <td class="matrix-cell-td ${d.dateKey === todayKey ? 'is-today-col' : ''}">
+                            <button
+                                type="button"
+                                class="matrix-pill ${cell.cls}"
+                                data-cid="${c.id}"
+                                data-date="${d.dateKey}"
+                                data-rid="${rec?.id || ''}"
+                                data-code="${cell.code}"
+                                title="${cell.title}"
+                            >${cell.symbol}</button>
+                        </td>
+                    `;
+                })
+                .join('');
+
+            return `
+                <tr>
+                    <td class="matrix-collab-col">
+                        <div class="matrix-collab-name">${escapeHtml(fullName)}</div>
+                        <div class="matrix-collab-email">${escapeHtml(c.email || '')}</div>
+                    </td>
+                    ${dayTds}
+                    <td class="matrix-total-td total-ok">${countOk}</td>
+                    <td class="matrix-total-td ${countFaltas > 0 ? 'total-absent' : ''}">${countFaltas}</td>
+                    <td class="matrix-total-td total-just">${countJust}</td>
+                    <td class="matrix-total-td">${totalHrs.toFixed(1)}h</td>
+                </tr>
+            `;
+        })
+        .join('');
+
+    container.innerHTML = `
+        <table class="admin-matrix-table">
+            <thead>
+                <tr>
+                    <th class="matrix-collab-col">Colaborador</th>
+                    ${headerCells}
+                    <th class="matrix-total-th" title="Asistencias">Asist.</th>
+                    <th class="matrix-total-th" title="Faltas">Faltas</th>
+                    <th class="matrix-total-th" title="Justificadas">Just.</th>
+                    <th class="matrix-total-th" title="Horas trabajadas">Horas</th>
+                </tr>
+            </thead>
+            <tbody>
+                ${bodyRows}
+            </tbody>
+        </table>
+    `;
+
+    // Clic en encabezado de día -> filtra ese día en el panel de faltas y tabla detallada
+    container.querySelectorAll('.matrix-day-th').forEach((th) => {
+        th.addEventListener('click', () => {
+            const dk = th.dataset.colDate;
+            selectedDayKey = dk;
+            const fromEl = document.getElementById('filterDateFrom');
+            const toEl = document.getElementById('filterDateTo');
+            if (fromEl && toEl) {
+                fromEl.value = dk;
+                toEl.value = dk;
+            }
+            renderAbsentPanel();
+            renderTable();
+        });
     });
-    const land = new THREE.Mesh(geo, landMat);
-    land.scale.set(1.002, 1.002, 1.002);
-    earthGroup.add(land);
 
-    const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x2a6a8a,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.05,
+    // Clic en cada celda de la matriz
+    container.querySelectorAll('.matrix-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const { cid, date, rid, code } = btn.dataset;
+            if (code === 'absent') {
+                openAdminJustificationModal(cid, date);
+                return;
+            }
+            if (rid) {
+                const rec = allRecords.find((r) => r.id === rid);
+                if (rec) showRecordDetailModal(rec);
+            }
+        });
     });
-    const wire = new THREE.Mesh(geo, wireMat);
-    wire.scale.set(1.008, 1.008, 1.008);
-    earthGroup.add(wire);
-
-    const cloudTex = loader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
-    const cloudMat = new THREE.MeshPhongMaterial({
-        map: cloudTex,
-        transparent: true,
-        opacity: 0.08,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-    });
-    const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 96), cloudMat);
-    earthGroup.add(clouds);
-
-    const ringPts = [];
-    for (let i = 0; i <= 360; i += 6) {
-        const rad = i * Math.PI / 180;
-        ringPts.push(new THREE.Vector3(Math.cos(rad) * 1.15, 0.02, Math.sin(rad) * 1.15));
-    }
-    const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
-    const ringMat = new THREE.LineBasicMaterial({ color: 0x1a5a7a });
-    const ring = new THREE.LineLoop(ringGeo, ringMat);
-    earthGroup.add(ring);
-
-    const ring2Pts = [];
-    for (let i = 0; i <= 360; i += 5) {
-        const rad = i * Math.PI / 180;
-        ring2Pts.push(new THREE.Vector3(Math.cos(rad) * 1.18, Math.sin(rad * 2) * 0.08, Math.sin(rad) * 1.18));
-    }
-    const ring2Geo = new THREE.BufferGeometry().setFromPoints(ring2Pts);
-    const ring2Mat = new THREE.LineBasicMaterial({ color: 0x0f4a6a });
-    const ring2 = new THREE.LineLoop(ring2Geo, ring2Mat);
-    earthGroup.add(ring2);
-
-    const starGeo = new THREE.BufferGeometry();
-    const starCount = 1800;
-    const positions = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * 800;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 500;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 150 - 50;
-    }
-    starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const starMat = new THREE.PointsMaterial({
-        color: 0x4a7a9f,
-        size: 0.12,
-        transparent: true,
-        opacity: 0.25,
-    });
-    const stars = new THREE.Points(starGeo, starMat);
-    scene.add(stars);
-
-    let autoRotationSpeed = 0.0012;
-
-    const resizeHandler = () => {
-        const w = container.clientWidth || window.innerWidth;
-        const h = container.clientHeight || window.innerHeight;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', resizeHandler);
-
-    function animate() {
-        requestAnimationFrame(animate);
-        earthGroup.rotation.y += autoRotationSpeed;
-        clouds.rotation.y = earthGroup.rotation.y * 1.02;
-        stars.rotation.y += 0.0001;
-        renderer.render(scene, camera);
-    }
-
-    animate();
-    planetInitialized = true;
 }
 
-// ========================================================
-// CARGAR ASISTENCIAS
-// ========================================================
+function showRecordDetailModal(rec) {
+    if (!window.Swal) return;
+    const lines = [
+        `<strong>Colaborador:</strong> ${escapeHtml(rec.collaboratorName || rec.collaboratorEmail)}`,
+        `<strong>Fecha:</strong> ${escapeHtml(rec.dateKey)}`,
+        `<strong>Estado:</strong> ${escapeHtml((rec.status || '').replace(/_/g, ' '))}`,
+    ];
+    if (rec.entryTime) lines.push(`<strong>Entrada:</strong> ${escapeHtml(formatTime(rec.entryTime))}`);
+    if (rec.exitTime) lines.push(`<strong>Salida:</strong> ${escapeHtml(formatTime(rec.exitTime))}`);
+    if (rec.lftSummary?.horasTrabajadas) {
+        lines.push(`<strong>Horas:</strong> ${escapeHtml(rec.lftSummary.horasTrabajadas)}h (Extra: ${escapeHtml(rec.lftSummary.horasExtra || 0)}h)`);
+    }
+    if (rec.location?.address) lines.push(`<strong>GPS Entrada:</strong> ${escapeHtml(rec.location.address)}`);
+    if (rec.exitLocation?.address) lines.push(`<strong>GPS Salida:</strong> ${escapeHtml(rec.exitLocation.address)}`);
+    if (rec.justification?.reason) {
+        lines.push(`<strong>Justificante:</strong> ${escapeHtml(rec.justification.typeLabel || rec.justification.type)} — ${escapeHtml(rec.justification.reason)}`);
+    }
+    if (rec.conciliation?.reason) {
+        lines.push(`<strong>Conciliación:</strong> ${escapeHtml(rec.conciliation.reason)} (${escapeHtml(rec.conciliation.status)})`);
+    }
 
-async function loadAsistencias() {
-    const tbody = document.getElementById('asistenciasTableBody');
-    if (tbody) {
-        tbody.innerHTML = `<tr><td colspan="8" class="admin-asistencias-loading">Cargando asistencias...</td></tr>`;
+    window.Swal.fire({
+        title: `Registro del ${rec.dateKey}`,
+        html: `<div style="text-align:left;font-size:0.86rem;line-height:1.65;color:#CBD5E1;">${lines.join('<br>')}</div>`,
+        background: '#071526',
+        color: '#F8FAFC',
+        confirmButtonColor: '#38BDF8',
+    });
+}
+
+function exportMatrixCsv() {
+    const { days, label } = getPeriodDays();
+    const todayKey = getTodayKey();
+    const recordMap = new Map();
+    allRecords.forEach((r) => {
+        const key = r.dateKey || (r.entryTime || r.createdAt || '').slice(0, 10);
+        if (r.collaboratorId && key) recordMap.set(`${r.collaboratorId}__${key}`, r);
+    });
+
+    const headers = ['Colaborador', 'Email', ...days.map((d) => d.dateKey), 'Asistencias', 'Faltas', 'Justificadas', 'Horas'];
+    const csvRows = [headers.join(',')];
+
+    allCollaborators.forEach((c) => {
+        const name = `"${(`${c.firstName || ''} ${c.lastName || ''}`.trim() || c.email).replace(/"/g, '""')}"`;
+        let ok = 0;
+        let faltas = 0;
+        let just = 0;
+        let hrs = 0;
+
+        const cells = days.map((d) => {
+            const rec = recordMap.get(`${c.id}__${d.dateKey}`) || null;
+            const cell = classifyCell(rec, d.dateObj, d.dateKey, todayKey);
+            if (cell.code === 'ok' || cell.code === 'open') ok++;
+            if (cell.code === 'absent') faltas++;
+            if (cell.code === 'just') just++;
+            if (rec?.lftSummary?.horasTrabajadas) hrs += rec.lftSummary.horasTrabajadas;
+            return cell.symbol === '✓' ? 'A' : cell.symbol;
+        });
+
+        csvRows.push([name, c.email || '', ...cells, ok, faltas, just, hrs.toFixed(1)].join(','));
+    });
+
+    const blob = new Blob([`\uFEFF${csvRows.join('\n')}`], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `shekinah-asistencias-${periodState.year}-${periodState.monthIndex + 1}-${periodState.type}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+    showSuccess('Reporte exportado', `Se descargó el archivo CSV del periodo: ${label}.`);
+}
+
+function renderAbsentPanel() {
+    const panel = document.getElementById('adminAbsentPanel');
+    const listEl = document.getElementById('adminAbsentList');
+    const dateTitle = document.getElementById('absentDateTitle');
+    const countBadge = document.getElementById('absentCountBadge');
+    if (!panel || !listEl) return;
+
+    const targetDate = selectedDayKey || getTodayKey();
+    const missing = getMissingCollaboratorsForDate(targetDate);
+
+    if (dateTitle) dateTitle.textContent = targetDate === getTodayKey() ? `Hoy (${targetDate})` : targetDate;
+    if (countBadge) countBadge.textContent = `${missing.length} sin asistencia`;
+
+    if (!missing.length) {
+        panel.style.display = 'none';
+        return;
+    }
+
+    panel.style.display = 'block';
+    listEl.innerHTML = missing
+        .map((c) => {
+            const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || c.email;
+            return `
+                <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;border-radius:12px;background:rgba(4,11,20,0.65);border:1px solid rgba(248,113,113,0.25);">
+                    <div style="min-width:0;">
+                        <div style="font-weight:600;color:#F8FAFC;font-size:0.88rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(fullName)}</div>
+                        <div style="font-size:0.74rem;color:#94A3B8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(c.email || '')}</div>
+                    </div>
+                    <button type="button" class="asist-gold-btn btn-admin-justify" data-cid="${escapeHtml(c.id)}" data-date="${escapeHtml(targetDate)}" style="padding:6px 12px;font-size:0.75rem;flex-shrink:0;">
+                        Justificar
+                    </button>
+                </div>
+            `;
+        })
+        .join('');
+
+    listEl.querySelectorAll('.btn-admin-justify').forEach((btn) => {
+        btn.addEventListener('click', () => openAdminJustificationModal(btn.dataset.cid, btn.dataset.date));
+    });
+}
+
+async function openAdminJustificationModal(collaboratorId, dateKey) {
+    const collab = allCollaborators.find((c) => c.id === collaboratorId);
+    if (!collab || !window.Swal) return;
+
+    const optionsHtml = JUSTIFICATION_TYPES_LFT.map(
+        (t) => `<option value="${t.value}">${t.label}</option>`
+    ).join('');
+
+    const res = await window.Swal.fire({
+        title: `Justificar falta (${dateKey})`,
+        background: '#071526',
+        color: '#F8FAFC',
+        html: `
+            <div style="text-align:left;display:flex;flex-direction:column;gap:10px;">
+                <p style="margin:0;font-size:0.84rem;color:#94A3B8;">Colaborador: <strong style="color:#F8FAFC;">${collab.firstName || ''} ${collab.lastName || ''}</strong></p>
+                <select id="admJustType" style="padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:#040B14;color:#F8FAFC;">${optionsHtml}</select>
+                <input id="admJustFolio" type="text" placeholder="Folio o referencia (opcional)" style="padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:#040B14;color:#F8FAFC;">
+                <textarea id="admJustReason" rows="2" placeholder="Motivo autorizado..." style="padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:#040B14;color:#F8FAFC;"></textarea>
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Registrar y Aprobar',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#38BDF8',
+        preConfirm: () => {
+            const type = document.getElementById('admJustType').value;
+            const folio = document.getElementById('admJustFolio').value;
+            const reason = document.getElementById('admJustReason').value.trim();
+            if (!reason) {
+                window.Swal.showValidationMessage('Escribe el motivo de la justificación.');
+                return false;
+            }
+            return { type, folio, reason };
+        },
+    });
+
+    if (res.isConfirmed && res.value) {
+        try {
+            const created = await AsistenciaService.requestJustification(collab, {
+                dateKey,
+                ...res.value,
+            });
+            await AsistenciaService.resolveJustification(created.id, {
+                approved: true,
+                adminComment: 'Registrado directamente por Administración',
+                reviewedBy: getAdminName(),
+            });
+            await loadData();
+            await showSuccess('Falta justificada', `Se registró y aprobó la justificación del ${dateKey}.`);
+        } catch (err) {
+            await showError('Error al justificar', err.message);
+        }
+    }
+}
+
+function renderPendingApprovals() {
+    const panel = document.getElementById('adminPendingPanel');
+    const listEl = document.getElementById('adminPendingList');
+    const badge = document.getElementById('pendingCountBadge');
+    if (!panel || !listEl) return;
+
+    const pending = allRecords.filter(
+        (r) =>
+            r.status === ASISTENCIA_STATUS.PENDIENTE_CONCILIACION ||
+            r.status === ASISTENCIA_STATUS.JUSTIFICACION_PENDIENTE
+    );
+
+    if (!pending.length) {
+        panel.style.display = 'none';
+        return;
+    }
+
+    panel.style.display = 'block';
+    if (badge) badge.textContent = `${pending.length} pendiente${pending.length > 1 ? 's' : ''}`;
+
+    listEl.innerHTML = pending
+        .map((rec) => {
+            const isConcil = rec.status === ASISTENCIA_STATUS.PENDIENTE_CONCILIACION;
+            const detail = isConcil
+                ? `Salida propuesta: <strong>${escapeHtml(formatTime(rec.conciliation?.proposedExitTime))}</strong> · Motivo: ${escapeHtml(rec.conciliation?.reason || '')}`
+                : `Tipo: <strong>${escapeHtml(rec.justification?.typeLabel || rec.justification?.type)}</strong>${rec.justification?.folio ? ` · Folio: ${escapeHtml(rec.justification.folio)}` : ''} · Motivo: ${escapeHtml(rec.justification?.reason || '')}`;
+
+            return `
+                <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:14px 16px;border-radius:14px;background:rgba(4,11,20,0.62);border:1px solid rgba(212,175,55,0.28);">
+                    <div style="display:flex;flex-direction:column;gap:4px;max-width:700px;">
+                        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+                            <strong style="color:#F8FAFC;">${escapeHtml(rec.collaboratorName || rec.collaboratorEmail)}</strong>
+                            <span style="color:#94A3B8;font-size:0.8rem;">${escapeHtml(rec.dateKey)}</span>
+                            ${getStatusBadgeHtml(rec.status)}
+                        </div>
+                        <p style="margin:0;font-size:0.84rem;color:#CBD5E1;">${detail}</p>
+                    </div>
+                    <div style="display:flex;gap:8px;">
+                        <button type="button" class="asist-primary-btn btn-resolve" data-id="${escapeHtml(rec.id)}" data-kind="${isConcil ? 'concil' : 'just'}" data-approve="true" style="padding:8px 14px;font-size:0.8rem;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">check</span> Aprobar
+                        </button>
+                        <button type="button" class="asist-danger-btn btn-resolve" data-id="${escapeHtml(rec.id)}" data-kind="${isConcil ? 'concil' : 'just'}" data-approve="false" style="padding:8px 14px;font-size:0.8rem;">
+                            <span class="material-symbols-outlined" style="font-size:16px;">close</span> Rechazar
+                        </button>
+                    </div>
+                </div>
+            `;
+        })
+        .join('');
+
+    listEl.querySelectorAll('.btn-resolve').forEach((btn) => {
+        btn.addEventListener('click', () =>
+            handleResolveRequest(btn.dataset.id, btn.dataset.kind, btn.dataset.approve === 'true')
+        );
+    });
+}
+
+async function handleResolveRequest(id, kind, approved) {
+    let adminComment = '';
+    if (window.Swal) {
+        const res = await window.Swal.fire({
+            title: `${approved ? 'Aprobar' : 'Rechazar'} ${kind === 'concil' ? 'conciliación' : 'justificación'}`,
+            input: 'text',
+            inputPlaceholder: 'Comentario de auditoría (opcional)...',
+            showCancelButton: true,
+            confirmButtonText: approved ? 'Confirmar aprobación' : 'Confirmar rechazo',
+            cancelButtonText: 'Cancelar',
+            background: '#071526',
+            color: '#F8FAFC',
+            confirmButtonColor: approved ? '#38BDF8' : '#EF4444',
+        });
+        if (!res.isConfirmed) return;
+        adminComment = res.value || '';
     }
 
     try {
-        const asistencias = await AsistenciaService.getAllAsistencias({
-            order: 'desc',
-            limit: 100
-        });
-
-        asistenciasData = asistencias;
-        filteredData = [...asistenciasData];
-
-        updateStats(asistenciasData);
-        applyFilters();
-
-    } catch (error) {
-        console.error('Error cargando asistencias:', error);
-        if (tbody) {
-            tbody.innerHTML = `<tr><td colspan="8" class="admin-asistencias-empty">Error al cargar las asistencias</td></tr>`;
+        const payload = { approved, adminComment, reviewedBy: getAdminName() };
+        if (kind === 'concil') {
+            await AsistenciaService.resolveConciliation(id, payload);
+        } else {
+            await AsistenciaService.resolveJustification(id, payload);
         }
-        showToast('Error al cargar las asistencias');
+        await loadData();
+        await showSuccess(
+            approved ? 'Solicitud aprobada' : 'Solicitud rechazada',
+            `La ${kind === 'concil' ? 'conciliación' : 'justificación'} fue ${approved ? 'aprobada' : 'rechazada'} correctamente.`
+        );
+    } catch (err) {
+        await showError('Error al resolver solicitud', err.message);
     }
 }
 
-// ========================================================
-// ACTUALIZAR ESTADÍSTICAS
-// ========================================================
+function getCombinedRows() {
+    const statusVal = document.getElementById('filterStatus')?.value || 'all';
+    const searchVal = (document.getElementById('filterSearch')?.value || '').trim().toLowerCase();
+    const fromVal = document.getElementById('filterDateFrom')?.value || '';
+    const toVal = document.getElementById('filterDateTo')?.value || '';
 
-function updateStats(data) {
-    const total = data.length;
-    const abiertas = data.filter(a => a.isOpen).length;
-    const cerradas = data.filter(a => a.isClosed).length;
-    
-    const colaboradores = new Set(data.map(a => a.collaboratorId));
-    const totalColaboradores = colaboradores.size;
+    const targetDateForMissing = selectedDayKey || (fromVal && fromVal === toVal ? fromVal : getTodayKey());
+    const missingRows = getMissingCollaboratorsForDate(targetDateForMissing).map((c) => ({
+        id: null,
+        isSyntheticMissing: true,
+        collaboratorId: c.id,
+        collaboratorName: `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Sin nombre',
+        collaboratorEmail: c.email || '',
+        dateKey: targetDateForMissing,
+        entryTime: null,
+        exitTime: null,
+        status: 'sin_asistencia',
+        location: null,
+        biometric: null,
+        lftSummary: null,
+    }));
 
-    document.getElementById('statTotal').textContent = total;
-    document.getElementById('statAbiertas').textContent = abiertas;
-    document.getElementById('statCerradas').textContent = cerradas;
-    document.getElementById('statColaboradores').textContent = totalColaboradores;
-}
+    const combined = [...allRecords, ...missingRows];
 
-// ========================================================
-// FILTROS
-// ========================================================
-
-function applyFilters() {
-    const statusFilter = document.getElementById('filterStatus')?.value || 'all';
-    const searchFilter = document.getElementById('filterSearch')?.value?.toLowerCase() || '';
-    const dateFrom = document.getElementById('filterDateFrom')?.value;
-    const dateTo = document.getElementById('filterDateTo')?.value;
-
-    filteredData = asistenciasData.filter(item => {
-        if (statusFilter !== 'all' && item.status !== statusFilter) {
-            return false;
+    return combined.filter((rec) => {
+        if (statusVal !== 'all' && rec.status !== statusVal) return false;
+        if (searchVal) {
+            const hay = `${rec.collaboratorName} ${rec.collaboratorEmail}`.toLowerCase();
+            if (!hay.includes(searchVal)) return false;
         }
-
-        if (searchFilter) {
-            const name = (item.collaboratorName || '').toLowerCase();
-            const email = (item.collaboratorEmail || '').toLowerCase();
-            if (!name.includes(searchFilter) && !email.includes(searchFilter)) {
-                return false;
-            }
-        }
-
-        if (dateFrom) {
-            const itemDate = item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : '';
-            if (itemDate < dateFrom) {
-                return false;
-            }
-        }
-
-        if (dateTo) {
-            const itemDate = item.createdAt ? new Date(item.createdAt).toISOString().split('T')[0] : '';
-            if (itemDate > dateTo) {
-                return false;
-            }
-        }
-
+        const key = rec.dateKey || (rec.entryTime || rec.createdAt || '').slice(0, 10);
+        if (fromVal && key < fromVal) return false;
+        if (toVal && key > toVal) return false;
         return true;
     });
-
-    document.getElementById('tableCount').textContent = `${filteredData.length} registros`;
-
-    currentPage = 1;
-    renderTable();
 }
-
-// ========================================================
-// RENDERIZAR TABLA
-// ========================================================
 
 function renderTable() {
     const tbody = document.getElementById('asistenciasTableBody');
+    const countEl = document.getElementById('tableCount');
     if (!tbody) return;
 
-    const startIndex = (currentPage - 1) * ITEMS_PER_PAGE;
-    const endIndex = startIndex + ITEMS_PER_PAGE;
-    const pageData = filteredData.slice(startIndex, endIndex);
+    const rows = getCombinedRows();
+    if (countEl) countEl.textContent = `${rows.length} registros`;
 
-    if (pageData.length === 0) {
-        tbody.innerHTML = `<tr><td colspan="8" class="admin-asistencias-empty">No hay registros de asistencia</td></tr>`;
-        updatePagination();
+    if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;padding:32px;color:#94A3B8;">No hay registros con los filtros seleccionados.</td></tr>';
         return;
     }
 
-    tbody.innerHTML = pageData.map(item => {
-        const entryDate = item.entryTime ? new Date(item.entryTime) : null;
-        const exitDate = item.exitTime ? new Date(item.exitTime) : null;
-        
-        const dateStr = entryDate ? entryDate.toLocaleDateString('es-MX', {
-            day: '2-digit',
-            month: '2-digit',
-            year: 'numeric'
-        }) : '--';
-        
-        const entryStr = entryDate ? entryDate.toLocaleTimeString('es-MX', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-        }) : '--';
-        
-        const exitStr = exitDate ? exitDate.toLocaleTimeString('es-MX', {
-            hour: '2-digit',
-            minute: '2-digit',
-            second: '2-digit'
-        }) : '--';
+    tbody.innerHTML = rows
+        .map((r) => {
+            const hasGps = Boolean(r.location?.latitude);
+            const hasBio = Boolean(r.biometric?.entryVerified);
+            const hrs = r.lftSummary?.horasTrabajadas
+                ? `${r.lftSummary.horasTrabajadas.toFixed(1)}h${r.lftSummary.horasExtra > 0 ? ` (+${r.lftSummary.horasExtra}h)` : ''}`
+                : r.duration || '--';
 
-        const duration = item.duration || '--';
-        const statusClass = item.isOpen ? 'open' : 'closed';
-        const statusText = item.isOpen ? 'Activa' : 'Cerrada';
+            const actionHtml = r.isSyntheticMissing
+                ? `<button type="button" class="asist-gold-btn btn-row-justify" data-cid="${escapeHtml(r.collaboratorId)}" data-date="${escapeHtml(r.dateKey)}" style="padding:5px 10px;font-size:0.74rem;">Justificar</button>`
+                : `<button type="button" class="btn-delete-row" data-id="${escapeHtml(r.id)}" title="Eliminar registro" style="background:transparent;border:none;color:#F87171;cursor:pointer;"><span class="material-symbols-outlined" style="font-size:18px;">delete</span></button>`;
 
-        const initials = item.collaboratorName 
-            ? item.collaboratorName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
-            : '??';
+            return `
+                <tr>
+                    <td>
+                        <div style="font-weight:600;color:#F8FAFC;">${escapeHtml(r.collaboratorName || 'Sin nombre')}</div>
+                        <div style="font-size:0.76rem;color:#94A3B8;">${escapeHtml(r.collaboratorEmail || '')}</div>
+                    </td>
+                    <td>${escapeHtml(r.dateKey || '--')}</td>
+                    <td>${escapeHtml(formatTime(r.entryTime))}</td>
+                    <td>${escapeHtml(formatTime(r.exitTime))}</td>
+                    <td>${escapeHtml(hrs)}</td>
+                    <td>
+                        <span title="${escapeHtml(r.location?.address || 'Sin GPS')}" style="color:${hasGps ? '#38BDF8' : '#475569'};">GPS</span> ·
+                        <span style="color:${hasBio ? '#FCE7A2' : '#475569'};">BIO</span>
+                    </td>
+                    <td>${getStatusBadgeHtml(r.status)}</td>
+                    <td>${actionHtml}</td>
+                </tr>
+            `;
+        })
+        .join('');
 
-        const locationText = item.location?.address 
-            ? item.location.address.substring(0, 40) + (item.location.address.length > 40 ? '...' : '')
-            : (item.location?.latitude ? `${item.location.latitude}, ${item.location.longitude}` : '--');
-
-        return `
-            <tr>
-                <td>
-                    <div class="admin-asistencias-colaborador">
-                        <div class="admin-asistencias-avatar">${initials}</div>
-                        <div>
-                            <div class="admin-asistencias-colaborador-name">${item.collaboratorName || 'Sin nombre'}</div>
-                            <span class="admin-asistencias-colaborador-email">${item.collaboratorEmail || ''}</span>
-                        </div>
-                    </div>
-                </td>
-                <td><span class="admin-asistencias-time">${dateStr}</span></td>
-                <td><span class="admin-asistencias-time">${entryStr}</span></td>
-                <td><span class="admin-asistencias-time">${exitStr}</span></td>
-                <td><span class="admin-asistencias-duration">${duration}</span></td>
-                <td><span class="admin-asistencias-location" title="${item.location?.address || ''}">${locationText}</span></td>
-                <td><span class="admin-asistencias-status ${statusClass}">${statusText}</span></td>
-                <td>
-                    <div class="admin-asistencias-actions-cell">
-                        <button class="admin-asistencias-action-btn" onclick="window.viewAsistenciaDetail('${item.id}')" title="Ver detalle">
-                            <span class="material-symbols-outlined">visibility</span>
-                        </button>
-                        ${item.isOpen ? `
-                            <button class="admin-asistencias-action-btn" onclick="window.closeAsistenciaAdmin('${item.id}')" title="Cerrar asistencia">
-                                <span class="material-symbols-outlined">logout</span>
-                            </button>
-                        ` : ''}
-                        <button class="admin-asistencias-action-btn danger" onclick="window.deleteAsistenciaAdmin('${item.id}')" title="Eliminar">
-                            <span class="material-symbols-outlined">delete</span>
-                        </button>
-                    </div>
-                </td>
-            </tr>
-        `;
-    }).join('');
-
-    updatePagination();
-}
-
-// ========================================================
-// PAGINACIÓN
-// ========================================================
-
-function updatePagination() {
-    const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
-    const prevBtn = document.getElementById('prevPage');
-    const nextBtn = document.getElementById('nextPage');
-    const info = document.getElementById('paginationInfo');
-
-    if (prevBtn) prevBtn.disabled = currentPage <= 1;
-    if (nextBtn) nextBtn.disabled = currentPage >= totalPages || totalPages === 0;
-    if (info) info.textContent = `Página ${currentPage} de ${totalPages || 1}`;
-}
-
-// ========================================================
-// ACCIONES - CON SWEETALERT
-// ========================================================
-
-window.viewAsistenciaDetail = function(id) {
-    const item = asistenciasData.find(a => a.id === id);
-    if (!item) {
-        showToast('Asistencia no encontrada');
-        return;
-    }
-
-    const entryDate = item.entryTime ? new Date(item.entryTime).toLocaleString('es-MX') : '--';
-    const exitDate = item.exitTime ? new Date(item.exitTime).toLocaleString('es-MX') : '--';
-    const location = item.location?.address || `${item.location?.latitude || '--'}, ${item.location?.longitude || '--'}`;
-
-    Swal.fire({
-        icon: 'info',
-        title: 'Detalle de Asistencia',
-        html: `
-            <div style="text-align:left; font-size:0.85rem; line-height:1.8;">
-                <p><strong>Colaborador:</strong> ${item.collaboratorName || 'Sin nombre'}</p>
-                <p><strong>Email:</strong> ${item.collaboratorEmail || '--'}</p>
-                <p><strong>Fecha entrada:</strong> ${entryDate}</p>
-                <p><strong>Fecha salida:</strong> ${exitDate}</p>
-                <p><strong>Duración:</strong> ${item.duration || '--'}</p>
-                <p><strong>Ubicación:</strong> ${location}</p>
-                <p><strong>Estado:</strong> ${item.isOpen ? 'Activa' : 'Cerrada'}</p>
-            </div>
-        `,
-        confirmButtonText: 'Cerrar',
-        customClass: {
-            popup: 'swal2-popup'
-        }
-    });
-};
-
-window.closeAsistenciaAdmin = async function(id) {
-    const result = await Swal.fire({
-        icon: 'question',
-        title: 'Cerrar asistencia',
-        text: '¿Estás seguro de que deseas cerrar esta asistencia?',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, cerrar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        customClass: {
-            popup: 'swal2-popup'
-        }
+    tbody.querySelectorAll('.btn-row-justify').forEach((btn) => {
+        btn.addEventListener('click', () => openAdminJustificationModal(btn.dataset.cid, btn.dataset.date));
     });
 
-    if (!result.isConfirmed) return;
-
-    try {
-        const collaboratorId = asistenciasData.find(a => a.id === id)?.collaboratorId;
-        const closeResult = await AsistenciaService.closeAsistencia(collaboratorId);
-        
-        if (closeResult) {
-            await Swal.fire({
-                icon: 'success',
-                title: 'Asistencia cerrada',
-                text: 'La asistencia ha sido cerrada exitosamente',
-                timer: 2000,
-                timerProgressBar: true,
-                showConfirmButton: false,
-                customClass: {
-                    popup: 'swal2-popup'
-                }
+    tbody.querySelectorAll('.btn-delete-row').forEach((btn) => {
+        btn.addEventListener('click', async () => {
+            const confirmed = await confirmAction({
+                icon: 'warning',
+                title: '¿Eliminar registro?',
+                text: 'Esta acción eliminará el registro de asistencia de forma permanente.',
+                confirmText: 'Sí, eliminar',
+                confirmColor: '#EF4444',
             });
-            await loadAsistencias();
-        }
-    } catch (error) {
-        console.error('Error cerrando asistencia:', error);
-        Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: error.message || 'Error al cerrar asistencia',
-            confirmButtonText: 'Intentar de nuevo',
-            customClass: {
-                popup: 'swal2-popup'
+            if (!confirmed) return;
+
+            try {
+                await AsistenciaService.deleteAsistencia(btn.dataset.id);
+                await loadData();
+                await showSuccess('Registro eliminado', 'El registro de asistencia fue eliminado.');
+            } catch (err) {
+                await showError('Error al eliminar', err.message);
             }
         });
-    }
-};
-
-window.deleteAsistenciaAdmin = async function(id) {
-    const result = await Swal.fire({
-        icon: 'warning',
-        title: 'Eliminar asistencia',
-        text: '¿Estás seguro de que deseas eliminar esta asistencia? Esta acción no se puede deshacer.',
-        showCancelButton: true,
-        confirmButtonText: 'Sí, eliminar',
-        cancelButtonText: 'Cancelar',
-        reverseButtons: true,
-        customClass: {
-            popup: 'swal2-popup'
-        }
     });
+}
 
-    if (!result.isConfirmed) return;
-
+async function loadData() {
     try {
-        Swal.fire({
-            icon: 'info',
-            title: 'Función en desarrollo',
-            text: 'La función de eliminación estará disponible próximamente',
-            confirmButtonText: 'Entendido',
-            customClass: {
-                popup: 'swal2-popup'
-            }
-        });
-    } catch (error) {
-        console.error('Error eliminando asistencia:', error);
-        Swal.fire({
-            icon: 'error',
-            title: 'Error',
-            text: error.message || 'Error al eliminar asistencia',
-            confirmButtonText: 'Intentar de nuevo',
-            customClass: {
-                popup: 'swal2-popup'
-            }
-        });
-    }
-};
+        const [records, collabs] = await Promise.all([
+            AsistenciaService.getAllAsistencias({ limit: 500 }),
+            CollaboratorService.getCollaborators({ limit: 200 }),
+        ]);
+        allRecords = Array.isArray(records) ? records : [];
+        allCollaborators = Array.isArray(collabs) ? collabs : [];
 
-// ========================================================
-// INICIALIZAR EVENTOS
-// ========================================================
-
-function initAdminAsistenciasEvents() {
-    const refreshBtn = document.getElementById('refreshBtn');
-    if (refreshBtn) {
-        refreshBtn.addEventListener('click', async () => {
-            refreshBtn.disabled = true;
-            refreshBtn.innerHTML = '<span class="loader-spinner" style="width:18px;height:18px;"></span> Cargando...';
-            await loadAsistencias();
-            refreshBtn.innerHTML = '<span class="material-symbols-outlined">refresh</span> Actualizar';
-            refreshBtn.disabled = false;
-        });
-    }
-
-    const filterStatus = document.getElementById('filterStatus');
-    const filterSearch = document.getElementById('filterSearch');
-    const filterDateFrom = document.getElementById('filterDateFrom');
-    const filterDateTo = document.getElementById('filterDateTo');
-
-    const filterInputs = [filterStatus, filterSearch, filterDateFrom, filterDateTo];
-    filterInputs.forEach(input => {
-        if (input) {
-            input.addEventListener('change', applyFilters);
-            if (input.type === 'text' || input.type === 'search') {
-                input.addEventListener('input', applyFilters);
-            }
-        }
-    });
-
-    const prevBtn = document.getElementById('prevPage');
-    const nextBtn = document.getElementById('nextPage');
-
-    if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-            if (currentPage > 1) {
-                currentPage--;
-                renderTable();
-            }
-        });
-    }
-
-    if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-            const totalPages = Math.ceil(filteredData.length / ITEMS_PER_PAGE);
-            if (currentPage < totalPages) {
-                currentPage++;
-                renderTable();
-            }
-        });
-    }
-
-    if (filterSearch) {
-        filterSearch.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') {
-                filterSearch.value = '';
-                applyFilters();
-            }
-        });
+        updateStats();
+        renderCollaboratorMatrix();
+        renderAbsentPanel();
+        renderPendingApprovals();
+        renderTable();
+    } catch (err) {
+        console.error('❌ Error cargando asistencias admin:', err);
     }
 }
 
-// ========================================================
-// TOAST
-// ========================================================
+export async function adminAsistenciasController() {
+    selectedDayKey = null;
 
-function showToast(message) {
-    const existing = document.querySelector('.toast-notification');
-    if (existing) existing.remove();
+    const monthPicker = document.getElementById('matrixMonthPicker');
+    const periodSelect = document.getElementById('matrixPeriodType');
 
-    const toast = document.createElement('div');
-    toast.className = 'toast-notification';
-    toast.textContent = message;
-    document.body.appendChild(toast);
+    if (monthPicker) {
+        monthPicker.value = `${periodState.year}-${String(periodState.monthIndex + 1).padStart(2, '0')}`;
+        monthPicker.addEventListener('change', () => {
+            const [y, m] = monthPicker.value.split('-').map(Number);
+            if (y && m) {
+                periodState.year = y;
+                periodState.monthIndex = m - 1;
+                renderCollaboratorMatrix();
+            }
+        });
+    }
 
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(-50%) translateY(20px)';
-        toast.style.transition = 'all 0.3s ease';
-        setTimeout(() => toast.remove(), 300);
-    }, 4000);
+    if (periodSelect) {
+        periodSelect.value = periodState.type;
+        periodSelect.addEventListener('change', () => {
+            periodState.type = periodSelect.value;
+            renderCollaboratorMatrix();
+        });
+    }
+
+    document.getElementById('btnExportCsv')?.addEventListener('click', exportMatrixCsv);
+    document.getElementById('refreshBtn')?.addEventListener('click', async () => {
+        AsistenciaService.invalidateCache();
+        await loadData();
+        showToast('Asistencias actualizadas');
+    });
+
+    ['filterStatus', 'filterSearch', 'filterDateFrom', 'filterDateTo'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', () => {
+            renderCollaboratorMatrix();
+            renderTable();
+        });
+        document.getElementById(id)?.addEventListener('change', () => {
+            const fromVal = document.getElementById('filterDateFrom')?.value || '';
+            const toVal = document.getElementById('filterDateTo')?.value || '';
+            if (fromVal && fromVal === toVal) selectedDayKey = fromVal;
+            renderCollaboratorMatrix();
+            renderAbsentPanel();
+            renderTable();
+        });
+    });
+
+    await loadData();
 }

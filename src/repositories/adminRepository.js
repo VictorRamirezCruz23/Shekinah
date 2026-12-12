@@ -2,16 +2,16 @@
    ADMIN REPOSITORY - Solo comunicación con Firebase
    ======================================== */
 
-import { db, auth } from '../../config/firebaseConfig.js';
+import { db, auth, getSecondaryAuth } from '../config/firebaseConfig.js';
 import { 
     collection, doc, getDoc, getDocs, setDoc, updateDoc,
     query, where, limit
-} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+} from 'firebase/firestore';
 import { 
     createUserWithEmailAndPassword, signInWithEmailAndPassword,
     signOut, sendPasswordResetEmail, sendEmailVerification,
     updateProfile
-} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+} from 'firebase/auth';
 
 const ADMINS_COLLECTION = 'admins';
 
@@ -51,17 +51,20 @@ export const AdminRepository = {
 
     async registerWithEmail(email, password, adminData) {
         console.log('📝 registerWithEmail:', { email });
+        const secondaryAuth = getSecondaryAuth();
         
         try {
-            // 1. Crear usuario en Firebase Auth
-            const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+            // 1. Crear usuario en Firebase Auth usando instancia secundaria (no cierra sesión del admin actual)
+            const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
             const firebaseUser = userCredential.user;
 
-            // 2. Actualizar perfil con nombre completo
+            // 2. Actualizar perfil (Base64 se guarda en Firestore, no en Auth photoURL)
             const fullName = `${adminData.firstName || ''} ${adminData.lastName || ''}`.trim();
+            const rawPhoto = adminData.photoURL || '';
+            const authPhotoURL = rawPhoto && !rawPhoto.startsWith('data:') && rawPhoto.length < 500 ? rawPhoto : null;
             await updateProfile(firebaseUser, { 
                 displayName: fullName || email,
-                photoURL: adminData.photoURL || null
+                photoURL: authPhotoURL
             });
 
             // 3. Enviar email de verificación
@@ -92,7 +95,7 @@ export const AdminRepository = {
                 }
             };
 
-            // 5. Guardar en Firestore
+            // 5. Guardar en Firestore (autenticado como el admin actual en la instancia principal)
             console.log('💾 Guardando admin en Firestore:', adminToSave);
             await this.save(adminToSave);
 
@@ -107,6 +110,8 @@ export const AdminRepository = {
         } catch (error) {
             console.error('❌ Error en registerWithEmail:', error);
             throw error;
+        } finally {
+            await signOut(secondaryAuth).catch(() => {});
         }
     },
 

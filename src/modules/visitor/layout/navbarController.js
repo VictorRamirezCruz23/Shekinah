@@ -93,7 +93,7 @@ function cacheElements() {
    CONFIGURAR LISTENER DE AUTENTICACIÓN
    ======================================== */
 function setupAuthListener() {
-  document.addEventListener('auth:stateChanged', (e) => {
+  const handleAuthState = (e) => {
     const userData = e.detail;
     if (userData) {
       state.isAuthenticated = true;
@@ -105,14 +105,19 @@ function setupAuthListener() {
       state.userData = null;
     }
     updateNavbarForAuth();
-  });
+  };
 
-  document.addEventListener('auth:logout', () => {
+  const handleLogout = () => {
     state.isAuthenticated = false;
     state.userRole = null;
     state.userData = null;
     updateNavbarForAuth();
-  });
+  };
+
+  window.addEventListener('auth:stateChanged', handleAuthState);
+  document.addEventListener('auth:stateChanged', handleAuthState);
+  window.addEventListener('auth:logout', handleLogout);
+  document.addEventListener('auth:logout', handleLogout);
 }
 
 /* ========================================
@@ -144,6 +149,8 @@ function updateNavbarForAuth() {
 
   const homeLinks = elements.navbar.querySelectorAll('.shekinah-home-link');
   const mobileHomeLinks = elements.navbar.querySelectorAll('.shekinah-mobile-home-link');
+  const navCta = elements.navbar.querySelector('.shekinah-nav-cta');
+  const mobileCta = elements.navbar.querySelector('.shekinah-mobile-cta');
 
   const authButtons = elements.navbar.querySelectorAll('.shekinah-auth-btn');
   const userGreeting = elements.navbar.querySelector('.shekinah-user-greeting');
@@ -157,6 +164,8 @@ function updateNavbarForAuth() {
   if (isLoggedIn) {
     homeLinks.forEach(link => link.style.display = 'none');
     mobileHomeLinks.forEach(link => link.style.display = 'none');
+    if (navCta) navCta.style.display = 'none';
+    if (mobileCta) mobileCta.style.display = 'none';
 
     authButtons.forEach(btn => btn.style.display = 'none');
 
@@ -211,6 +220,8 @@ function updateNavbarForAuth() {
   } else {
     homeLinks.forEach(link => link.style.display = 'flex');
     mobileHomeLinks.forEach(link => link.style.display = 'flex');
+    if (navCta) navCta.style.display = '';
+    if (mobileCta) mobileCta.style.display = '';
 
     authButtons.forEach(btn => btn.style.display = 'none');
     
@@ -302,6 +313,17 @@ async function handleLogout(e) {
   e.preventDefault();
   
   try {
+    const { confirmAction, showSuccess, showError } = await import('../../../utils/alerts.js');
+    const confirmed = await confirmAction({
+      title: '¿Cerrar sesión?',
+      text: 'Se cerrará tu sesión actual en el portal de SHEKINAH Logistics.',
+      confirmText: 'Sí, cerrar sesión',
+      cancelText: 'Cancelar',
+      confirmColor: '#EF4444',
+      icon: 'warning',
+    });
+    if (!confirmed) return;
+
     const { AuthService } = await import('../../../services/authService.js');
     await AuthService.logout();
     
@@ -309,12 +331,15 @@ async function handleLogout(e) {
     state.userRole = null;
     state.userData = null;
     
+    window.dispatchEvent(new CustomEvent('auth:logout'));
     document.dispatchEvent(new CustomEvent('auth:logout'));
-    
-    // ✅ USAR window.location.href para navegar
+
+    await showSuccess('Sesión cerrada', 'Has salido del portal correctamente.', 1400);
     window.location.href = '/';
   } catch (error) {
     console.error('❌ Error al cerrar sesión:', error);
+    const { showError } = await import('../../../utils/alerts.js');
+    await showError('Error al cerrar sesión', error.message || 'Intenta nuevamente.');
   }
 }
 
@@ -397,8 +422,13 @@ function handleNavClick(e) {
   const href = link.getAttribute('href');
   if (href && href !== '#' && href !== '') {
     e.preventDefault();
-    window.location.href = href;
+    e.stopPropagation();
     closeMobileMenu();
+    if (typeof window.navigateTo === 'function') {
+      window.navigateTo(href);
+    } else {
+      window.location.href = href;
+    }
     return;
   }
   
@@ -408,11 +438,11 @@ function handleNavClick(e) {
     e.preventDefault();
     closeMobileMenu();
     
-    // ✅ Usar la función global si existe, o redirigir con parámetro
-    if (typeof window.goToHomeSlide === 'function') {
+    if (window.location.pathname === '/' && typeof window.goToHomeSlide === 'function') {
       window.goToHomeSlide(slideIndex);
+    } else if (typeof window.navigateTo === 'function') {
+      window.navigateTo(`/?slide=${slideIndex}`);
     } else {
-      // Si no está definida (porque el home no está cargado), redirigir
       window.location.href = `/?slide=${slideIndex}`;
     }
   }
@@ -424,18 +454,21 @@ function handleNavClick(e) {
 function handleAvatarClick(e) {
   e.preventDefault();
   
-  if (!state.isAuthenticated) {
-    // ✅ SIMPLE: Usar window.location.href
-    window.location.href = '/iniciarSesion';
-    return;
+  let targetPath = '/iniciarSesion';
+  if (state.isAuthenticated) {
+    if (state.userRole === 'admin' || state.userRole === 'super_admin') {
+      targetPath = '/dashboard';
+    } else if (state.userRole === 'collaborator') {
+      targetPath = '/asistencia';
+    } else {
+      targetPath = '/';
+    }
   }
-  
-  if (state.userRole === 'admin' || state.userRole === 'super_admin') {
-    window.location.href = '/dashboard';
-  } else if (state.userRole === 'collaborator') {
-    window.location.href = '/asistencia';
+
+  if (typeof window.navigateTo === 'function') {
+    window.navigateTo(targetPath);
   } else {
-    window.location.href = '/';
+    window.location.href = targetPath;
   }
 }
 

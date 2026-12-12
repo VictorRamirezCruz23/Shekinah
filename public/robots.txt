@@ -1,0 +1,11 @@
+User-agent: *
+Allow: /
+Disallow: /dashboard
+Disallow: /asistencia
+Disallow: /asistencias
+Disallow: /colaboradores
+Disallow: /crearAdmin
+Disallow: /crearColaborador
+Disallow: /iniciarSesion
+
+Sitemap: https://shekinah-mx.web.app/sitemap.xml

@@ -1,18 +1,85 @@
-rules_version='2'
+rules_version = '2';
 
 service cloud.firestore {
   match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid)) &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.isActive == true;
+    }
+
+    function isSuperAdmin() {
+      return isAdmin() &&
+        get(/databases/$(database)/documents/admins/$(request.auth.uid)).data.role == 'super_admin';
+    }
+
+    // Colección de administradores
+    match /admins/{adminId} {
+      allow read: if isSignedIn() && (request.auth.uid == adminId || isAdmin());
+      allow create: if isSuperAdmin();
+      allow update: if isSuperAdmin() || (
+        isAdmin() &&
+        request.auth.uid == adminId &&
+        !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'role', 'permissions', 'isActive', 'id', 'email'
+        ])
+      );
+      allow delete: if isSuperAdmin();
+    }
+
+    // Colección de colaboradores
+    match /collaborators/{collaboratorId} {
+      allow read: if isSignedIn() && (request.auth.uid == collaboratorId || isAdmin());
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin() || (
+        isSignedIn() &&
+        request.auth.uid == collaboratorId &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+          'lastLogin', 'emailVerified', 'updatedAt'
+        ])
+      );
+    }
+
+    // Colección de asistencias
+    match /asistencias/{asistenciaId} {
+      allow read: if isSignedIn() && (
+        isAdmin() ||
+        resource.data.collaboratorId == request.auth.uid ||
+        resource.data.userId == request.auth.uid
+      );
+      allow create: if isSignedIn() && (
+        isAdmin() ||
+        (
+          (request.resource.data.collaboratorId == request.auth.uid || request.resource.data.userId == request.auth.uid) &&
+          request.resource.data.status in ['abierta', 'justificacion_pendiente']
+        )
+      );
+      allow update: if isSignedIn() && (
+        isAdmin() ||
+        (
+          (resource.data.collaboratorId == request.auth.uid || resource.data.userId == request.auth.uid) &&
+          resource.data.status in ['abierta', 'rechazada'] &&
+          request.resource.data.status in ['cerrada', 'pendiente_conciliacion', 'justificacion_pendiente'] &&
+          !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+            'collaboratorId', 'userId', 'entryTime', 'entryLocation', 'dateKey', 'createdAt'
+          ]) &&
+          request.resource.data.diff(resource.data).affectedKeys().hasOnly([
+            'exitTime', 'exitLocation', 'biometric', 'status', 'lftSummary',
+            'conciliation', 'justification', 'updatedAt', 'notes'
+          ])
+        )
+      );
+      allow delete: if isAdmin();
+    }
+
+    // Denegar cualquier otra colección por defecto
     match /{document=**} {
-      // This rule allows anyone with your database reference to view, edit,
-      // and delete all data in your database. It is useful for getting
-      // started, but it is configured to expire after 30 days because it
-      // leaves your app open to attackers. At that time, all client
-      // requests to your database will be denied.
-      //
-      // Make sure to write security rules for your app before that time, or
-      // else all client requests to your database will be denied until you
-      // update your rules.
-      allow read, write: if request.time < timestamp.date(2026, 7, 23);
+      allow read, write: if false;
     }
   }
 }

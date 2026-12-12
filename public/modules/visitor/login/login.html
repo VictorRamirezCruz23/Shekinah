@@ -1,63 +1,76 @@
 <!-- FILE: login.html -->
-<!-- SHEKINAH LOGIN - Pantalla de acceso con Planeta 3D -->
+<!-- SHEKINAH LOGIN - Acceso Corporativo Cinematográfico -->
 
 <div class="login-page">
-    <!-- Contenedor del planeta 3D -->
-    <div id="login-three-canvas" class="login-planet-container"></div>
-    
-    <!-- Glow decorativo -->
-    <div class="login-glow"></div>
+    <!-- Fondo cinematográfico fotorrealista (Planeta Tierra en órbita) -->
+    <div class="login-backdrop" aria-hidden="true">
+        <img
+            src="/assets/scenes/scene-5-globe.jpg"
+            alt=""
+            class="login-backdrop-img"
+            decoding="async"
+            fetchpriority="high"
+        />
+        <div class="login-backdrop-vignette"></div>
+    </div>
 
     <!-- Contenedor principal del login -->
     <div class="login-wrapper">
-        <!-- Card de Login -->
-        <div class="login-card shekinah-glass-card">
+        <div class="login-card">
             <div class="login-card-header">
-                <h2>Bienvenido</h2>
-                <p>Accede a tu panel de control</p>
+                <div class="login-brand-badge">
+                    <img
+                        src="/assets/img/logoShekinah.svg"
+                        alt="SHEKINAH Logistics"
+                        class="login-brand-logo"
+                        width="56"
+                        height="56"
+                    />
+                </div>
+                <span class="login-eyebrow">Portal Corporativo</span>
+                <h1>Bienvenido</h1>
+                <p>Accede a tu panel administrativo o de asistencia</p>
                 <div class="login-divider"></div>
             </div>
 
-            <!-- Formulario -->
+            <!-- Formulario (todos los IDs y funcionalidad intactos) -->
             <form class="login-form" id="loginForm" autocomplete="off">
-                <!-- Campo: Usuario/Email -->
                 <div class="login-field">
-                    <div class="login-field-icon">
-                        <span class="material-symbols-outlined">person</span>
-                    </div>
+                    <span class="login-field-icon material-symbols-outlined" aria-hidden="true">person</span>
                     <div class="login-field-input">
-                        <input 
-                            type="text" 
-                            id="loginUser" 
-                            placeholder=" " 
+                        <input
+                            type="text"
+                            id="loginUser"
+                            placeholder=" "
                             required
                             autocomplete="username"
                         >
-                        <label for="loginUser">Usuario o Email</label>
+                        <label for="loginUser">Usuario o Correo Electrónico</label>
                     </div>
                 </div>
 
-                <!-- Campo: Contraseña -->
                 <div class="login-field">
-                    <div class="login-field-icon">
-                        <span class="material-symbols-outlined">lock</span>
-                    </div>
+                    <span class="login-field-icon material-symbols-outlined" aria-hidden="true">lock</span>
                     <div class="login-field-input">
-                        <input 
-                            type="password" 
-                            id="loginPassword" 
-                            placeholder=" " 
+                        <input
+                            type="password"
+                            id="loginPassword"
+                            placeholder=" "
                             required
                             autocomplete="current-password"
                         >
                         <label for="loginPassword">Contraseña</label>
                     </div>
-                    <button type="button" class="login-password-toggle" id="togglePassword">
+                    <button
+                        type="button"
+                        class="login-password-toggle"
+                        id="togglePassword"
+                        aria-label="Mostrar u ocultar contraseña"
+                    >
                         <span class="material-symbols-outlined">visibility</span>
                     </button>
                 </div>
 
-                <!-- Opciones: Recordar y Olvidé -->
                 <div class="login-options">
                     <label class="login-checkbox">
                         <input type="checkbox" id="rememberMe">
@@ -67,9 +80,8 @@
                     <a href="#" class="login-forgot">¿Olvidaste tu contraseña?</a>
                 </div>
 
-                <!-- Botón de acceso -->
                 <button type="submit" class="login-btn" id="loginBtn">
-                    <span class="login-btn-text">Acceder</span>
+                    <span class="login-btn-text">Acceder al Portal</span>
                     <span class="login-btn-loader" id="loginLoader" style="display:none;">
                         <span class="loader-spinner"></span>
                     </span>
@@ -77,9 +89,16 @@
             </form>
 
             <!-- Mensaje de error -->
-            <div class="login-error" id="loginError" style="display:none;">
-                <span class="material-symbols-outlined">error_outline</span>
+            <div class="login-error" id="loginError" style="display:none;" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">error_outline</span>
                 <span id="loginErrorMessage">Credenciales incorrectas</span>
+            </div>
+
+            <div class="login-back-row">
+                <a href="/" data-link class="login-back-link">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                    Volver al sitio principal
+                </a>
             </div>
         </div>
     </div>

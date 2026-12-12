@@ -1,469 +1,283 @@
 /* ========================================================
    FILE: createCollaborator.css
-   SHEKINAH CREATE COLLABORATOR - Registrar colaborador con Planeta 3D
-   ======================================================== */
-
-/* ========================================================
-   CONTENEDOR PRINCIPAL - PERMITE SCROLL (FORZADO)
+   SHEKINAH — Mismo estilo cinematográfico y minimalista del Login
    ======================================================== */
 
 .create-collaborator-page {
-    width: 100vw;
-    min-height: 100vh;
-    height: auto !important;
-    overflow-y: auto !important;
-    overflow-x: hidden !important;
-    position: relative !important;
-    background: var(--shekinah-bg-primary, #000c14);
-    display: flex !important;
-    align-items: flex-start !important;
-    justify-content: center !important;
-    font-family: 'Work Sans', sans-serif;
-    padding-top: 80px !important;
-    padding-bottom: 30px !important;
-    box-sizing: border-box !important;
-}
-
-/* ⭐ Asegurar que el contenedor #app no bloquee el scroll */
-.create-collaborator-page #app {
-    height: auto !important;
-    min-height: 100vh !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
-}
-
-/* ⭐ Asegurar que el main-content no bloquee el scroll */
-.create-collaborator-page .main-content {
-    height: auto !important;
-    min-height: calc(100vh - 80px) !important;
-    overflow: visible !important;
-    overflow-y: visible !important;
-}
-
-/* Scrollbar personalizado */
-.create-collaborator-page::-webkit-scrollbar {
-    width: 6px;
-    background: transparent;
-}
-
-.create-collaborator-page::-webkit-scrollbar-track {
-    background: rgba(255, 255, 255, 0.02);
-}
-
-.create-collaborator-page::-webkit-scrollbar-thumb {
-    background: rgba(62, 146, 204, 0.3);
-    border-radius: 4px;
-}
-
-.create-collaborator-page::-webkit-scrollbar-thumb:hover {
-    background: rgba(62, 146, 204, 0.5);
-}
-
-.create-collaborator-page {
-    scrollbar-width: thin;
-    scrollbar-color: rgba(62, 146, 204, 0.3) transparent;
-}
-
-/* ========================================================
-   RESPONSIVE - AJUSTAR PADDING DEL NAVBAR
-   ======================================================== */
-
-@media (max-width: 1024px) {
-    .create-collaborator-page {
-        padding-top: 70px !important;
-        padding-bottom: 20px !important;
-    }
-}
-
-@media (max-width: 768px) {
-    .create-collaborator-page {
-        padding-top: 60px !important;
-        padding-bottom: 16px !important;
-    }
-    
-    .create-collaborator-page .main-content {
-        min-height: calc(100vh - 60px) !important;
-    }
-}
-
-@media (max-width: 550px) {
-    .create-collaborator-page {
-        padding-top: 60px !important;
-        padding-bottom: 16px !important;
-    }
-}
-
-@media (max-width: 380px) {
-    .create-collaborator-page {
-        padding-top: 56px !important;
-        padding-bottom: 12px !important;
-    }
-}
-
-/* ========================================================
-   FONDO CON PLANETA 3D - FIJO
-   ======================================================== */
-
-.create-collaborator-planet-container {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 0 !important;
-    pointer-events: none !important;
-    background: radial-gradient(ellipse at center, #0f182a 0%, #080c14 100%);
-}
-
-#create-collaborator-three-canvas {
-    position: fixed !important;
-    top: 0 !important;
-    left: 0 !important;
-    width: 100vw !important;
-    height: 100vh !important;
-    z-index: 0 !important;
-    pointer-events: none !important;
-    background: radial-gradient(ellipse at center, #0f182a 0%, #080c14 100%);
-}
-
-/* ========================================================
-   OVERLAY DE BRILLO
-   ======================================================== */
-
-.create-collaborator-glow {
-    position: fixed;
-    top: 50%;
-    left: 50%;
-    transform: translate(-50%, -50%);
-    width: 60vmin;
-    height: 60vmin;
-    border-radius: 50%;
-    background: radial-gradient(
-        circle at center,
-        rgba(62, 146, 204, 0.04) 0%,
-        transparent 70%
-    );
-    pointer-events: none;
-    z-index: 0;
-    filter: blur(20px);
-}
-
-/* ========================================================
-   WRAPPER - PERMITE SCROLL
-   ======================================================== */
-
-.create-collaborator-wrapper {
-    position: relative;
-    z-index: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: flex-start;
     width: 100%;
-    max-width: 440px;
-    padding: 16px 16px 90px;
-    animation: createCollaboratorFadeIn 0.8s ease forwards;
-    margin: 0 auto;
-    overflow-y: visible;
-    max-height: none;
-    scroll-behavior: smooth;
+    min-height: calc(100vh - 80px);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 32px 20px 64px;
+    isolation: isolate;
 }
 
-/* Ocultar scrollbar del wrapper */
-.create-collaborator-wrapper::-webkit-scrollbar {
-    display: none;
+/* ========== FONDO CINEMATOGRÁFICO ========== */
+.cc-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    overflow: hidden;
+    background: #040B14;
+    pointer-events: none;
 }
 
+.cc-backdrop-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+    transform: scale(1.06);
+    filter: contrast(1.05) brightness(0.82);
+}
+
+.cc-backdrop-vignette {
+    position: absolute;
+    inset: 0;
+    background:
+        radial-gradient(circle at 50% 40%, rgba(4, 11, 20, 0.56) 0%, rgba(4, 11, 20, 0.84) 100%),
+        linear-gradient(180deg, rgba(4, 11, 20, 0.5) 0%, rgba(4, 11, 20, 0.88) 100%);
+}
+
+/* ========== TARJETA GLASSMORPHISM ESTILO LOGIN ========== */
 .create-collaborator-wrapper {
-    scrollbar-width: none;
-    -ms-overflow-style: none;
+    width: 100%;
+    max-width: 540px;
+    position: relative;
+    z-index: 2;
 }
-
-@keyframes createCollaboratorFadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(20px);
-    }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
-
-/* ========================================================
-   CARD
-   ======================================================== */
 
 .create-collaborator-card {
-    width: 100%;
-    background: var(--shekinah-bg-card, rgba(2, 43, 58, 0.8));
-    backdrop-filter: blur(24px);
-    -webkit-backdrop-filter: blur(24px);
-    border: 1px solid var(--shekinah-border-card, rgba(62, 146, 204, 0.15));
-    border-radius: var(--shekinah-radius-xl, 16px);
-    padding: 28px 32px 24px;
-    box-shadow: var(--shekinah-shadow-lg, 0 30px 80px rgba(0, 0, 0, 0.6));
-    transition: transform 0.4s ease, box-shadow 0.4s ease;
     position: relative;
+    background: linear-gradient(160deg, rgba(10, 28, 48, 0.84) 0%, rgba(4, 13, 25, 0.9) 100%);
+    backdrop-filter: blur(22px);
+    -webkit-backdrop-filter: blur(22px);
+    border: 1px solid rgba(56, 189, 248, 0.24);
+    border-radius: 24px;
+    padding: 36px 34px 28px;
+    box-shadow: 0 28px 68px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.12);
     overflow: hidden;
-    margin-bottom: 12px;
 }
 
 .create-collaborator-card::before {
     content: '';
     position: absolute;
     top: 0;
-    left: 0;
-    right: 0;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, var(--shekinah-accent, #3E92CC), transparent);
-    opacity: 0.6;
+    left: 14%;
+    right: 14%;
+    height: 1.5px;
+    background: var(--gold-line);
+    background-size: 220% 100%;
+    animation: goldShimmer 6s linear infinite;
+    box-shadow: 0 0 14px rgba(243, 213, 141, 0.45);
 }
 
-.create-collaborator-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 40px 100px rgba(0, 0, 0, 0.7);
-}
-
-/* ========================================================
-   CARD HEADER
-   ======================================================== */
-
+/* ========== CABECERA ========== */
 .create-collaborator-card-header {
     text-align: center;
-    margin-bottom: 20px;
-    position: relative;
+    margin-bottom: 24px;
 }
 
-.create-collaborator-back-btn {
-    position: absolute;
-    top: -8px;
-    left: -8px;
-}
-
-.create-collaborator-back-link {
+.cc-brand-badge {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 12px;
+    border-radius: 50%;
+    padding: 4px;
     display: flex;
     align-items: center;
-    gap: 4px;
-    font-size: 0.75rem;
-    color: rgba(255, 255, 255, 0.35);
-    text-decoration: none;
-    transition: color 0.3s ease;
-    font-weight: 500;
+    justify-content: center;
+    background: radial-gradient(circle at 35% 30%, rgba(14, 77, 120, 0.92), rgba(4, 11, 20, 0.95));
+    border: 1.5px solid rgba(212, 175, 55, 0.62);
+    animation: goldPulseGlow 3.6s ease-in-out infinite;
 }
 
-.create-collaborator-back-link:hover {
-    color: var(--shekinah-accent-light, #7AC6E6);
+.cc-brand-logo {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
 }
 
-.create-collaborator-back-link .material-symbols-outlined {
-    font-size: 18px;
+.cc-eyebrow {
+    display: inline-block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--gold-bright, #FCE7A2);
+    text-shadow: var(--gold-text-glow);
+    margin-bottom: 6px;
 }
 
-.create-collaborator-card-header h2 {
+.create-collaborator-card-header h1 {
     font-family: 'Hanken Grotesk', sans-serif;
-    font-size: 1.4rem;
-    font-weight: 700;
-    color: #ffffff;
-    margin: 0 0 4px 0;
+    font-size: 1.75rem;
+    font-weight: 800;
+    color: #F8FAFC;
     letter-spacing: -0.02em;
+    margin: 0 0 6px;
 }
 
 .create-collaborator-card-header p {
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.45);
-    margin: 0 0 10px 0;
+    font-family: 'Work Sans', sans-serif;
+    font-size: 0.88rem;
+    color: #94A3B8;
+    margin: 0;
 }
 
 .create-collaborator-divider {
-    width: 40px;
+    width: 56px;
     height: 2px;
-    background: var(--shekinah-accent, #3E92CC);
-    margin: 0 auto;
-    border-radius: 2px;
+    margin: 16px auto 0;
+    border-radius: 9999px;
+    background: var(--gold-gradient);
+    background-size: 200% 100%;
+    animation: goldShimmer 5s linear infinite;
 }
 
-/* ========================================================
-   AVATAR SECTION
-   ======================================================== */
-
+/* ========== AVATAR / FOTO BASE64 ========== */
 .create-collaborator-avatar-section {
     display: flex;
     flex-direction: column;
     align-items: center;
     gap: 8px;
-    margin-bottom: 8px;
-    padding: 12px 0 8px 0;
+    margin-bottom: 6px;
 }
 
 .create-collaborator-avatar-wrapper {
     display: flex;
-    flex-direction: column;
     align-items: center;
-    gap: 10px;
+    gap: 16px;
 }
 
 .create-collaborator-avatar {
-    width: 96px;
-    height: 96px;
+    width: 74px;
+    height: 74px;
     border-radius: 50%;
-    background: rgba(11, 15, 26, 0.6);
-    border: 2px solid rgba(62, 146, 204, 0.2);
+    background: rgba(4, 11, 20, 0.72);
+    border: 1.5px solid rgba(212, 175, 55, 0.48);
+    overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    position: relative;
-}
-
-.create-collaborator-avatar:hover {
-    border-color: var(--shekinah-accent, #3E92CC);
-    box-shadow: 0 0 20px rgba(62, 146, 204, 0.15);
+    flex-shrink: 0;
 }
 
 .create-collaborator-avatar img {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    display: block;
 }
 
 .create-collaborator-avatar-placeholder {
+    color: #7DD3FC;
     display: flex;
     align-items: center;
     justify-content: center;
-    width: 100%;
-    height: 100%;
-    color: rgba(255, 255, 255, 0.15);
 }
 
 .create-collaborator-avatar-placeholder .material-symbols-outlined {
-    font-size: 48px;
+    font-size: 30px;
 }
 
 .create-collaborator-avatar-actions {
     display: flex;
-    gap: 8px;
     align-items: center;
+    gap: 8px;
 }
 
 .create-collaborator-avatar-btn {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 4px;
-    padding: 6px 14px;
-    background: rgba(62, 146, 204, 0.08);
-    border: 1px solid rgba(62, 146, 204, 0.15);
-    border-radius: 20px;
-    color: rgba(255, 255, 255, 0.6);
-    font-size: 0.7rem;
-    font-weight: 500;
+    gap: 6px;
+    padding: 8px 14px;
+    border-radius: 9999px;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.38);
+    color: #E0F2FE;
+    font-size: 0.82rem;
+    font-weight: 600;
     cursor: pointer;
-    transition: all 0.3s ease;
-    font-family: 'Work Sans', sans-serif;
-    background: transparent;
+    transition: background 0.2s ease, border-color 0.2s ease;
 }
 
 .create-collaborator-avatar-btn:hover {
-    background: rgba(62, 146, 204, 0.15);
-    border-color: var(--shekinah-accent, #3E92CC);
-    color: #ffffff;
-}
-
-.create-collaborator-avatar-btn .material-symbols-outlined {
-    font-size: 16px;
+    background: rgba(56, 189, 248, 0.24);
+    border-color: #38BDF8;
 }
 
 .create-collaborator-avatar-btn.remove-btn {
-    border-color: rgba(255, 68, 68, 0.2);
-    color: rgba(255, 68, 68, 0.5);
-}
-
-.create-collaborator-avatar-btn.remove-btn:hover {
-    background: rgba(255, 68, 68, 0.1);
-    border-color: rgba(255, 68, 68, 0.3);
-    color: #ff6b6b;
+    padding: 8px 10px;
+    background: rgba(239, 68, 68, 0.14);
+    border-color: rgba(248, 113, 113, 0.4);
+    color: #FCA5A5;
 }
 
 .create-collaborator-avatar-hint {
-    font-size: 0.6rem;
-    color: rgba(255, 255, 255, 0.2);
+    font-size: 0.74rem;
+    color: #64748B;
     margin: 0;
 }
 
-/* ========================================================
-   FORMULARIO
-   ======================================================== */
-
+/* ========== FORMULARIO & INPUTS ESTILO LOGIN ========== */
 .create-collaborator-form {
     display: flex;
     flex-direction: column;
-    gap: 14px;
+    gap: 15px;
 }
 
-/* ========================================================
-   CAMPOS DE INPUT
-   ======================================================== */
+.cc-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+}
 
 .create-collaborator-field {
     position: relative;
     display: flex;
     align-items: center;
-    background: rgba(11, 15, 26, 0.5);
-    border: 1px solid rgba(62, 146, 204, 0.1);
-    border-radius: var(--shekinah-radius-md, 10px);
-    transition: border-color 0.3s ease, box-shadow 0.3s ease, background 0.3s ease;
+    gap: 10px;
+    background: rgba(4, 11, 20, 0.62);
+    border: 1px solid rgba(148, 163, 184, 0.22);
+    border-radius: 14px;
+    padding: 0 14px;
+    height: 54px;
+    transition: border-color 0.22s ease, box-shadow 0.22s ease, background 0.22s ease;
 }
 
 .create-collaborator-field:focus-within {
-    border-color: var(--shekinah-accent, #3E92CC);
-    box-shadow: 0 0 0 4px rgba(62, 146, 204, 0.08);
-    background: rgba(11, 15, 26, 0.7);
+    border-color: var(--accent-primary, #38BDF8);
+    background: rgba(6, 18, 32, 0.85);
+    box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.14);
 }
 
 .create-collaborator-field-icon {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0 0 0 14px;
+    font-size: 20px;
+    color: var(--gold-light, #F3D58D);
     flex-shrink: 0;
 }
 
-.create-collaborator-field-icon .material-symbols-outlined {
-    font-size: 20px;
-    color: rgba(255, 255, 255, 0.25);
-    transition: color 0.3s ease;
-}
-
-.create-collaborator-field:focus-within .create-collaborator-field-icon .material-symbols-outlined {
-    color: var(--shekinah-accent-light, #7AC6E6);
-}
-
 .create-collaborator-field-input {
-    flex: 1;
     position: relative;
-    padding: 2px 0;
+    flex: 1;
+    height: 100%;
+    display: flex;
+    align-items: center;
 }
 
-.create-collaborator-field-input input,
-.create-collaborator-field-input select {
+.create-collaborator-field-input input {
     width: 100%;
-    padding: 11px 12px 11px 0;
+    height: 100%;
     background: transparent;
     border: none;
     outline: none;
+    color: #F8FAFC;
     font-family: 'Work Sans', sans-serif;
-    font-size: 0.85rem;
-    color: #ffffff;
-    transition: all 0.3s ease;
-    appearance: none;
-    -webkit-appearance: none;
-}
-
-.create-collaborator-field-input input:-webkit-autofill {
-    -webkit-box-shadow: 0 0 0 1000px rgba(11, 15, 26, 0.9) inset !important;
-    -webkit-text-fill-color: #ffffff !important;
+    font-size: 0.92rem;
+    padding-top: 14px;
 }
 
 .create-collaborator-field-input label {
@@ -471,526 +285,123 @@
     left: 0;
     top: 50%;
     transform: translateY(-50%);
-    font-size: 0.8rem;
-    color: rgba(255, 255, 255, 0.3);
-    pointer-events: none;
-    transition: all 0.3s ease;
     font-family: 'Work Sans', sans-serif;
+    font-size: 0.88rem;
+    color: #94A3B8;
+    pointer-events: none;
+    transition: top 0.2s ease, font-size 0.2s ease, color 0.2s ease, transform 0.2s ease;
 }
 
 .create-collaborator-field-input input:focus + label,
 .create-collaborator-field-input input:not(:placeholder-shown) + label {
-    top: 0;
-    transform: translateY(-50%) scale(0.75);
-    color: var(--shekinah-accent-light, #7AC6E6);
-    font-weight: 500;
+    top: 9px;
+    transform: translateY(0);
+    font-size: 0.68rem;
+    color: var(--accent-primary, #38BDF8);
 }
 
 .create-collaborator-password-toggle {
-    background: none;
+    background: transparent;
     border: none;
-    padding: 0 14px 0 8px;
+    color: #94A3B8;
     cursor: pointer;
-    color: rgba(255, 255, 255, 0.25);
-    transition: color 0.3s ease;
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    justify-content: center;
+    padding: 6px;
+    border-radius: 8px;
 }
 
 .create-collaborator-password-toggle:hover {
-    color: var(--shekinah-accent-light, #7AC6E6);
+    color: #F8FAFC;
 }
 
-.create-collaborator-password-toggle .material-symbols-outlined {
-    font-size: 18px;
-}
-
-/* ========================================================
-   TÉRMINOS Y CONDICIONES
-   ======================================================== */
-
-.create-collaborator-terms {
-    margin: 2px 0;
-}
-
-.create-collaborator-checkbox {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.5);
-    cursor: pointer;
-    user-select: none;
-    transition: color 0.3s ease;
-}
-
-.create-collaborator-checkbox:hover {
-    color: rgba(255, 255, 255, 0.7);
-}
-
-.create-collaborator-checkbox input {
-    display: none;
-}
-
-.create-collaborator-checkmark {
-    width: 16px;
-    height: 16px;
-    min-width: 16px;
-    border: 2px solid rgba(62, 146, 204, 0.3);
-    border-radius: 4px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: all 0.3s ease;
-    margin-top: 1px;
-}
-
-.create-collaborator-checkbox input:checked + .create-collaborator-checkmark {
-    background: var(--shekinah-accent, #3E92CC);
-    border-color: var(--shekinah-accent, #3E92CC);
-}
-
-.create-collaborator-checkbox input:checked + .create-collaborator-checkmark::after {
-    content: '✓';
-    color: #ffffff;
-    font-size: 11px;
-    font-weight: 700;
-}
-
-.create-collaborator-checkbox:hover .create-collaborator-checkmark {
-    border-color: var(--shekinah-accent, #3E92CC);
-}
-
-.create-collaborator-terms-text {
-    line-height: 1.5;
-}
-
-.create-collaborator-terms-link {
-    color: var(--shekinah-accent-light, #7AC6E6);
-    text-decoration: none;
-    transition: color 0.3s ease;
-}
-
-.create-collaborator-terms-link:hover {
-    color: var(--shekinah-accent, #3E92CC);
-    text-decoration: underline;
-}
-
-/* ========================================================
-   BOTONES
-   ======================================================== */
-
+/* ========== BOTÓN REGISTRAR ========== */
 .create-collaborator-btn {
-    position: relative;
+    margin-top: 6px;
     width: 100%;
-    padding: 12px;
-    background: var(--shekinah-btn-primary-bg, #1F7A8C);
-    border: none;
-    border-radius: var(--shekinah-radius-md, 10px);
+    height: 50px;
+    border-radius: 9999px;
+    border: 1px solid rgba(243, 213, 141, 0.45);
+    background: linear-gradient(135deg, #38BDF8 0%, #0EA5E9 100%);
+    color: #040B14;
     font-family: 'Hanken Grotesk', sans-serif;
-    font-size: 0.95rem;
-    font-weight: 600;
-    color: #ffffff;
+    font-size: 0.96rem;
+    font-weight: 700;
     cursor: pointer;
-    transition: all 0.3s ease;
-    display: flex;
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 8px;
-    overflow: hidden;
-    margin-top: 2px;
-    letter-spacing: 0.5px;
+    gap: 10px;
+    box-shadow: 0 12px 30px rgba(56, 189, 248, 0.3);
+    transition: transform 0.22s ease, box-shadow 0.22s ease, filter 0.22s ease;
 }
 
-.create-collaborator-btn:hover {
-    background: var(--shekinah-btn-primary-hover, #2a9bb0);
+.create-collaborator-btn:hover:not(:disabled) {
     transform: translateY(-2px);
-    box-shadow: var(--shekinah-shadow-glow, 0 8px 30px rgba(62, 146, 204, 0.3));
+    box-shadow: 0 16px 38px rgba(56, 189, 248, 0.45), 0 0 16px rgba(212, 175, 55, 0.25);
+    filter: brightness(1.06);
 }
 
-.create-collaborator-btn:active {
-    transform: translateY(0);
+.create-collaborator-btn:disabled {
+    opacity: 0.65;
+    cursor: not-allowed;
 }
 
-.create-collaborator-btn.loading {
-    opacity: 0.7;
-    pointer-events: none;
-}
-
-.create-collaborator-btn-loader {
+/* ========== MENSAJES & VOLVER ========== */
+.create-collaborator-error,
+.create-collaborator-success {
+    margin-top: 14px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    font-size: 0.85rem;
     display: flex;
     align-items: center;
-    justify-content: center;
+    gap: 8px;
 }
-
-.loader-spinner {
-    width: 20px;
-    height: 20px;
-    border: 2px solid rgba(255, 255, 255, 0.3);
-    border-top-color: #ffffff;
-    border-radius: 50%;
-    animation: spin 0.8s linear infinite;
-}
-
-@keyframes spin {
-    to { transform: rotate(360deg); }
-}
-
-/* ========================================================
-   SEPARADOR
-   ======================================================== */
-
-.create-collaborator-separator {
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    margin: 2px 0;
-}
-
-.create-collaborator-separator span {
-    font-size: 0.7rem;
-    color: rgba(255, 255, 255, 0.25);
-    padding: 0 16px;
-    position: relative;
-}
-
-.create-collaborator-separator span::before,
-.create-collaborator-separator span::after {
-    content: '';
-    position: absolute;
-    top: 50%;
-    width: 30px;
-    height: 1px;
-    background: rgba(255, 255, 255, 0.06);
-}
-
-.create-collaborator-separator span::before {
-    right: 100%;
-}
-
-.create-collaborator-separator span::after {
-    left: 100%;
-}
-
-/* ========================================================
-   BOTÓN LOGIN
-   ======================================================== */
-
-.create-collaborator-btn-login {
-    width: 100%;
-    padding: 11px;
-    background: transparent;
-    border: 1px solid rgba(62, 146, 204, 0.15);
-    border-radius: var(--shekinah-radius-md, 10px);
-    font-family: 'Work Sans', sans-serif;
-    font-size: 0.8rem;
-    font-weight: 500;
-    color: rgba(255, 255, 255, 0.5);
-    cursor: pointer;
-    transition: all 0.3s ease;
-}
-
-.create-collaborator-btn-login:hover {
-    border-color: var(--shekinah-accent, #3E92CC);
-    color: #ffffff;
-    background: rgba(62, 146, 204, 0.05);
-    transform: translateY(-1px);
-}
-
-/* ========================================================
-   ERROR Y ÉXITO
-   ======================================================== */
 
 .create-collaborator-error {
-    display: none;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255, 68, 68, 0.08);
-    border: 1px solid rgba(255, 68, 68, 0.15);
-    border-radius: var(--shekinah-radius-sm, 8px);
-    padding: 10px 14px;
-    margin-top: 10px;
-    color: #ff6b6b;
-    font-size: 0.75rem;
-}
-
-.create-collaborator-error.show {
-    display: flex;
-}
-
-.create-collaborator-error .material-symbols-outlined {
-    font-size: 18px;
-    color: #ff6b6b;
+    background: rgba(239, 68, 68, 0.14);
+    border: 1px solid rgba(248, 113, 113, 0.4);
+    color: #FECACA;
 }
 
 .create-collaborator-success {
-    display: none;
+    background: rgba(34, 197, 94, 0.14);
+    border: 1px solid rgba(74, 222, 128, 0.4);
+    color: #BBF7D0;
+}
+
+.cc-back-row {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(148, 163, 184, 0.14);
+    text-align: center;
+}
+
+.cc-back-link {
+    display: inline-flex;
     align-items: center;
-    gap: 8px;
-    background: rgba(46, 213, 115, 0.08);
-    border: 1px solid rgba(46, 213, 115, 0.15);
-    border-radius: var(--shekinah-radius-sm, 8px);
-    padding: 10px 14px;
-    margin-top: 10px;
-    color: #2ed573;
-    font-size: 0.75rem;
+    gap: 6px;
+    font-size: 0.84rem;
+    color: #94A3B8;
+    text-decoration: none;
 }
 
-.create-collaborator-success.show {
-    display: flex;
+.cc-back-link:hover {
+    color: #F8FAFC;
 }
 
-.create-collaborator-success .material-symbols-outlined {
-    font-size: 18px;
-    color: #2ed573;
+.cc-back-link .material-symbols-outlined {
+    font-size: 17px;
 }
 
-/* ========================================================
-   RESPONSIVE - CON SCROLL AJUSTADO
-   ======================================================== */
-
-@media (max-width: 1024px) {
-    .create-collaborator-wrapper {
-        padding: 14px 14px 80px;
-    }
-}
-
-@media (max-width: 768px) {
-    .create-collaborator-wrapper {
-        padding: 12px 12px 70px;
-    }
-}
-
-@media (max-width: 550px) {
-    .create-collaborator-wrapper {
-        padding: 10px 10px 70px;
-        max-width: 100%;
+@media (max-width: 600px) {
+    .cc-row-2 {
+        grid-template-columns: 1fr;
     }
 
     .create-collaborator-card {
-        padding: 18px 14px 16px;
-        border-radius: var(--shekinah-radius-lg, 12px);
+        padding: 28px 20px 22px;
+        border-radius: 20px;
     }
-
-    .create-collaborator-card-header {
-        margin-bottom: 14px;
-    }
-
-    .create-collaborator-card-header h2 {
-        font-size: 1.15rem;
-    }
-
-    .create-collaborator-card-header p {
-        font-size: 0.7rem;
-    }
-
-    .create-collaborator-back-btn {
-        position: relative;
-        top: 0;
-        left: 0;
-        margin-bottom: 8px;
-        text-align: left;
-    }
-
-    .create-collaborator-back-link {
-        font-size: 0.65rem;
-    }
-
-    /* Avatar responsive */
-    .create-collaborator-avatar {
-        width: 72px;
-        height: 72px;
-    }
-
-    .create-collaborator-avatar-placeholder .material-symbols-outlined {
-        font-size: 36px;
-    }
-
-    .create-collaborator-avatar-btn {
-        font-size: 0.6rem;
-        padding: 4px 10px;
-    }
-
-    .create-collaborator-avatar-btn .material-symbols-outlined {
-        font-size: 14px;
-    }
-
-    .create-collaborator-field-input input,
-    .create-collaborator-field-input select {
-        font-size: 0.8rem;
-        padding: 9px 10px 9px 0;
-    }
-
-    .create-collaborator-field-input label {
-        font-size: 0.7rem;
-    }
-
-    .create-collaborator-field-icon .material-symbols-outlined {
-        font-size: 16px;
-    }
-
-    .create-collaborator-terms {
-        font-size: 0.65rem;
-    }
-
-    .create-collaborator-checkbox {
-        font-size: 0.65rem;
-        gap: 8px;
-    }
-
-    .create-collaborator-checkmark {
-        width: 14px;
-        height: 14px;
-        min-width: 14px;
-    }
-
-    .create-collaborator-btn {
-        font-size: 0.85rem;
-        padding: 11px;
-    }
-
-    .create-collaborator-btn-login {
-        font-size: 0.7rem;
-        padding: 9px;
-    }
-
-    .create-collaborator-glow {
-        width: 80vmin;
-        height: 80vmin;
-    }
-
-    .create-collaborator-form {
-        gap: 10px;
-    }
-
-    .create-collaborator-avatar-section {
-        padding: 8px 0 4px 0;
-    }
-}
-
-@media (max-width: 380px) {
-    .create-collaborator-wrapper {
-        padding: 6px 6px 60px;
-    }
-
-    .create-collaborator-card {
-        padding: 12px 10px 14px;
-        border-radius: var(--shekinah-radius-sm, 8px);
-    }
-
-    .create-collaborator-field {
-        border-radius: var(--shekinah-radius-sm, 8px);
-    }
-
-    .create-collaborator-card-header h2 {
-        font-size: 1rem;
-    }
-
-    .create-collaborator-card-header p {
-        font-size: 0.6rem;
-    }
-
-    .create-collaborator-avatar {
-        width: 60px;
-        height: 60px;
-    }
-
-    .create-collaborator-avatar-placeholder .material-symbols-outlined {
-        font-size: 30px;
-    }
-
-    .create-collaborator-field-input input,
-    .create-collaborator-field-input select {
-        font-size: 0.75rem;
-        padding: 7px 8px 7px 0;
-    }
-
-    .create-collaborator-form {
-        gap: 8px;
-    }
-
-    .create-collaborator-btn {
-        font-size: 0.75rem;
-        padding: 9px;
-    }
-
-    .create-collaborator-btn-login {
-        font-size: 0.65rem;
-        padding: 8px;
-    }
-
-    .create-collaborator-checkbox {
-        font-size: 0.6rem;
-    }
-}
-
-@media (min-width: 2000px) {
-    .create-collaborator-page {
-        padding-top: 100px !important;
-        padding-bottom: 40px !important;
-    }
-
-    .create-collaborator-wrapper {
-        max-width: 520px;
-        padding: 24px 20px 100px;
-    }
-
-    .create-collaborator-card {
-        padding: 40px 42px 32px;
-        border-radius: var(--shekinah-radius-2xl, 24px);
-    }
-
-    .create-collaborator-card-header h2 {
-        font-size: 1.8rem;
-    }
-
-    .create-collaborator-card-header p {
-        font-size: 0.95rem;
-    }
-
-    .create-collaborator-avatar {
-        width: 120px;
-        height: 120px;
-    }
-
-    .create-collaborator-avatar-placeholder .material-symbols-outlined {
-        font-size: 60px;
-    }
-
-    .create-collaborator-field-input input,
-    .create-collaborator-field-input select {
-        font-size: 1rem;
-        padding: 14px 16px 14px 0;
-    }
-
-    .create-collaborator-btn {
-        font-size: 1rem;
-        padding: 16px;
-    }
-
-    .create-collaborator-btn-login {
-        font-size: 0.9rem;
-        padding: 13px;
-    }
-
-    .create-collaborator-terms {
-        font-size: 0.8rem;
-    }
-
-    .create-collaborator-form {
-        gap: 16px;
-    }
-}
-
-/* ========================================================
-   FOOTER EN CREATE COLLABORATOR
-   ======================================================== */
-
-.create-collaborator-page .shekinah-footer {
-    position: fixed;
-    bottom: 0;
-    left: 0;
-    width: 100%;
-    z-index: 50;
 }

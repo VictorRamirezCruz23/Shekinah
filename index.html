@@ -1,34 +1,130 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SHEKINAH | Logística de Comercio Exterior</title>
-    
-    <!-- Fonts -->
-         <link rel="manifest" href="manifest.json">
-    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;700;800&family=Work+Sans:wght@400;500&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
-    
-    <!-- Three.js -->
-    <script src="https://ajax.googleapis.com/ajax/libs/threejs/r125/three.min.js"></script>
-    
+
+    <!-- SEO Principal -->
+    <meta name="google-site-verification" content="LTkW93PhaTm1T_SVSbC-BqWOmKsJ8dOhau9N54MDF38">
+    <title>SHEKINAH Logistics | Agencia Aduanal y Comercio Exterior en México</title>
+    <meta name="description" content="Empresa 100% mexicana especializada en comercio exterior, despacho aduanal, importación y exportación aérea, marítima y terrestre, IMMEX y VUCEM en CDMX y toda la República Mexicana.">
+    <meta name="keywords" content="agencia aduanal México, comercio exterior CDMX, importación aérea AICM, despacho aduanal, logística internacional, IMMEX, VUCEM, SHEKINAH Logistics">
+    <meta name="robots" content="index, follow">
+    <meta name="theme-color" content="#040B14">
+    <link rel="canonical" href="https://shekinah-mx.web.app/">
+
+    <!-- Open Graph / Facebook / WhatsApp / LinkedIn -->
+    <meta property="og:type" content="website">
+    <meta property="og:locale" content="es_MX">
+    <meta property="og:site_name" content="SHEKINAH Logistics">
+    <meta property="og:title" content="SHEKINAH Logistics | Agencia Aduanal y Comercio Exterior en México">
+    <meta property="og:description" content="Soluciones integrales en comercio exterior, despacho aduanal, importación aérea, IMMEX y logística nacional e internacional con cumplimiento 100% normativo.">
+    <meta property="og:url" content="https://shekinah-mx.web.app/">
+    <meta property="og:image" content="https://shekinah-mx.web.app/assets/img/og-shekinah.jpg?v=2">
+    <meta property="og:image:secure_url" content="https://shekinah-mx.web.app/assets/img/og-shekinah.jpg?v=2">
+    <meta property="og:image:type" content="image/jpeg">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="SHEKINAH Logistics — Logística de Comercio Exterior">
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="SHEKINAH Logistics | Agencia Aduanal y Comercio Exterior">
+    <meta name="twitter:description" content="Especialistas mexicanos en despacho aduanal, importación aérea y logística de comercio exterior.">
+    <meta name="twitter:image" content="https://shekinah-mx.web.app/assets/img/og-shekinah.jpg?v=2">
+
+    <!-- Favicons y PWA -->
+    <link rel="icon" type="image/svg+xml" href="/assets/img/logoShekinah.svg">
+    <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/logoShekinah.png">
+    <link rel="apple-touch-icon" href="/assets/icons/logoShekinah.png">
+    <link rel="manifest" href="/manifest.json">
+
+    <!-- Preconnect para Fuentes -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <!-- Tipografías y una sola librería de íconos -->
+    <link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@500;600;700;800&family=Work+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&display=swap" rel="stylesheet">
+
     <!-- CSS Principal -->
     <link rel="stylesheet" href="/src/css/main.css">
+    <script>
+      if (window.location.pathname !== '/') {
+        document.documentElement.classList.add('is-subroute');
+      }
+    </script>
+    <style>
+      .is-subroute #seo-home-fallback { display: none !important; }
+    </style>
+
+    <!-- Datos Estructurados (JSON-LD) para Google -->
+    <script type="application/ld+json">
+    {
+      "@context": "https://schema.org",
+      "@graph": [
+        {
+          "@type": "WebSite",
+          "name": "SHEKINAH Logistics",
+          "url": "https://shekinah-mx.web.app/",
+          "inLanguage": "es-MX"
+        },
+        {
+          "@type": "LocalBusiness",
+          "name": "SHEKINAH Logistics",
+          "description": "Empresa 100% mexicana especializada en procesos de comercio exterior, servicios aduanales, importación y exportación aérea, terrestre y marítima, IMMEX y VUCEM.",
+          "url": "https://shekinah-mx.web.app/",
+          "logo": "https://shekinah-mx.web.app/assets/icons/logoShekinah.png",
+          "image": "https://shekinah-mx.web.app/assets/icons/logoShekinah.png",
+          "telephone": "+52-55-6353-2420",
+          "areaServed": {
+            "@type": "Country",
+            "name": "Mexico"
+          },
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Calle 3 194, Colonia el Sol",
+            "addressLocality": "Nezahualcóyotl",
+            "addressRegion": "Estado de México",
+            "addressCountry": "MX"
+          },
+          "contactPoint": [
+            {
+              "@type": "ContactPoint",
+              "telephone": "+52-55-3464-4503",
+              "contactType": "customer service",
+              "areaServed": "MX",
+              "availableLanguage": "Spanish"
+            },
+            {
+              "@type": "ContactPoint",
+              "telephone": "+52-55-6358-1172",
+              "contactType": "operations",
+              "areaServed": "MX",
+              "availableLanguage": "Spanish"
+            }
+          ]
+        }
+      ]
+    }
+    </script>
 </head>
-<body>
+<body class="page-home">
     <!-- Layouts persistentes -->
     <header id="navbar"></header>
-    
-    <main id="app"></main>
+
+    <main id="app">
+        <!-- Fallback semántico inicial (solo visible en '/') -->
+        <section id="seo-home-fallback" style="min-height:80vh;display:flex;flex-direction:column;justify-content:center;max-width:1120px;margin:0 auto;padding:120px 24px 64px;">
+            <p style="font-family:'JetBrains Mono',monospace;color:#38BDF8;font-size:0.85rem;letter-spacing:0.16em;text-transform:uppercase;margin:0 0 16px;">Empresa 100% Mexicana · Comercio Exterior</p>
+            <h1 style="font-family:'Hanken Grotesk',sans-serif;font-size:clamp(2.4rem,6vw,4.5rem);line-height:1.05;color:#F8FAFC;margin:0 0 20px;max-width:18ch;">Conectividad Global en Comercio Exterior</h1>
+            <p style="font-family:'Work Sans',sans-serif;color:#94A3B8;font-size:1.1rem;line-height:1.65;max-width:56ch;margin:0;">Especialistas en despacho aduanal, importación y exportación aérea, terrestre y marítima, IMMEX, VUCEM y entrega en toda la República Mexicana.</p>
+        </section>
+    </main>
+
     <footer id="footer"></footer>
 
     <!-- Script principal -->
     <script type="module" src="/src/main.js"></script>
-    <!-- SweetAlert2 - CDN -->
-<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11">
-</script>
 </body>
 </html>

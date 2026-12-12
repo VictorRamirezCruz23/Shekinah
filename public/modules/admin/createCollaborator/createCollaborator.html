@@ -1,37 +1,46 @@
 <!-- FILE: createCollaborator.html -->
-<!-- SHEKINAH CREATE COLLABORATOR - Crear cuenta de colaborador con Planeta 3D -->
+<!-- SHEKINAH CREATE COLLABORATOR — Estética Cinematográfica Estilo Login -->
 
 <div class="create-collaborator-page">
-    <!-- Contenedor del planeta 3D -->
-    <div id="create-collaborator-three-canvas" class="create-collaborator-planet-container"></div>
-    
-    <!-- Glow decorativo -->
-    <div class="create-collaborator-glow"></div>
+    <!-- Fondo cinematográfico coherente con Login -->
+    <div class="cc-backdrop" aria-hidden="true">
+        <img
+            src="/assets/scenes/scene-5-globe.jpg"
+            alt=""
+            class="cc-backdrop-img"
+            decoding="async"
+        />
+        <div class="cc-backdrop-vignette"></div>
+    </div>
 
-    <!-- Contenedor principal del registro -->
     <div class="create-collaborator-wrapper">
-        <!-- Card de Registro -->
-        <div class="create-collaborator-card shekinah-glass-card">
+        <div class="create-collaborator-card">
             <div class="create-collaborator-card-header">
-           
-                <h2>Registrar Colaborador</h2>
-                <p>Gestiona el acceso a SHEKINAH</p>
+                <div class="cc-brand-badge">
+                    <img
+                        src="/assets/img/logoShekinah.svg"
+                        alt="SHEKINAH Logistics"
+                        class="cc-brand-logo"
+                        width="56"
+                        height="56"
+                    />
+                </div>
+                <span class="cc-eyebrow">Administración de Personal</span>
+                <h1>Registrar Colaborador</h1>
+                <p>Crea el acceso al portal de asistencias SHEKINAH</p>
                 <div class="create-collaborator-divider"></div>
             </div>
 
-            <!-- Formulario -->
+            <!-- Formulario (todos los IDs originales intactos) -->
             <form class="create-collaborator-form" id="createCollaboratorForm" autocomplete="off" novalidate>
-                
-                <!-- ======================================== -->
-                <!-- AVATAR CON PREVIEW DE IMAGEN -->
-                <!-- ======================================== -->
+                <!-- Foto de perfil (se guarda en Base64 en Firestore) -->
                 <div class="create-collaborator-avatar-section">
                     <div class="create-collaborator-avatar-wrapper">
                         <div class="create-collaborator-avatar" id="createCollaboratorAvatar">
-                            <img 
-                                id="createCollaboratorAvatarPreview" 
-                                src="" 
-                                alt="Avatar" 
+                            <img
+                                id="createCollaboratorAvatarPreview"
+                                src=""
+                                alt="Vista previa del colaborador"
                                 style="display:none;"
                             >
                             <div class="create-collaborator-avatar-placeholder" id="createCollaboratorAvatarPlaceholder">
@@ -43,80 +52,72 @@
                                 <span class="material-symbols-outlined">upload</span>
                                 Subir foto
                             </label>
-                            <input 
-                                type="file" 
-                                id="createCollaboratorPhotoInput" 
+                            <input
+                                type="file"
+                                id="createCollaboratorPhotoInput"
                                 accept="image/*"
                                 style="display:none;"
                             >
-                            <button 
-                                type="button" 
-                                class="create-collaborator-avatar-btn remove-btn" 
+                            <button
+                                type="button"
+                                class="create-collaborator-avatar-btn remove-btn"
                                 id="createCollaboratorAvatarRemove"
                                 style="display:none;"
+                                aria-label="Quitar foto"
                             >
                                 <span class="material-symbols-outlined">delete</span>
                             </button>
                         </div>
                     </div>
-                    <p class="create-collaborator-avatar-hint">JPG, PNG o GIF • Máximo 5MB</p>
+                    <p class="create-collaborator-avatar-hint">JPG, PNG o WebP · Se guarda en Base64</p>
                 </div>
 
-                <!-- ======================================== -->
-                <!-- Campos del formulario -->
-                <!-- ======================================== -->
+                <!-- Nombre y Apellido en 2 columnas -->
+                <div class="cc-row-2">
+                    <div class="create-collaborator-field">
+                        <span class="create-collaborator-field-icon material-symbols-outlined" aria-hidden="true">badge</span>
+                        <div class="create-collaborator-field-input">
+                            <input
+                                type="text"
+                                id="createCollaboratorFirstName"
+                                name="firstName"
+                                placeholder=" "
+                                required
+                                autocomplete="given-name"
+                                minlength="2"
+                                maxlength="50"
+                            >
+                            <label for="createCollaboratorFirstName">Nombre</label>
+                        </div>
+                    </div>
 
-                <!-- Campo: Nombre -->
-                <div class="create-collaborator-field">
-                    <div class="create-collaborator-field-icon">
-                        <span class="material-symbols-outlined">badge</span>
-                    </div>
-                    <div class="create-collaborator-field-input">
-                        <input 
-                            type="text" 
-                            id="createCollaboratorFirstName" 
-                            name="firstName"
-                            placeholder=" " 
-                            required
-                            autocomplete="given-name"
-                            minlength="2"
-                            maxlength="50"
-                        >
-                        <label for="createCollaboratorFirstName">Nombre</label>
-                    </div>
-                </div>
-
-                <!-- Campo: Apellido -->
-                <div class="create-collaborator-field">
-                    <div class="create-collaborator-field-icon">
-                        <span class="material-symbols-outlined">badge</span>
-                    </div>
-                    <div class="create-collaborator-field-input">
-                        <input 
-                            type="text" 
-                            id="createCollaboratorLastName" 
-                            name="lastName"
-                            placeholder=" " 
-                            required
-                            autocomplete="family-name"
-                            minlength="2"
-                            maxlength="50"
-                        >
-                        <label for="createCollaboratorLastName">Apellido</label>
+                    <div class="create-collaborator-field">
+                        <span class="create-collaborator-field-icon material-symbols-outlined" aria-hidden="true">badge</span>
+                        <div class="create-collaborator-field-input">
+                            <input
+                                type="text"
+                                id="createCollaboratorLastName"
+                                name="lastName"
+                                placeholder=" "
+                                required
+                                autocomplete="family-name"
+                                minlength="2"
+                                maxlength="50"
+                            >
+                            <label for="createCollaboratorLastName">Apellido</label>
+                        </div>
                     </div>
                 </div>
 
-                <!-- Campo: Email -->
+                <!-- Correo -->
                 <div class="create-collaborator-field">
-                    <div class="create-collaborator-field-icon">
-                        <span class="material-symbols-outlined">email</span>
-                    </div>
+                    <span class="create-collaborator-field-icon material-symbols-outlined" aria-hidden="true">mail</span>
                     <div class="create-collaborator-field-input">
-                        <input 
-                            type="email" 
-                            id="createCollaboratorEmail" 
+                        <input
+                            type="email"
+                            id="createCollaboratorEmail"
                             name="email"
-                            placeholder=" " 
+                            placeholder=" "
                             required
                             autocomplete="email"
                         >
@@ -124,83 +125,73 @@
                     </div>
                 </div>
 
-                <!-- Campo: Contraseña -->
+                <!-- Contraseña -->
                 <div class="create-collaborator-field">
-                    <div class="create-collaborator-field-icon">
-                        <span class="material-symbols-outlined">lock</span>
-                    </div>
+                    <span class="create-collaborator-field-icon material-symbols-outlined" aria-hidden="true">lock</span>
                     <div class="create-collaborator-field-input">
-                        <input 
-                            type="password" 
-                            id="createCollaboratorPassword" 
+                        <input
+                            type="password"
+                            id="createCollaboratorPassword"
                             name="password"
-                            placeholder=" " 
+                            placeholder=" "
                             required
                             autocomplete="new-password"
                             minlength="6"
                         >
                         <label for="createCollaboratorPassword">Contraseña (mínimo 6 caracteres)</label>
                     </div>
-                    <button type="button" class="create-collaborator-password-toggle" id="createCollaboratorTogglePassword">
+                    <button type="button" class="create-collaborator-password-toggle" id="createCollaboratorTogglePassword" aria-label="Mostrar contraseña">
                         <span class="material-symbols-outlined">visibility</span>
                     </button>
                 </div>
 
-                <!-- Campo: Confirmar contraseña -->
+                <!-- Confirmar contraseña -->
                 <div class="create-collaborator-field">
-                    <div class="create-collaborator-field-icon">
-                        <span class="material-symbols-outlined">lock_outline</span>
-                    </div>
+                    <span class="create-collaborator-field-icon material-symbols-outlined" aria-hidden="true">lock_outline</span>
                     <div class="create-collaborator-field-input">
-                        <input 
-                            type="password" 
-                            id="createCollaboratorConfirmPassword" 
+                        <input
+                            type="password"
+                            id="createCollaboratorConfirmPassword"
                             name="confirmPassword"
-                            placeholder=" " 
+                            placeholder=" "
                             required
                             autocomplete="new-password"
                             minlength="6"
                         >
                         <label for="createCollaboratorConfirmPassword">Confirmar contraseña</label>
                     </div>
-                    <button type="button" class="create-collaborator-password-toggle" id="createCollaboratorToggleConfirm">
+                    <button type="button" class="create-collaborator-password-toggle" id="createCollaboratorToggleConfirm" aria-label="Mostrar confirmación">
                         <span class="material-symbols-outlined">visibility</span>
                     </button>
                 </div>
 
-                <!-- ✅ ROL CORREGIDO: 'collaborator' en lugar de 'user' -->
-                <input 
-                    type="hidden" 
-                    id="createCollaboratorRole" 
-                    name="role" 
-                    value="collaborator"
-                >
+                <input type="hidden" id="createCollaboratorRole" name="role" value="collaborator">
 
-                <!-- ⭐ ELIMINADO: Términos y condiciones -->
-
-                <!-- Botón de registro -->
                 <button type="submit" class="create-collaborator-btn" id="createCollaboratorBtn">
-                    <span class="create-collaborator-btn-text">Registrar colaborador</span>
+                    <span class="create-collaborator-btn-text">Registrar Colaborador</span>
                     <span class="create-collaborator-btn-loader" id="createCollaboratorLoader" style="display:none;">
                         <span class="loader-spinner"></span>
                     </span>
                 </button>
-
-            
             </form>
 
-            <!-- Mensaje de error -->
-            <div class="create-collaborator-error" id="createCollaboratorError" style="display:none;">
-                <span class="material-symbols-outlined">error_outline</span>
+            <!-- Mensajes -->
+            <div class="create-collaborator-error" id="createCollaboratorError" style="display:none;" role="alert">
+                <span class="material-symbols-outlined" aria-hidden="true">error_outline</span>
                 <span id="createCollaboratorErrorMessage">Error en el registro</span>
             </div>
 
-            <!-- Mensaje de éxito -->
-            <div class="create-collaborator-success" id="createCollaboratorSuccess" style="display:none;">
-                <span class="material-symbols-outlined">check_circle</span>
+            <div class="create-collaborator-success" id="createCollaboratorSuccess" style="display:none;" role="status">
+                <span class="material-symbols-outlined" aria-hidden="true">check_circle</span>
                 <span id="createCollaboratorSuccessMessage">¡Colaborador registrado exitosamente!</span>
             </div>
+
+            <div class="cc-back-row">
+                <a href="/colaboradores" data-link class="cc-back-link">
+                    <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+                    Volver a Colaboradores
+                </a>
+            </div>
         </div>
-        <!-- FIN DE LA CARD -->
     </div>
 </div>

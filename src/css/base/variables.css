@@ -1,91 +1,104 @@
 /* ========================================
    VARIABLES GLOBALES - SHEKINAH LOGISTICS
-   Basado en soloplaneta.html
+   Sistema de diseño: Vistoso, Llamativo, Minimalista + Acentos Dorados
    ======================================== */
 
 :root {
-    /* ========== COLORES PRIMARIOS ========== */
-    --shekinah-primary: #022B3A;
-    --shekinah-primary-light: #0A4C6E;
-    --shekinah-secondary: #1F7A8C;
-    --shekinah-accent: #3E92CC;
-    --shekinah-accent-light: #7AC6E6;
-    --shekinah-accent-dark: #1F6D8C;
+    /* ========== PALETA REFINADA (DESIGN SYSTEM) ========== */
+    --bg-canvas: #040B14;
+    --bg-surface: rgba(10, 24, 40, 0.62);
+    --bg-surface-elevated: #0B1A2B;
+    --text-primary: #F8FAFC;
+    --text-secondary: #94A3B8;
+    --accent-primary: #38BDF8;
+    --accent-secondary: #0EA5E9;
 
-    /* ========== COLORES DE FONDO ========== */
-    --shekinah-bg-primary: #000c14;
-    --shekinah-bg-secondary: #001e2f;
-    --shekinah-bg-card: rgba(2, 43, 58, 0.75);
-    --shekinah-bg-glass: rgba(0, 20, 50, 0.4);
-    --shekinah-bg-stat: rgba(2, 43, 58, 0.5);
-    --shekinah-bg-badge: rgba(30, 144, 255, 0.12);
-    --shekinah-bg-service: rgba(62, 146, 204, 0.06);
+    /* ========== DETALLES EN DORADO METÁLICO CON BRILLO ========== */
+    --gold-primary: #D4AF37;
+    --gold-light: #F3D58D;
+    --gold-bright: #FCE7A2;
+    --gold-dark: #A67C1E;
+    --gold-soft: rgba(212, 175, 55, 0.14);
+    --gold-border: rgba(212, 175, 55, 0.38);
+    --gold-glow: 0 0 18px rgba(212, 175, 55, 0.38);
+    --gold-text-glow: 0 0 12px rgba(243, 213, 141, 0.48);
+    --gold-gradient: linear-gradient(110deg, #B5891C 0%, #D4AF37 32%, #FFF1B8 50%, #D4AF37 68%, #B5891C 100%);
+    --gold-line: linear-gradient(90deg, transparent 0%, rgba(212, 175, 55, 0.5) 32%, rgba(255, 241, 184, 0.92) 50%, rgba(212, 175, 55, 0.5) 68%, transparent 100%);
 
-    /* ========== COLORES DE TEXTO ========== */
-    --shekinah-text-primary: #ffffff;
-    --shekinah-text-secondary: rgba(255, 255, 255, 0.85);
-    --shekinah-text-muted: rgba(255, 255, 255, 0.60);
-    --shekinah-text-dim: rgba(255, 255, 255, 0.40);
-    --shekinah-text-faint: rgba(255, 255, 255, 0.12);
+    --border-subtle: rgba(148, 163, 184, 0.14);
+    --border-highlight: rgba(212, 175, 55, 0.45);
 
-    /* ========== COLORES DEL OCÉANO ========== */
-    --shekinah-ocean: #0f3b4f;
-    --shekinah-ocean-dark: #05212e;
-    --shekinah-ocean-glow: #114466;
+    /* ========== ALIAS DE COMPATIBILIDAD (--shekinah-*) ========== */
+    --shekinah-primary: #072235;
+    --shekinah-primary-light: #0E3B59;
+    --shekinah-secondary: #0EA5E9;
+    --shekinah-accent: #38BDF8;
+    --shekinah-accent-light: #7DD3FC;
+    --shekinah-accent-dark: #0284C7;
 
-    /* ========== BORDES ========== */
-    --shekinah-border-glass: rgba(0, 180, 255, 0.3);
-    --shekinah-border-card: rgba(62, 146, 204, 0.3);
-    --shekinah-border-soft: rgba(62, 146, 204, 0.12);
-    --shekinah-border-badge: rgba(30, 144, 255, 0.2);
-    --shekinah-border-stat: rgba(62, 146, 204, 0.15);
+    --shekinah-bg-primary: #040B14;
+    --shekinah-bg-secondary: #071526;
+    --shekinah-bg-card: rgba(10, 25, 41, 0.68);
+    --shekinah-bg-glass: rgba(7, 21, 38, 0.56);
+    --shekinah-bg-stat: rgba(11, 26, 43, 0.65);
+    --shekinah-bg-badge: rgba(212, 175, 55, 0.12);
+    --shekinah-bg-service: rgba(56, 189, 248, 0.06);
 
-    /* ========== SOMBRAS ========== */
-    --shekinah-shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.3);
-    --shekinah-shadow-md: 0 10px 30px rgba(0, 0, 0, 0.4);
-    --shekinah-shadow-lg: 0 30px 60px rgba(0, 0, 0, 0.5);
-    --shekinah-shadow-glow: 0 10px 30px rgba(31, 122, 140, 0.4);
-    --shekinah-shadow-glow-strong: 0 15px 40px rgba(31, 122, 140, 0.6);
+    --shekinah-text-primary: #F8FAFC;
+    --shekinah-text-secondary: rgba(248, 250, 252, 0.86);
+    --shekinah-text-muted: #94A3B8;
+    --shekinah-text-dim: rgba(148, 163, 184, 0.55);
+    --shekinah-text-faint: rgba(248, 250, 252, 0.08);
 
-    /* ========== BOTONES ========== */
-    --shekinah-btn-primary-bg: #1F7A8C;
-    --shekinah-btn-primary-hover: #2a9bb0;
-    --shekinah-btn-secondary-bg: rgba(31, 122, 140, 0.4);
-    --shekinah-btn-secondary-hover: rgba(31, 122, 140, 0.7);
-    --shekinah-btn-text: #ffffff;
+    --shekinah-ocean: #0c2d42;
+    --shekinah-ocean-dark: #041320;
+    --shekinah-ocean-glow: #0e3a56;
 
-    /* ========== BADGES ========== */
-    --shekinah-badge-text: #b0daff;
+    --shekinah-border-glass: rgba(212, 175, 55, 0.22);
+    --shekinah-border-card: rgba(148, 163, 184, 0.16);
+    --shekinah-border-soft: rgba(148, 163, 184, 0.1);
+    --shekinah-border-badge: rgba(212, 175, 55, 0.3);
+    --shekinah-border-stat: rgba(148, 163, 184, 0.14);
 
-    /* ========== STEP INDICATORS ========== */
+    --shekinah-shadow-sm: 0 2px 10px rgba(0, 0, 0, 0.25);
+    --shekinah-shadow-md: 0 12px 32px rgba(0, 0, 0, 0.35);
+    --shekinah-shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.45);
+    --shekinah-shadow-glow: 0 10px 30px rgba(212, 175, 55, 0.24);
+    --shekinah-shadow-glow-strong: 0 14px 40px rgba(212, 175, 55, 0.36);
+
+    --shekinah-btn-primary-bg: #D4AF37;
+    --shekinah-btn-primary-hover: #F3D58D;
+    --shekinah-btn-secondary-bg: rgba(212, 175, 55, 0.12);
+    --shekinah-btn-secondary-hover: rgba(212, 175, 55, 0.22);
+    --shekinah-btn-text: #040B14;
+
+    --shekinah-badge-text: #F3D58D;
+
     --shekinah-step-dot-bg: rgba(255, 255, 255, 0.12);
-    --shekinah-step-dot-border: rgba(62, 146, 204, 0.25);
-    --shekinah-step-dot-active: #3E92CC;
+    --shekinah-step-dot-border: rgba(212, 175, 55, 0.32);
+    --shekinah-step-dot-active: #D4AF37;
 
-    /* ========== GLOW EFFECTS ========== */
-    --shekinah-neon-glow: 0 0 5px rgba(0, 160, 255, 0.5);
-    --shekinah-text-glow: 0 0 12px rgba(30, 136, 229, 0.3);
-    --shekinah-step-glow: 0 0 20px rgba(62, 146, 204, 0.5);
+    --shekinah-neon-glow: 0 0 8px rgba(212, 175, 55, 0.35);
+    --shekinah-text-glow: 0 0 14px rgba(212, 175, 55, 0.22);
+    --shekinah-step-glow: 0 0 16px rgba(212, 175, 55, 0.45);
 
-    /* ========== LINKS ========== */
-    --shekinah-link-hover: #7AC6E6;
+    --shekinah-link-hover: #F3D58D;
 
-    /* ========== GRADIENTES ========== */
-    --shekinah-gradient-bg: radial-gradient(circle at 20% 30%, #001e2f, #000c14);
-    --shekinah-gradient-line: linear-gradient(90deg, #3E92CC, transparent);
-    --shekinah-gradient-glass: linear-gradient(135deg, rgba(0, 20, 50, 0.4), rgba(0, 20, 50, 0.2));
+    --shekinah-gradient-bg: radial-gradient(circle at 20% 20%, #0b2239 0%, #040B14 68%);
+    --shekinah-gradient-line: linear-gradient(90deg, #D4AF37, transparent);
+    --shekinah-gradient-glass: linear-gradient(135deg, rgba(11, 26, 43, 0.72), rgba(4, 11, 20, 0.56));
 
     /* ========== TRANSICIONES ========== */
-    --shekinah-transition-fast: 0.2s ease;
-    --shekinah-transition-base: 0.3s ease;
-    --shekinah-transition-slow: 0.5s ease;
+    --shekinah-transition-fast: 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    --shekinah-transition-base: 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    --shekinah-transition-slow: 0.55s cubic-bezier(0.22, 1, 0.36, 1);
 
-    /* ========== BORDES RADIUS ========== */
+    /* ========== RADIOS ========== */
     --shekinah-radius-sm: 8px;
-    --shekinah-radius-md: 10px;
-    --shekinah-radius-lg: 12px;
-    --shekinah-radius-xl: 16px;
-    --shekinah-radius-2xl: 24px;
+    --shekinah-radius-md: 12px;
+    --shekinah-radius-lg: 16px;
+    --shekinah-radius-xl: 20px;
+    --shekinah-radius-2xl: 28px;
     --shekinah-radius-full: 9999px;
 
     /* ========== ESPACIADOS ========== */
@@ -98,71 +111,47 @@
     --shekinah-spacing-3xl: 64px;
 
     /* ========== Z-INDEX ========== */
-    --shekinah-z-header: 50;
+    --shekinah-z-header: 1050;
     --shekinah-z-footer: 40;
     --shekinah-z-cta: 45;
     --shekinah-z-overlay: 30;
     --shekinah-z-hint: 10;
 }
 
-/* ========================================
-   CLASES DE UTILIDAD RÁPIDAS
-   ======================================== */
-
-/* Glassmorphism */
 .shekinah-glass {
     background: var(--shekinah-bg-glass);
-    backdrop-filter: blur(12px);
-    -webkit-backdrop-filter: blur(12px);
-    border: 1px solid var(--shekinah-border-glass);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border-subtle);
 }
 
 .shekinah-glass-card {
     background: var(--shekinah-bg-card);
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    border: 1px solid var(--shekinah-border-card);
+    border: 1px solid var(--border-subtle);
     box-shadow: var(--shekinah-shadow-lg);
 }
 
-/* Neón glow */
-.shekinah-neon {
-    text-shadow: var(--shekinah-neon-glow);
+@keyframes goldShimmer {
+    0% { background-position: 200% 50%; }
+    100% { background-position: -200% 50%; }
 }
 
-.shekinah-text-glow {
-    text-shadow: var(--shekinah-text-glow);
+@keyframes goldPulseGlow {
+    0%, 100% {
+        box-shadow: 0 0 10px rgba(212, 175, 55, 0.45), 0 0 20px rgba(243, 213, 141, 0.18);
+    }
+    50% {
+        box-shadow: 0 0 16px rgba(255, 241, 184, 0.8), 0 0 28px rgba(212, 175, 55, 0.38);
+    }
 }
 
-/* Gradientes */
-.shekinah-bg-gradient {
-    background: var(--shekinah-gradient-bg);
-}
-
-.shekinah-line-gold {
-    width: 60px;
-    height: 2px;
-    background: var(--shekinah-gradient-line);
-}
-
-/* ========================================
-   ANIMACIONES
-   ======================================== */
-
-@keyframes shekinahPulseGold {
-    0%, 100% { opacity: 0.6; }
-    50% { opacity: 1; }
-}
-
-.shekinah-animate-pulse {
-    animation: shekinahPulseGold 3s ease-in-out infinite;
-}
-
-@keyframes shekinahFadeIn {
-    from { opacity: 0; transform: translateY(20px); }
-    to { opacity: 1; transform: translateY(0); }
-}
-
-.shekinah-fade-in {
-    animation: shekinahFadeIn 0.8s ease forwards;
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
 }

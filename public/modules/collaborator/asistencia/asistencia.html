@@ -1,83 +1,124 @@
 <!-- ========================================================
      FILE: modules/collaborator/asistencia/asistencia.html
-     SHEKINAH - Registro de Asistencia para Colaboradores
+     SHEKINAH - Control de Asistencia LFT México + Calendario Quincenal
      ======================================================== -->
 
 <div class="asistencia-page">
-    <!-- Planeta 3D de fondo -->
-    <div id="asistencia-three-canvas" class="asistencia-planet-container"></div>
-    <div class="asistencia-glow"></div>
+    <div class="asistencia-bg" aria-hidden="true"></div>
 
-    <!-- Contenido principal -->
     <div class="asistencia-wrapper">
-        
-        <!-- Header -->
-        <div class="asistencia-header">
+        <!-- Encabezado -->
+        <header class="asistencia-header">
             <div>
-                <h1 class="asistencia-title">Registro de Asistencia</h1>
-                <p class="asistencia-subtitle">Gestiona tu jornada laboral</p>
+                <span class="asistencia-eyebrow">Portal del Colaborador</span>
+                <h1 class="asistencia-title">Control de Asistencia</h1>
+                <p class="asistencia-subtitle" id="asistenciaUserSubtitle">Registra tu jornada con geolocalización y verificación biométrica</p>
             </div>
-         
-        </div>
-
-        <!-- Tarjeta de estado -->
-        <div class="asistencia-card shekinah-glass-card">
-            <div class="asistencia-card-header">
-                <span class="asistencia-status-badge" id="asistenciaStatusBadge">
-                    <span class="material-symbols-outlined">schedule</span>
-                    Sin asistencia
-                </span>
-            </div>
-
-            <!-- Información de ubicación -->
-            <div class="asistencia-location-info" id="asistenciaLocationInfo" style="display:none;">
-                <div class="asistencia-location-item">
-                    <span class="material-symbols-outlined">my_location</span>
-                    <span id="asistenciaLocationText">Ubicación no disponible</span>
-                </div>
-                <div class="asistencia-location-item">
-                    <span class="material-symbols-outlined">accuracy</span>
-                    <span id="asistenciaAccuracyText">Precisión: --</span>
-                </div>
-            </div>
-
-            <!-- Hora de entrada -->
-            <div class="asistencia-time-entry">
-                <div class="asistencia-time-label">
-                    <span class="material-symbols-outlined">login</span>
-                    <span>Hora de entrada</span>
-                </div>
-                <div class="asistencia-time-value" id="asistenciaEntryTime">--:--:--</div>
-            </div>
-
-            <!-- Hora de salida -->
-            <div class="asistencia-time-exit">
-                <div class="asistencia-time-label">
-                    <span class="material-symbols-outlined">logout</span>
-                    <span>Hora de salida</span>
-                </div>
-                <div class="asistencia-time-value" id="asistenciaExitTime">--:--:--</div>
-            </div>
-
-            <!-- Duración -->
-            <div class="asistencia-duration">
-                <span class="material-symbols-outlined">timer</span>
-                <span>Duración: <strong id="asistenciaDuration">--</strong></span>
-            </div>
-
-            <!-- Botones principales -->
-            <div class="asistencia-actions">
-                <button class="asistencia-btn asistencia-btn-entry" id="asistenciaBtnEntry">
-                    <span class="material-symbols-outlined">login</span>
-                    Tomar asistencia
+            <div class="asistencia-header-actions">
+                <button type="button" class="asist-outline-btn" id="btnRegisterBiometric">
+                    <span class="material-symbols-outlined">fingerprint</span>
+                    <span id="biometricBtnLabel">Configurar Biometría</span>
                 </button>
-                <button class="asistencia-btn asistencia-btn-exit" id="asistenciaBtnExit" style="display:none;">
-                    <span class="material-symbols-outlined">logout</span>
-                    Cerrar asistencia
+                <button type="button" class="asist-gold-btn" id="btnJustificarFalta">
+                    <span class="material-symbols-outlined">assignment_late</span>
+                    Justificar inasistencia
                 </button>
             </div>
-        </div>
+        </header>
 
-  
+        <!-- Aviso de Consentimiento LFT (se oculta automáticamente una vez aceptado) -->
+        <section class="lft-consent-banner" id="lftConsentBanner" style="display:none;">
+            <div class="lft-consent-copy">
+                <span class="material-symbols-outlined lft-icon">gavel</span>
+                <div>
+                    <h3>Consentimiento de Geolocalización y Biometría</h3>
+                    <p>
+                        Tu geolocalización se captura
+                        <strong>únicamente al iniciar y terminar tu jornada</strong> (sin rastreo continuo) y la verificación biométrica
+                        (WebAuthn) se valida localmente en tu dispositivo sin almacenar tu huella en servidores externos.
+                    </p>
+                </div>
+            </div>
+            <button type="button" class="asist-primary-btn" id="btnAcceptLftConsent">
+                <span class="material-symbols-outlined">verified_user</span>
+                Aceptar y habilitar registro
+            </button>
+        </section>
+
+        <!-- Alerta de Asistencias sin cerrar (Conciliación) -->
+        <section class="unclosed-alert-banner" id="unclosedAlertBanner" style="display:none;">
+            <div class="unclosed-alert-header">
+                <span class="material-symbols-outlined">warning</span>
+                <div>
+                    <h3>Tienes asistencias sin cerrar de días anteriores</h3>
+                    <p>Solicita la conciliación indicando tu hora real de salida para regularizar tu quincena.</p>
+                </div>
+            </div>
+            <div class="unclosed-list" id="unclosedList"></div>
+        </section>
+
+        <!-- Tarjeta principal de la Jornada de Hoy -->
+        <section class="asistencia-today-grid">
+            <div class="asistencia-card shekinah-glass-card">
+                <div class="asistencia-card-top">
+                    <div>
+                        <span class="card-kicker">Jornada de hoy</span>
+                        <h2 id="todayDateLabel">--</h2>
+                    </div>
+                    <span class="asistencia-status-badge" id="asistenciaStatusBadge">
+                        <span class="material-symbols-outlined">schedule</span>
+                        Sin registro
+                    </span>
+                </div>
+
+                <div class="today-times-grid">
+                    <div class="time-box">
+                        <span class="time-box-label">
+                            <span class="material-symbols-outlined">login</span> Entrada
+                        </span>
+                        <strong id="asistenciaEntryTime">--:--</strong>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-box-label">
+                            <span class="material-symbols-outlined">logout</span> Salida
+                        </span>
+                        <strong id="asistenciaExitTime">--:--</strong>
+                    </div>
+                    <div class="time-box">
+                        <span class="time-box-label">
+                            <span class="material-symbols-outlined">timer</span> Duración
+                        </span>
+                        <strong id="asistenciaDuration">--</strong>
+                    </div>
+                </div>
+
+                <div class="asistencia-location-info" id="asistenciaLocationInfo" style="display:none;">
+                    <div class="loc-row">
+                        <span class="material-symbols-outlined">location_on</span>
+                        <span id="asistenciaLocationText">Ubicación no disponible</span>
+                    </div>
+                    <div class="loc-row">
+                        <span class="material-symbols-outlined">fingerprint</span>
+                        <span id="asistenciaBiometricText">Verificación biométrica pendiente</span>
+                    </div>
+                </div>
+
+                <div class="asistencia-actions">
+                    <button type="button" class="asist-primary-btn" id="asistenciaBtnEntry">
+                        <span class="material-symbols-outlined">login</span>
+                        Tomar asistencia (GPS + Biométrico)
+                    </button>
+                    <button type="button" class="asist-danger-btn" id="asistenciaBtnExit" style="display:none;">
+                        <span class="material-symbols-outlined">logout</span>
+                        Terminar asistencia (GPS + Biométrico)
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Calendario Quincenal Bonito -->
+        <section class="quincena-section shekinah-glass-card" id="collaboratorQuincenaCalendar">
+            <!-- Renderizado dinámicamente por QuincenaCalendar.js -->
+        </section>
     </div>
 </div>

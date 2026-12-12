@@ -336,7 +336,7 @@ export const AuthService = {
      */
     async getAuthToken() {
         try {
-            const auth = (await import('../../config/firebaseConfig.js')).auth;
+            const { auth } = await import('../config/firebaseConfig.js');
             const user = auth.currentUser;
             if (user) {
                 return await user.getIdToken();
@@ -360,7 +360,7 @@ export const AuthService = {
      * Resend verification email
      */
     async resendVerificationEmail() {
-        const auth = (await import('../../config/firebaseConfig.js')).auth;
+        const { auth } = await import('../config/firebaseConfig.js');
         const user = auth.currentUser;
         if (!user) {
             throw new Error('No hay usuario autenticado');

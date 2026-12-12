@@ -22,8 +22,6 @@ export const CollaboratorService = {
      * Register new collaborator
      */
     async register(collaboratorData, password) {
-        console.log('📝 CollaboratorService.register - Datos recibidos:', collaboratorData);
-        
         // Validar datos
         if (!collaboratorData.firstName || collaboratorData.firstName.trim().length < 2) {
             throw new Error('El nombre debe tener al menos 2 caracteres');
@@ -56,8 +54,6 @@ export const CollaboratorService = {
             }
         );
 
-        console.log('✅ CollaboratorService.register - Resultado:', result);
-        
         // Asegurar que devolvemos los datos correctamente
         return {
             user: result.user,
@@ -160,7 +156,6 @@ export const CollaboratorService = {
         const cacheKey = `collaborators_${JSON.stringify(filters)}`;
         const cached = await CacheService.getCache(STORES.USERS, cacheKey);
         if (cached) {
-            console.log('📦 Collaborators from cache');
             return cached;
         }
 

@@ -10,15 +10,8 @@ import { CollaboratorService, ROLES } from '../../../services/collaboratorServic
 let planetInitialized = false;
 
 function initCreateCollaboratorPlanet() {
-    if (planetInitialized) return;
+    // El fondo cinematográfico ahora se renderiza con CSS/imagen ligera estilo Login
     planetInitialized = true;
-
-    if (typeof THREE === 'undefined') {
-        loadThreeJs();
-        return;
-    }
-
-    createCollaboratorGlobe();
 }
 
 function loadThreeJs() {

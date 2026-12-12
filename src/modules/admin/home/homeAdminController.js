@@ -1,585 +1,279 @@
-/* FILE: homeAdminController.js */
-/* SHEKINAH - Controlador del Dashboard de Administrador */
+/* ========================================================
+   FILE: homeAdminController.js
+   Dashboard de Administrador + Gestión Completa de Colaboradores
+   ======================================================== */
 
-import { AsistenciaService } from '../../../services/asistenciaService.js';
+import { AsistenciaService, ASISTENCIA_STATUS } from '../../../services/asistenciaService.js';
 import { CollaboratorService } from '../../../services/collaboratorService.js';
+import { confirmAction, showError, showSuccess, showToast } from '../../../utils/alerts.js';
+import { escapeHtml, sanitizeImageUrl } from '../../../utils/sanitize.js';
 
-let planetInitialized = false;
-let refreshInterval = null;
+let collaboratorsList = [];
+let asistenciasList = [];
 
-/**
- * Función principal del controlador
- * Se ejecuta cuando el router carga la vista
- */
-export async function homeAdminController() {
-    // Forzar scroll en esta página
-    document.documentElement.style.overflow = 'auto';
-    document.body.style.overflow = 'auto';
-    
-    const app = document.getElementById('app');
-    if (app) {
-        app.style.height = 'auto';
-        app.style.overflow = 'visible';
-        app.style.minHeight = '100vh';
-    }
-    
-    const mainContent = document.querySelector('.main-content');
-    if (mainContent) {
-        mainContent.style.height = 'auto';
-        mainContent.style.overflow = 'visible';
-        mainContent.style.minHeight = 'calc(100vh - 80px)';
-    }
-    
-    await new Promise(resolve => requestAnimationFrame(resolve));
-    
-    loadUserData();
-    initAdminPlanet();
-    await loadDashboardData();
-    initDashboardEvents();
-    startAutoRefresh();
+function getTodayKey() {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 }
 
-/* ========================================================
-   CARGAR DATOS DEL USUARIO
-   ======================================================== */
+function formatTime(iso) {
+    if (!iso) return '--:--';
+    return new Date(iso).toLocaleTimeString('es-MX', { hour: '2-digit', minute: '2-digit' });
+}
 
 function loadUserData() {
     try {
-        const session = localStorage.getItem('shekinahSession');
-        if (session) {
-            const userData = JSON.parse(session);
-            const greetingName = document.getElementById('adminGreetingName');
-            if (greetingName) {
-                const name = userData.firstName || userData.fullName || 'Administrador';
-                greetingName.textContent = name;
-            }
-            
-            const avatar = document.getElementById('adminAvatar');
-            if (avatar) {
-                const initials = userData.initials || 'A';
-                const photoURL = userData.photoURL;
-                if (photoURL) {
-                    avatar.innerHTML = `<img src="${photoURL}" alt="Avatar">`;
-                } else {
-                    avatar.innerHTML = `<span class="material-symbols-outlined">account_circle</span>`;
-                }
-            }
+        const session = JSON.parse(localStorage.getItem('shekinahSession') || '{}');
+        const greetingName = document.getElementById('adminGreetingName');
+        if (greetingName) {
+            greetingName.textContent = session.firstName || session.fullName || 'Administrador';
         }
-    } catch (error) {
-        console.warn('Error cargando datos del usuario:', error);
+    } catch {
+        // Ignorar
     }
 }
 
-/* ========================================================
-   PLANETA 3D
-   ======================================================== */
+function renderStats() {
+    const todayKey = getTodayKey();
+    const activeCollabs = collaboratorsList.filter((c) => c.isActive !== false);
+    const todayRecords = asistenciasList.filter(
+        (a) => (a.dateKey || (a.entryTime || a.createdAt || '').slice(0, 10)) === todayKey
+    );
+    const presentIds = new Set(todayRecords.map((a) => a.collaboratorId));
+    const missingToday = activeCollabs.filter((c) => !presentIds.has(c.id)).length;
+    const openToday = todayRecords.filter((a) => a.status === ASISTENCIA_STATUS.ABIERTA).length;
 
-function initAdminPlanet() {
-    if (planetInitialized) return;
-    planetInitialized = true;
+    const elTotal = document.getElementById('statTotalAsistencias');
+    const elActivas = document.getElementById('statActivas');
+    const elMissing = document.getElementById('statCerradas');
+    const elCollab = document.getElementById('statColaboradores');
 
-    if (typeof THREE === 'undefined') {
-        loadThreeJs();
-        return;
-    }
-
-    createAdminGlobe();
+    if (elTotal) elTotal.textContent = String(asistenciasList.length);
+    if (elActivas) elActivas.textContent = String(openToday);
+    if (elMissing) elMissing.textContent = String(missingToday);
+    if (elCollab) elCollab.textContent = String(collaboratorsList.length);
 }
 
-function loadThreeJs() {
-    const script = document.createElement('script');
-    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js';
-    script.onload = () => {
-        createAdminGlobe();
-    };
-    script.onerror = () => {
-        console.warn('Three.js no pudo cargarse para el dashboard');
-    };
-    document.head.appendChild(script);
-}
-
-function createAdminGlobe() {
-    const container = document.getElementById('admin-three-canvas');
-    if (!container) return;
-
-    container.innerHTML = '';
-
-    if (typeof THREE === 'undefined') {
-        console.warn('Three.js no disponible para el dashboard');
-        return;
-    }
-
-    const scene = new THREE.Scene();
-    scene.background = null;
-
-    const width = container.clientWidth || window.innerWidth;
-    const height = container.clientHeight || window.innerHeight;
-    const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 100);
-    camera.position.set(0, 0.1, 2.8);
-    camera.lookAt(0, 0, 0);
-
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
-    renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setClearColor(0x000000, 0);
-    container.appendChild(renderer.domElement);
-
-    const ambient = new THREE.AmbientLight(0x1a4763, 0.4);
-    scene.add(ambient);
-
-    const mainLight = new THREE.DirectionalLight(0x7bc8e8, 1.0);
-    mainLight.position.set(2, 3, 4);
-    scene.add(mainLight);
-
-    const fillLight = new THREE.PointLight(0x226688, 0.5);
-    fillLight.position.set(-1, 1, 2);
-    scene.add(fillLight);
-
-    const backLight = new THREE.PointLight(0x3E92CC, 0.4);
-    backLight.position.set(0, 1, -3);
-    scene.add(backLight);
-
-    const earthGroup = new THREE.Group();
-    scene.add(earthGroup);
-
-    const geo = new THREE.SphereGeometry(1, 128, 128);
-
-    const oceanMat = new THREE.MeshStandardMaterial({
-        color: 0x0a2a3a,
-        emissive: 0x031a22,
-        emissiveIntensity: 0.12,
-        roughness: 0.6,
-        metalness: 0.4,
-    });
-    const ocean = new THREE.Mesh(geo, oceanMat);
-    earthGroup.add(ocean);
-
-    const loader = new THREE.TextureLoader();
-    const landMap = loader.load('https://threejs.org/examples/textures/planets/earth_atmos_2048.jpg');
-    const landMat = new THREE.MeshStandardMaterial({
-        map: landMap,
-        color: 0x6699cc,
-        emissive: 0x0a2a44,
-        emissiveIntensity: 0.06,
-        roughness: 0.6,
-        metalness: 0.15,
-    });
-    const land = new THREE.Mesh(geo, landMat);
-    land.scale.set(1.002, 1.002, 1.002);
-    earthGroup.add(land);
-
-    const wireMat = new THREE.MeshBasicMaterial({
-        color: 0x2a6a8a,
-        wireframe: true,
-        transparent: true,
-        opacity: 0.05,
-    });
-    const wire = new THREE.Mesh(geo, wireMat);
-    wire.scale.set(1.008, 1.008, 1.008);
-    earthGroup.add(wire);
-
-    const cloudTex = loader.load('https://threejs.org/examples/textures/planets/earth_clouds_1024.png');
-    const cloudMat = new THREE.MeshPhongMaterial({
-        map: cloudTex,
-        transparent: true,
-        opacity: 0.08,
-        blending: THREE.AdditiveBlending,
-        depthWrite: false,
-    });
-    const clouds = new THREE.Mesh(new THREE.SphereGeometry(1.012, 96, 96), cloudMat);
-    earthGroup.add(clouds);
-
-    const ringPts = [];
-    for (let i = 0; i <= 360; i += 6) {
-        const rad = i * Math.PI / 180;
-        ringPts.push(new THREE.Vector3(Math.cos(rad) * 1.15, 0.02, Math.sin(rad) * 1.15));
-    }
-    const ringGeo = new THREE.BufferGeometry().setFromPoints(ringPts);
-    const ringMat = new THREE.LineBasicMaterial({ color: 0x1a5a7a });
-    const ring = new THREE.LineLoop(ringGeo, ringMat);
-    earthGroup.add(ring);
-
-    const ring2Pts = [];
-    for (let i = 0; i <= 360; i += 5) {
-        const rad = i * Math.PI / 180;
-        ring2Pts.push(new THREE.Vector3(Math.cos(rad) * 1.18, Math.sin(rad * 2) * 0.08, Math.sin(rad) * 1.18));
-    }
-    const ring2Geo = new THREE.BufferGeometry().setFromPoints(ring2Pts);
-    const ring2Mat = new THREE.LineBasicMaterial({ color: 0x0f4a6a });
-    const ring2 = new THREE.LineLoop(ring2Geo, ring2Mat);
-    earthGroup.add(ring2);
-
-    const starGeo = new THREE.BufferGeometry();
-    const starCount = 1800;
-    const positions = new Float32Array(starCount * 3);
-    for (let i = 0; i < starCount; i++) {
-        positions[i * 3] = (Math.random() - 0.5) * 800;
-        positions[i * 3 + 1] = (Math.random() - 0.5) * 500;
-        positions[i * 3 + 2] = (Math.random() - 0.5) * 150 - 50;
-    }
-    starGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
-    const starMat = new THREE.PointsMaterial({
-        color: 0x4a7a9f,
-        size: 0.12,
-        transparent: true,
-        opacity: 0.25,
-    });
-    const stars = new THREE.Points(starGeo, starMat);
-    scene.add(stars);
-
-    let autoRotationSpeed = 0.0012;
-
-    const resizeHandler = () => {
-        const w = container.clientWidth || window.innerWidth;
-        const h = container.clientHeight || window.innerHeight;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-    };
-    window.addEventListener('resize', resizeHandler);
-
-    function animate() {
-        requestAnimationFrame(animate);
-        earthGroup.rotation.y += autoRotationSpeed;
-        clouds.rotation.y = earthGroup.rotation.y * 1.02;
-        stars.rotation.y += 0.0001;
-        renderer.render(scene, camera);
-    }
-
-    animate();
-    planetInitialized = true;
-}
-
-/* ========================================================
-   CARGAR DATOS DEL DASHBOARD
-   ======================================================== */
-
-async function loadDashboardData() {
-    try {
-        await loadStats();
-        await loadRecentAsistencias();
-        await loadRecentActivities();
-    } catch (error) {
-        console.error('Error cargando datos del dashboard:', error);
-        showToast('Error al cargar los datos del dashboard');
-    }
-}
-
-/* ========================================================
-   CARGAR ESTADÍSTICAS
-   ======================================================== */
-
-async function loadStats() {
-    try {
-        const asistencias = await AsistenciaService.getAllAsistencias({
-            order: 'desc',
-            limit: 100
-        });
-        
-        const total = asistencias.length;
-        const abiertas = asistencias.filter(a => a.isOpen).length;
-        const cerradas = asistencias.filter(a => a.isClosed).length;
-        
-        const colaboradores = new Set(asistencias.map(a => a.collaboratorId));
-        const totalColaboradores = colaboradores.size;
-        
-        document.getElementById('statTotalAsistencias').textContent = total;
-        document.getElementById('statActivas').textContent = abiertas;
-        document.getElementById('statCerradas').textContent = cerradas;
-        document.getElementById('statColaboradores').textContent = totalColaboradores;
-        
-        const cambios = {
-            asistencias: Math.floor(Math.random() * 20) + 5,
-            activas: Math.floor(Math.random() * 15) + 2,
-            cerradas: Math.floor(Math.random() * 10) + 1,
-            colaboradores: Math.floor(Math.random() * 8) + 1
-        };
-        
-        document.getElementById('statChangeAsistencias').textContent = `+${cambios.asistencias}%`;
-        document.getElementById('statChangeActivas').textContent = `+${cambios.activas}%`;
-        document.getElementById('statChangeCerradas').textContent = `-${cambios.cerradas}%`;
-        document.getElementById('statChangeColaboradores').textContent = `+${cambios.colaboradores}%`;
-        
-    } catch (error) {
-        console.error('Error cargando estadísticas:', error);
-    }
-}
-
-/* ========================================================
-   CARGAR ÚLTIMAS ASISTENCIAS
-   ======================================================== */
-
-async function loadRecentAsistencias() {
-    const tbody = document.getElementById('adminTableBody');
+function renderCollaboratorsTable() {
+    const tbody = document.getElementById('collaboratorsTableBody');
     if (!tbody) return;
-    
-    try {
-        const asistencias = await AsistenciaService.getAllAsistencias({
-            order: 'desc',
-            limit: 5
-        });
-        
-        if (asistencias.length === 0) {
-            tbody.innerHTML = `<tr><td colspan="6" class="admin-table-empty">No hay asistencias registradas</td></tr>`;
-            return;
-        }
-        
-        tbody.innerHTML = asistencias.map(item => {
-            const entryDate = item.entryTime ? new Date(item.entryTime) : null;
-            const exitDate = item.exitTime ? new Date(item.exitTime) : null;
-            
-            const dateStr = entryDate ? entryDate.toLocaleDateString('es-MX', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric'
-            }) : '--';
-            
-            const entryStr = entryDate ? entryDate.toLocaleTimeString('es-MX', {
-                hour: '2-digit',
-                minute: '2-digit'
-            }) : '--';
-            
-            const exitStr = exitDate ? exitDate.toLocaleTimeString('es-MX', {
-                hour: '2-digit',
-                minute: '2-digit'
-            }) : '--';
-            
-            const duration = item.duration || '--';
-            const statusClass = item.isOpen ? 'active' : 'closed';
-            const statusText = item.isOpen ? 'Activa' : 'Cerrada';
-            
-            const initials = item.collaboratorName 
-                ? item.collaboratorName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
-                : '??';
-            
+
+    const search = (document.getElementById('collabSearchInput')?.value || '').trim().toLowerCase();
+    const filtered = collaboratorsList.filter((c) => {
+        if (!search) return true;
+        const text = `${c.firstName || ''} ${c.lastName || ''} ${c.email || ''}`.toLowerCase();
+        return text.includes(search);
+    });
+
+    if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:28px;color:#94A3B8;">No hay colaboradores registrados aún.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = filtered
+        .map((c) => {
+            const fullName = `${c.firstName || ''} ${c.lastName || ''}`.trim() || 'Sin nombre';
+            const safeFullName = escapeHtml(fullName);
+            const safeEmail = escapeHtml(c.email || '--');
+            const safeId = escapeHtml(c.id);
+            const initials = escapeHtml(`${(c.firstName || 'C')[0]}${(c.lastName || '')[0] || ''}`.toUpperCase());
+            const safePhoto = sanitizeImageUrl(c.photoURL);
+            const avatarHtml = safePhoto
+                ? `<img src="${safePhoto}" alt="${safeFullName}" style="width:36px;height:36px;border-radius:50%;object-fit:cover;border:1px solid rgba(212,175,55,0.45);">`
+                : `<div style="width:36px;height:36px;border-radius:50%;background:rgba(56,189,248,0.16);color:#7DD3FC;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:0.8rem;">${initials}</div>`;
+            const isActive = c.isActive !== false;
+            const created = c.createdAt ? new Date(c.createdAt).toLocaleDateString('es-MX') : '--';
+
             return `
                 <tr>
                     <td>
-                        <span class="admin-table-avatar">${initials}</span>
-                        ${item.collaboratorName || 'Sin nombre'}
+                        <div style="display:flex;align-items:center;gap:10px;">
+                            ${avatarHtml}
+                            <strong style="color:#F8FAFC;">${safeFullName}</strong>
+                        </div>
                     </td>
-                    <td><span class="admin-table-time">${dateStr}</span></td>
-                    <td><span class="admin-table-time">${entryStr}</span></td>
-                    <td><span class="admin-table-time">${exitStr}</span></td>
-                    <td>${duration}</td>
-                    <td><span class="admin-table-status ${statusClass}">${statusText}</span></td>
+                    <td style="color:#CBD5E1;">${safeEmail}</td>
+                    <td>
+                        <span class="q-badge ${isActive ? 'q-badge-ok' : 'q-badge-absent'}">
+                            ${isActive ? 'Activo' : 'Inactivo'}
+                        </span>
+                    </td>
+                    <td style="color:#94A3B8;">${escapeHtml(created)}</td>
+                    <td>
+                        <div style="display:flex;align-items:center;gap:6px;">
+                            <button type="button" class="btn-edit-collab" data-id="${safeId}" title="Editar nombre" style="background:rgba(56,189,248,0.12);border:1px solid rgba(56,189,248,0.3);color:#7DD3FC;padding:6px 8px;border-radius:8px;cursor:pointer;">
+                                <span class="material-symbols-outlined" style="font-size:17px;">edit</span>
+                            </button>
+                            <button type="button" class="btn-toggle-collab" data-id="${safeId}" data-active="${isActive}" title="${isActive ? 'Desactivar' : 'Activar'}" style="background:rgba(212,175,55,0.14);border:1px solid rgba(212,175,55,0.35);color:#FCE7A2;padding:6px 8px;border-radius:8px;cursor:pointer;">
+                                <span class="material-symbols-outlined" style="font-size:17px;">${isActive ? 'person_off' : 'person_check'}</span>
+                            </button>
+                            <button type="button" class="btn-delete-collab" data-id="${safeId}" data-name="${safeFullName}" title="Eliminar" style="background:rgba(239,68,68,0.14);border:1px solid rgba(248,113,113,0.35);color:#FCA5A5;padding:6px 8px;border-radius:8px;cursor:pointer;">
+                                <span class="material-symbols-outlined" style="font-size:17px;">delete</span>
+                            </button>
+                        </div>
+                    </td>
                 </tr>
             `;
-        }).join('');
-        
-    } catch (error) {
-        console.error('Error cargando asistencias recientes:', error);
-        tbody.innerHTML = `<tr><td colspan="6" class="admin-table-empty">Error al cargar asistencias</td></tr>`;
-    }
-}
+        })
+        .join('');
 
-/* ========================================================
-   CARGAR ACTIVIDADES RECIENTES
-   ======================================================== */
-
-async function loadRecentActivities() {
-    const list = document.getElementById('adminActivityList');
-    if (!list) return;
-    
-    try {
-        const asistencias = await AsistenciaService.getAllAsistencias({
-            order: 'desc',
-            limit: 10
-        });
-        
-        if (asistencias.length === 0) {
-            list.innerHTML = `
-                <div class="admin-activity-item">
-                    <span class="admin-activity-icon material-symbols-outlined">info</span>
-                    <div>
-                        <p class="admin-activity-text">No hay actividad reciente</p>
-                        <span class="admin-activity-time">Esperando registros</span>
-                    </div>
-                </div>
-            `;
-            return;
-        }
-        
-        const recent = asistencias.slice(0, 4);
-        
-        list.innerHTML = recent.map((item, index) => {
-            const entryDate = item.entryTime ? new Date(item.entryTime) : null;
-            const timeAgo = entryDate ? getTimeAgo(entryDate) : 'Recientemente';
-            const name = item.collaboratorName || 'Colaborador';
-            
-            let icon = 'check_circle';
-            let action = 'registró asistencia';
-            
-            if (item.isOpen) {
-                icon = 'login';
-                action = 'inició jornada';
-            } else {
-                icon = 'logout';
-                action = 'cerró jornada';
-            }
-            
-            if (index === 2) {
-                icon = 'person_add';
-                action = 'se registró en el sistema';
-            }
-            
-            return `
-                <div class="admin-activity-item">
-                    <span class="admin-activity-icon material-symbols-outlined">${icon}</span>
-                    <div>
-                        <p class="admin-activity-text"><strong>${name}</strong> ${action}</p>
-                        <span class="admin-activity-time">${timeAgo}</span>
-                    </div>
-                </div>
-            `;
-        }).join('');
-        
-    } catch (error) {
-        console.error('Error cargando actividades:', error);
-    }
-}
-
-/* ========================================================
-   UTILITY: TIEMPO TRANSCURRIDO
-   ======================================================== */
-
-function getTimeAgo(date) {
-    const now = new Date();
-    const diffMs = now - date;
-    const diffMin = Math.floor(diffMs / 60000);
-    const diffHour = Math.floor(diffMs / 3600000);
-    const diffDay = Math.floor(diffMs / 86400000);
-    
-    if (diffMin < 1) return 'Hace unos segundos';
-    if (diffMin < 60) return `Hace ${diffMin} ${diffMin === 1 ? 'minuto' : 'minutos'}`;
-    if (diffHour < 24) return `Hace ${diffHour} ${diffHour === 1 ? 'hora' : 'horas'}`;
-    if (diffDay < 7) return `Hace ${diffDay} ${diffDay === 1 ? 'día' : 'días'}`;
-    
-    return date.toLocaleDateString('es-MX', {
-        day: '2-digit',
-        month: '2-digit',
-        year: 'numeric'
+    tbody.querySelectorAll('.btn-edit-collab').forEach((btn) => {
+        btn.addEventListener('click', () => handleEditCollaborator(btn.dataset.id));
+    });
+    tbody.querySelectorAll('.btn-toggle-collab').forEach((btn) => {
+        btn.addEventListener('click', () => handleToggleCollaborator(btn.dataset.id, btn.dataset.active === 'true'));
+    });
+    tbody.querySelectorAll('.btn-delete-collab').forEach((btn) => {
+        btn.addEventListener('click', () => handleDeleteCollaborator(btn.dataset.id, btn.dataset.name));
     });
 }
 
-/* ========================================================
-   AUTO REFRESH
-   ======================================================== */
+async function handleEditCollaborator(id) {
+    const collab = collaboratorsList.find((c) => c.id === id);
+    if (!collab || !window.Swal) return;
 
-function startAutoRefresh() {
-    if (refreshInterval) {
-        clearInterval(refreshInterval);
-    }
-    
-    refreshInterval = setInterval(async () => {
-        await loadDashboardData();
-    }, 30000);
-}
+    const res = await window.Swal.fire({
+        title: 'Editar Colaborador',
+        background: '#071526',
+        color: '#F8FAFC',
+        html: `
+            <div style="text-align:left;display:flex;flex-direction:column;gap:10px;">
+                <label style="font-size:0.8rem;color:#BAE6FD;">Nombre</label>
+                <input id="editCollabFirst" value="${collab.firstName || ''}" style="padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:#040B14;color:#F8FAFC;">
+                <label style="font-size:0.8rem;color:#BAE6FD;">Apellido</label>
+                <input id="editCollabLast" value="${collab.lastName || ''}" style="padding:10px;border-radius:10px;border:1px solid rgba(56,189,248,0.3);background:#040B14;color:#F8FAFC;">
+            </div>
+        `,
+        showCancelButton: true,
+        confirmButtonText: 'Guardar cambios',
+        cancelButtonText: 'Cancelar',
+        confirmButtonColor: '#38BDF8',
+        preConfirm: () => {
+            const firstName = document.getElementById('editCollabFirst').value.trim();
+            const lastName = document.getElementById('editCollabLast').value.trim();
+            if (firstName.length < 2 || lastName.length < 2) {
+                window.Swal.showValidationMessage('Nombre y apellido deben tener al menos 2 caracteres.');
+                return false;
+            }
+            return { firstName, lastName };
+        },
+    });
 
-/* ========================================================
-   EVENTOS DEL DASHBOARD
-   ======================================================== */
-
-function initDashboardEvents() {
-    const notifBtn = document.getElementById('adminNotifBtn');
-    if (notifBtn) {
-        notifBtn.addEventListener('click', () => {
-            Swal.fire({
-                icon: 'info',
-                title: 'Notificaciones',
-                text: 'Tienes 3 notificaciones sin leer',
-                confirmButtonText: 'Ver notificaciones',
-                timer: 4000,
-                timerProgressBar: true,
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
-        });
-    }
-    
-    const refreshAction = document.getElementById('adminActionDashboard');
-    if (refreshAction) {
-        refreshAction.addEventListener('click', async () => {
-            refreshAction.disabled = true;
-            refreshAction.innerHTML = `
-                <span class="loader-spinner" style="width:20px;height:20px;"></span>
-                <span>Cargando...</span>
-            `;
+    if (res.isConfirmed && res.value) {
+        try {
+            await CollaboratorService.updateCollaborator(id, res.value);
             await loadDashboardData();
-            refreshAction.innerHTML = `
-                <span class="material-symbols-outlined">refresh</span>
-                <span>Actualizar</span>
-            `;
-            refreshAction.disabled = false;
-            
-            Swal.fire({
-                icon: 'success',
-                title: 'Datos actualizados',
-                text: 'El dashboard se ha actualizado correctamente',
-                timer: 2000,
-                timerProgressBar: true,
-                showConfirmButton: false,
-                customClass: {
-                    popup: 'swal2-popup'
-                }
-            });
-        });
-    }
-    
-    const verActividades = document.getElementById('adminVerTodasActividades');
-    if (verActividades) {
-        verActividades.addEventListener('click', () => {
-            window.location.href = '/asistencias';
-        });
+            await showSuccess('Colaborador actualizado', 'Los cambios se guardaron correctamente.');
+        } catch (err) {
+            await showError('Error al actualizar', err.message);
+        }
     }
 }
 
-/* ========================================================
-   TOAST NOTIFICATION
-   ======================================================== */
+async function handleToggleCollaborator(id, currentlyActive) {
+    const actionLabel = currentlyActive ? 'desactivar' : 'activar';
+    const confirmed = await confirmAction({
+        title: `¿${currentlyActive ? 'Desactivar' : 'Activar'} colaborador?`,
+        text: currentlyActive
+            ? 'El colaborador no podrá iniciar sesión hasta volver a activarlo.'
+            : 'El colaborador podrá acceder nuevamente al portal.',
+        confirmText: currentlyActive ? 'Sí, desactivar' : 'Sí, activar',
+        confirmColor: currentlyActive ? '#D97706' : '#38BDF8',
+        icon: 'question',
+    });
+    if (!confirmed) return;
 
-function showToast(message) {
-    const existing = document.querySelector('.toast-notification');
-    if (existing) existing.remove();
-
-    const toast = document.createElement('div');
-    toast.className = 'toast-notification';
-    toast.textContent = message;
-    toast.style.cssText = `
-        position: fixed;
-        bottom: 100px;
-        left: 50%;
-        transform: translateX(-50%);
-        background: rgba(11, 15, 26, 0.9);
-        backdrop-filter: blur(12px);
-        border: 1px solid rgba(62, 146, 204, 0.2);
-        color: #ffffff;
-        padding: 12px 24px;
-        border-radius: 8px;
-        font-family: 'Work Sans', sans-serif;
-        font-size: 0.85rem;
-        z-index: 1000;
-        animation: fadeInUp 0.3s ease;
-        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
-    `;
-
-    document.body.appendChild(toast);
-
-    setTimeout(() => {
-        toast.style.opacity = '0';
-        toast.style.transform = 'translateX(-50%) translateY(20px)';
-        setTimeout(() => toast.remove(), 300);
-    }, 3000);
+    try {
+        await CollaboratorService.updateCollaborator(id, { isActive: !currentlyActive });
+        await loadDashboardData();
+        await showSuccess(
+            currentlyActive ? 'Colaborador desactivado' : 'Colaborador activado',
+            `Se logró ${actionLabel} la cuenta correctamente.`
+        );
+    } catch (err) {
+        await showError('Error al cambiar estado', err.message);
+    }
 }
 
-/* ========================================================
-   LIMPIEZA
-   ======================================================== */
+async function handleDeleteCollaborator(id, name) {
+    const confirmed = await confirmAction({
+        icon: 'warning',
+        title: `¿Eliminar a ${name}?`,
+        text: 'Se eliminará su perfil de la lista de colaboradores.',
+        confirmText: 'Sí, eliminar',
+        confirmColor: '#EF4444',
+    });
+    if (!confirmed) return;
 
-export function cleanupHomeAdmin() {
-    if (refreshInterval) {
-        clearInterval(refreshInterval);
-        refreshInterval = null;
+    try {
+        await CollaboratorService.deleteCollaborator(id);
+        await loadDashboardData();
+        await showSuccess('Colaborador eliminado', `${name} fue eliminado correctamente.`);
+    } catch (err) {
+        await showError('Error al eliminar', err.message);
     }
+}
+
+function renderRecentAsistencias() {
+    const tbody = document.getElementById('adminRecentAsistenciasBody');
+    if (!tbody) return;
+
+    const recent = asistenciasList.slice(0, 8);
+    if (!recent.length) {
+        tbody.innerHTML = '<tr><td colspan="5" style="text-align:center;padding:24px;color:#94A3B8;">Sin asistencias registradas aún.</td></tr>';
+        return;
+    }
+
+    tbody.innerHTML = recent
+        .map(
+            (r) => `
+            <tr>
+                <td style="font-weight:600;color:#F8FAFC;">${escapeHtml(r.collaboratorName || r.collaboratorEmail)}</td>
+                <td>${escapeHtml(r.dateKey || '--')}</td>
+                <td>${formatTime(r.entryTime)}</td>
+                <td>${formatTime(r.exitTime)}</td>
+                <td><span class="q-badge ${r.status === ASISTENCIA_STATUS.ABIERTA ? 'q-badge-open' : 'q-badge-ok'}">${escapeHtml((r.status || '').replace(/_/g, ' '))}</span></td>
+            </tr>
+        `
+        )
+        .join('');
+}
+
+async function loadDashboardData() {
+    try {
+        const [collabs, asistencias] = await Promise.all([
+            CollaboratorService.getCollaborators({ limit: 200 }),
+            AsistenciaService.getAllAsistencias({ limit: 200 }),
+        ]);
+        collaboratorsList = Array.isArray(collabs) ? collabs : [];
+        asistenciasList = Array.isArray(asistencias) ? asistencias : [];
+
+        renderStats();
+        renderCollaboratorsTable();
+        renderRecentAsistencias();
+    } catch (err) {
+        console.error('❌ Error cargando dashboard:', err);
+    }
+}
+
+function bindEvents() {
+    const nav = (path) => (typeof window.navigateTo === 'function' ? window.navigateTo(path) : (window.location.href = path));
+
+    document.getElementById('adminActionAsistencias')?.addEventListener('click', () => nav('/asistencias'));
+    document.getElementById('adminActionCrearColaborador')?.addEventListener('click', () => nav('/crearColaborador'));
+    document.getElementById('btnNewCollaboratorTop')?.addEventListener('click', () => nav('/crearColaborador'));
+    document.getElementById('adminActionCrearAdmin')?.addEventListener('click', () => nav('/crearAdmin'));
+    document.getElementById('adminVerTodasAsistencias')?.addEventListener('click', () => nav('/asistencias'));
+    document.getElementById('adminActionDashboard')?.addEventListener('click', async () => {
+        AsistenciaService.invalidateCache();
+        await loadDashboardData();
+        showToast('Panel actualizado');
+    });
+    document.getElementById('collabSearchInput')?.addEventListener('input', renderCollaboratorsTable);
+}
+
+export async function homeAdminController() {
+    loadUserData();
+    bindEvents();
+    await loadDashboardData();
 }

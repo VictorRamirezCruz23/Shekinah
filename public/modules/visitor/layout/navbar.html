@@ -1,164 +1,167 @@
 <!-- ============================================
-     SHEKINAH NAVBAR - Con autenticación dinámica
+     SHEKINAH NAVBAR - Minimalista, Dorado & Responsive
      ============================================ -->
 
-<nav id="shekinahNavbar" class="shekinah-header">
+<nav id="shekinahNavbar" class="shekinah-header" aria-label="Navegación principal">
   <div class="shekinah-header-container">
-    
-    <!-- Lado izquierdo: Logo -->
+
+    <!-- Logo + Marca -->
     <div class="shekinah-header-left">
-      <div class="shekinah-logo-container">
-        <img 
-          src="/assets/img/logoShekinah.svg" 
-          alt="SHEKINAH Logistics" 
+      <a href="/" data-link class="shekinah-logo-container" aria-label="SHEKINAH Logistics - Inicio">
+        <img
+          src="/assets/img/logoShekinah.svg"
+          alt="SHEKINAH Logistics"
           class="shekinah-logo"
           id="shekinahBrandLogo"
-          style="height: 56px; width: auto;"
+          width="132"
+          height="44"
+          fetchpriority="high"
         />
-      </div>
+        <span class="shekinah-brand-wordmark">
+          <strong>SHEKINAH</strong>
+          <small>LOGISTICS</small>
+        </span>
+      </a>
     </div>
 
-    <!-- Menú Hamburguesa (visible en móvil) -->
-    <span class="material-symbols-outlined shekinah-menu-icon" id="shekinahMenuToggle">
-      menu
-    </span>
-
     <!-- Navegación Central (escritorio) -->
-    <nav class="shekinah-main-nav" id="shekinahNavMenu">
-      <!-- ⭐ ENLACES DEL HOME - Se ocultan cuando el usuario está autenticado -->
-      <button class="shekinah-nav-link shekinah-home-link" data-nav="0">
-        <span class="material-symbols-outlined nav-icon">home</span>
-       Inicio
-      </button>
-      <button class="shekinah-nav-link shekinah-home-link" data-nav="1">
-        <span class="material-symbols-outlined nav-icon">build</span>
-       Servicios
-      </button>
-      <button class="shekinah-nav-link shekinah-home-link" data-nav="2">
-        <span class="material-symbols-outlined nav-icon">public</span>
-        Cobertura
-      </button>
-      <button class="shekinah-nav-link shekinah-home-link" data-nav="3">
-        <span class="material-symbols-outlined nav-icon">rate_review</span>
-       Testimonios
-      </button>
-      <button class="shekinah-nav-link shekinah-home-link" data-nav="4">
-        <span class="material-symbols-outlined nav-icon">mail</span>
-   Contacto
-      </button>
+    <div class="shekinah-main-nav" id="shekinahNavMenu">
+      <button type="button" class="shekinah-nav-link shekinah-home-link active" data-nav="0">Inicio</button>
+      <button type="button" class="shekinah-nav-link shekinah-home-link" data-nav="1">Servicios</button>
+      <button type="button" class="shekinah-nav-link shekinah-home-link" data-nav="2">Nosotros</button>
+      <button type="button" class="shekinah-nav-link shekinah-home-link" data-nav="3">Proceso Aéreo</button>
+      <button type="button" class="shekinah-nav-link shekinah-home-link" data-nav="4">Contacto</button>
 
-      <!-- ⭐ ENLACES DE ADMIN - Solo visibles para admin -->
-      <a href="/dashboard" class="shekinah-nav-link shekinah-admin-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">dashboard</span>
+      <!-- Enlaces de Admin -->
+      <a href="/dashboard" data-link class="shekinah-nav-link shekinah-admin-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">dashboard</span>
         Dashboard
       </a>
-      <a href="/crearColaborador" class="shekinah-nav-link shekinah-admin-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">person_add</span>
-        Crear Colaborador
+      <a href="/colaboradores" data-link class="shekinah-nav-link shekinah-admin-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">groups</span>
+        Colaboradores
       </a>
-      <a href="/asistencias" class="shekinah-nav-link shekinah-admin-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">event_note</span>
+      <a href="/asistencias" data-link class="shekinah-nav-link shekinah-admin-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">event_note</span>
         Asistencias
       </a>
 
-      <!-- ⭐ ENLACES DE COLLABORATOR - Solo visibles para collaborator -->
-      <a href="/asistencia" class="shekinah-nav-link shekinah-collaborator-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">check_circle</span>
+      <!-- Enlaces de Colaborador -->
+      <a href="/asistencia" data-link class="shekinah-nav-link shekinah-collaborator-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">check_circle</span>
         Mi Asistencia
       </a>
 
-      <!-- ⭐ BOTONES DE AUTENTICACIÓN - OCULTOS (ya no se usan) -->
-      <div id="shekinahAuthActions" style="display: none;">
-        <!-- Los botones de login/register ya no se muestran -->
-      </div>
+      <div id="shekinahAuthActions" style="display: none;"></div>
 
-      <!-- Saludo de usuario (visible cuando está logueado) -->
-      <span class="shekinah-user-greeting" style="display: none; color: #7AC6E6; font-family: 'Work Sans', sans-serif; font-size: 14px; font-weight: 500;">
-        <span class="material-symbols-outlined" style="font-size: 18px; margin-right: 6px;">account_circle</span>
+      <span class="shekinah-user-greeting" style="display: none;">
+        <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
         Usuario
       </span>
 
-      <!-- Botón Cerrar Sesión (visible cuando está logueado) -->
-      <button class="shekinah-nav-link shekinah-logout-btn" style="display: none; color: #ff6b6b;">
-        <span class="material-symbols-outlined nav-icon">logout</span>
-        Cerrar Sesión
+      <button type="button" class="shekinah-nav-link shekinah-logout-btn" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">logout</span>
+        Salir
       </button>
-    </nav>
+    </div>
 
-    <!-- Lado derecho: Avatar -->
+    <!-- Lado derecho: CTA Dorado + Acceso Portal + Menú Móvil -->
     <div class="shekinah-header-right">
-      <div class="shekinah-avatar" id="shekinahUserAvatar" style="cursor: pointer;">
-        <!-- Ícono por defecto (mulequito) -->
-        <span class="material-symbols-outlined shekinah-avatar-icon" style="color: white; font-size: 24px;">
-          person
-        </span>
-        <!-- Imagen de perfil (oculta por defecto) -->
-        <img class="shekinah-avatar-img" style="display: none; width: 100%; height: 100%; border-radius: 50%; object-fit: cover;" />
-      </div>
+      <a
+        href="https://wa.me/525563532420?text=Hola%2C%20me%20gustar%C3%ADa%20solicitar%20una%20cotizaci%C3%B3n%20en%20SHEKINAH%20Logistics."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="shekinah-nav-cta"
+      >
+        <span>Cotizar</span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+      </a>
+
+      <button
+        type="button"
+        class="shekinah-avatar"
+        id="shekinahUserAvatar"
+        aria-label="Acceso al portal interno"
+        title="Acceso al portal interno"
+      >
+        <span class="material-symbols-outlined shekinah-avatar-icon" aria-hidden="true">person</span>
+        <img class="shekinah-avatar-img" alt="Avatar de usuario" style="display: none;" />
+      </button>
+
+      <button
+        type="button"
+        class="material-symbols-outlined shekinah-menu-icon"
+        id="shekinahMenuToggle"
+        aria-label="Abrir menú de navegación"
+        aria-expanded="false"
+      >
+        menu
+      </button>
     </div>
   </div>
 
-  <!-- Menú Móvil -->
+  <!-- Menú Móvil (Drawer glassmorphism con acento dorado) -->
   <div class="shekinah-mobile-menu" id="shekinahMobileMenu">
-    <nav class="shekinah-mobile-nav">
-      <!-- ⭐ ENLACES DEL HOME - Móvil (se ocultan cuando está autenticado) -->
-      <button class="shekinah-nav-link shekinah-mobile-home-link" data-nav="0">
-        <span class="material-symbols-outlined nav-icon">home</span>
-         Inicio
+    <div class="shekinah-mobile-header">
+      <span class="shekinah-mobile-eyebrow">Navegación</span>
+    </div>
+
+    <div class="shekinah-mobile-nav">
+      <button type="button" class="shekinah-nav-link shekinah-mobile-home-link" data-nav="0">
+        <span class="mobile-num">01</span> Inicio
       </button>
-      <button class="shekinah-nav-link shekinah-mobile-home-link" data-nav="1">
-        <span class="material-symbols-outlined nav-icon">build</span>
-        Servicios
+      <button type="button" class="shekinah-nav-link shekinah-mobile-home-link" data-nav="1">
+        <span class="mobile-num">02</span> Servicios Aduanales
       </button>
-      <button class="shekinah-nav-link shekinah-mobile-home-link" data-nav="2">
-        <span class="material-symbols-outlined nav-icon">public</span>
-         Cobertura
+      <button type="button" class="shekinah-nav-link shekinah-mobile-home-link" data-nav="2">
+        <span class="mobile-num">03</span> Nosotros
       </button>
-      <button class="shekinah-nav-link shekinah-mobile-home-link" data-nav="3">
-        <span class="material-symbols-outlined nav-icon">rate_review</span>
-       Testimonios
+      <button type="button" class="shekinah-nav-link shekinah-mobile-home-link" data-nav="3">
+        <span class="mobile-num">04</span> Proceso Aéreo
       </button>
-      <button class="shekinah-nav-link shekinah-mobile-home-link" data-nav="4">
-        <span class="material-symbols-outlined nav-icon">mail</span>
-        Contacto
+      <button type="button" class="shekinah-nav-link shekinah-mobile-home-link" data-nav="4">
+        <span class="mobile-num">05</span> Contacto
       </button>
 
-      <!-- ⭐ ENLACES DE ADMIN - Móvil -->
-      <a href="/dashboard" class="shekinah-nav-link shekinah-mobile-admin-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">dashboard</span>
+      <a href="/dashboard" data-link class="shekinah-nav-link shekinah-mobile-admin-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">dashboard</span>
         Dashboard
       </a>
-      <a href="/crearColaborador" class="shekinah-nav-link shekinah-mobile-admin-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">person_add</span>
-        Crear Colaborador
+      <a href="/colaboradores" data-link class="shekinah-nav-link shekinah-mobile-admin-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">groups</span>
+        Colaboradores
       </a>
-      <a href="/asistencias" class="shekinah-nav-link shekinah-mobile-admin-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">event_note</span>
+      <a href="/asistencias" data-link class="shekinah-nav-link shekinah-mobile-admin-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">event_note</span>
         Asistencias
       </a>
 
-      <!-- ⭐ ENLACES DE COLLABORATOR - Móvil -->
-      <a href="/asistencia" class="shekinah-nav-link shekinah-mobile-collaborator-link" style="display: none;">
-        <span class="material-symbols-outlined nav-icon">check_circle</span>
+      <a href="/asistencia" data-link class="shekinah-nav-link shekinah-mobile-collaborator-link" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">check_circle</span>
         Mi Asistencia
       </a>
 
-      <!-- ⭐ BOTONES DE AUTENTICACIÓN - OCULTOS -->
-      <div id="shekinahMobileAuthActions" style="display: none;">
-        <!-- Los botones de login/register ya no se muestran -->
-      </div>
+      <div id="shekinahMobileAuthActions" style="display: none;"></div>
 
-      <!-- Saludo de usuario móvil -->
-      <span class="shekinah-mobile-user-greeting" style="display: none; color: #7AC6E6; font-family: 'Work Sans', sans-serif; font-size: 16px; font-weight: 500; padding: 8px 0;">
-        <span class="material-symbols-outlined" style="font-size: 20px; margin-right: 8px;">account_circle</span>
+      <span class="shekinah-mobile-user-greeting" style="display: none;">
+        <span class="material-symbols-outlined" aria-hidden="true">account_circle</span>
         Usuario
       </span>
 
-      <!-- Botón Cerrar Sesión móvil -->
-      <button class="shekinah-nav-link shekinah-mobile-logout-btn" style="display: none; color: #ff6b6b;">
-        <span class="material-symbols-outlined nav-icon">logout</span>
+      <button type="button" class="shekinah-nav-link shekinah-mobile-logout-btn" style="display: none;">
+        <span class="material-symbols-outlined nav-icon" aria-hidden="true">logout</span>
         Cerrar Sesión
       </button>
-    </nav>
+
+      <a
+        href="https://wa.me/525563532420?text=Hola%2C%20me%20gustar%C3%ADa%20solicitar%20una%20cotizaci%C3%B3n%20en%20SHEKINAH%20Logistics."
+        target="_blank"
+        rel="noopener noreferrer"
+        class="shekinah-mobile-cta"
+      >
+        <span>Solicitar Cotización</span>
+        <span class="material-symbols-outlined" aria-hidden="true">arrow_outward</span>
+      </a>
+    </div>
   </div>
 </nav>

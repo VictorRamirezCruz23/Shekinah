@@ -1,0 +1,105 @@
+<!-- ========================================================
+     FILE: modules/admin/collaborators/collaborators.html
+     SHEKINAH - Lista y Gestión de Colaboradores
+     ======================================================== -->
+
+<div class="admin-asistencias-page">
+    <div class="admin-asistencias-wrapper">
+        <!-- Header -->
+        <div class="admin-asistencias-header">
+            <div>
+                <h1 class="admin-asistencias-title">
+                    <span class="material-symbols-outlined title-icon">groups</span>
+                    Colaboradores
+                </h1>
+                <p class="admin-asistencias-subtitle">Administra el directorio de personal, accesos y estado de cuentas</p>
+            </div>
+            <div class="admin-asistencias-header-actions" style="display:flex;gap:10px;flex-wrap:wrap;">
+                <button type="button" class="admin-asistencias-refresh-btn" id="btnRefreshCollabs">
+                    <span class="material-symbols-outlined">refresh</span>
+                    Actualizar
+                </button>
+                <button type="button" class="asist-primary-btn" id="btnGoCreateCollab">
+                    <span class="material-symbols-outlined">person_add</span>
+                    Crear Colaborador
+                </button>
+            </div>
+        </div>
+
+        <!-- KPIs -->
+        <div class="admin-asistencias-stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));">
+            <div class="admin-asistencias-stat-card">
+                <div class="admin-asistencias-stat-icon">
+                    <span class="material-symbols-outlined">groups</span>
+                </div>
+                <div class="admin-asistencias-stat-info">
+                    <h3>Total Colaboradores</h3>
+                    <p class="admin-asistencias-stat-number" id="collabStatTotal">0</p>
+                </div>
+            </div>
+            <div class="admin-asistencias-stat-card">
+                <div class="admin-asistencias-stat-icon" style="background: rgba(46, 213, 115, 0.14); color: #4ADE80;">
+                    <span class="material-symbols-outlined">person_check</span>
+                </div>
+                <div class="admin-asistencias-stat-info">
+                    <h3>Activos</h3>
+                    <p class="admin-asistencias-stat-number" id="collabStatActive">0</p>
+                </div>
+            </div>
+            <div class="admin-asistencias-stat-card">
+                <div class="admin-asistencias-stat-icon" style="background: rgba(248, 113, 113, 0.14); color: #F87171;">
+                    <span class="material-symbols-outlined">person_off</span>
+                </div>
+                <div class="admin-asistencias-stat-info">
+                    <h3>Inactivos</h3>
+                    <p class="admin-asistencias-stat-number" id="collabStatInactive">0</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Filtros -->
+        <div class="admin-asistencias-filters">
+            <div class="admin-asistencias-filter-group">
+                <label for="collabFilterStatus">Estado:</label>
+                <select id="collabFilterStatus" class="admin-asistencias-filter-select">
+                    <option value="all">Todos</option>
+                    <option value="active">Activos</option>
+                    <option value="inactive">Inactivos</option>
+                </select>
+            </div>
+            <div class="admin-asistencias-filter-group" style="flex:1;min-width:220px;">
+                <label for="collabFilterSearch">Buscar:</label>
+                <input type="text" id="collabFilterSearch" class="admin-asistencias-filter-input" placeholder="Nombre, apellido o correo...">
+            </div>
+        </div>
+
+        <!-- Tabla de Colaboradores -->
+        <div class="admin-asistencias-table-card shekinah-glass-card">
+            <div class="admin-asistencias-table-header">
+                <h3>
+                    <span class="material-symbols-outlined">badge</span>
+                    Directorio de Colaboradores
+                </h3>
+                <span class="admin-asistencias-table-count" id="collabTableCount">0 colaboradores</span>
+            </div>
+            <div class="admin-asistencias-table-wrapper">
+                <table class="admin-asistencias-table">
+                    <thead>
+                        <tr>
+                            <th>Colaborador</th>
+                            <th>Correo</th>
+                            <th>Estado</th>
+                            <th>Fecha de alta</th>
+                            <th>Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody id="collabListBody">
+                        <tr>
+                            <td colspan="5" style="text-align:center;padding:32px;color:#94A3B8;">Cargando colaboradores...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>

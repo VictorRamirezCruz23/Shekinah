@@ -3,19 +3,19 @@
    Solo se encarga de comunicarse con la base de datos
    ======================================== */
 
-import { db, auth } from '../../config/firebaseConfig.js';
+import { db, auth, getSecondaryAuth } from '../config/firebaseConfig.js';
 import { 
     collection, doc, getDoc, getDocs, setDoc, updateDoc, deleteDoc,
     query, where, orderBy, limit, 
     addDoc, getCountFromServer, runTransaction
-} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-firestore.js';
+} from 'firebase/firestore';
 import { 
     createUserWithEmailAndPassword, signInWithEmailAndPassword,
     signInWithPopup, GoogleAuthProvider, signOut,
     sendPasswordResetEmail, sendEmailVerification,
     updateProfile, updatePassword, reauthenticateWithCredential,
     EmailAuthProvider
-} from 'https://www.gstatic.com/firebasejs/11.0.1/firebase-auth.js';
+} from 'firebase/auth';
 import { Collaborator } from '../classes/collaboratorModel.js';
 
 const COLLABORATORS_COLLECTION = 'collaborators';
@@ -251,45 +251,53 @@ export const CollaboratorRepository = {
 
 async registerWithEmail(email, password, collaboratorData) {
     console.log('📝 registerWithEmail - Datos recibidos:', collaboratorData); // Debug
-    
-    // Create auth user
-    const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-    const firebaseUser = userCredential.user;
+    const secondaryAuth = getSecondaryAuth();
 
-    // Update profile
-    const fullName = `${collaboratorData.firstName || ''} ${collaboratorData.lastName || ''}`.trim();
-    await updateProfile(firebaseUser, { 
-        displayName: fullName || email,
-        photoURL: collaboratorData.photoURL || null
-    });
+    try {
+        // Create auth user en instancia secundaria (preserva la sesión del admin actual)
+        const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+        const firebaseUser = userCredential.user;
 
-    // Send verification email
-    await sendEmailVerification(firebaseUser);
+        // Update profile (Firebase Auth solo acepta URLs cortas; las fotos Base64 se guardan en Firestore)
+        const fullName = `${collaboratorData.firstName || ''} ${collaboratorData.lastName || ''}`.trim();
+        const rawPhoto = collaboratorData.photoURL || '';
+        const authPhotoURL = rawPhoto && !rawPhoto.startsWith('data:') && rawPhoto.length < 500 ? rawPhoto : null;
 
-    // Save to Firestore
-    const collaboratorToSave = {
-        id: firebaseUser.uid,
-        firstName: collaboratorData.firstName || '',
-        lastName: collaboratorData.lastName || '',
-        email: firebaseUser.email,
-        photoURL: collaboratorData.photoURL || '',
-        role: collaboratorData.role || 'collaborator', // ✅ Asegurar que sea 'collaborator'
-        isActive: true,
-        emailVerified: false,
-        provider: 'email',
-        createdAt: new Date().toISOString(),
-        lastLogin: null,
-        updatedAt: null
-    };
+        await updateProfile(firebaseUser, {
+            displayName: fullName || email,
+            photoURL: authPhotoURL,
+        });
 
-    console.log('💾 Guardando en Firestore:', collaboratorToSave); // Debug
+        // Send verification email
+        await sendEmailVerification(firebaseUser);
 
-    await this.save(collaboratorToSave);
+        // Save to Firestore (autenticado como el admin actual en la instancia principal)
+        const collaboratorToSave = {
+            id: firebaseUser.uid,
+            firstName: collaboratorData.firstName || '',
+            lastName: collaboratorData.lastName || '',
+            email: firebaseUser.email,
+            photoURL: collaboratorData.photoURL || '',
+            role: collaboratorData.role || 'collaborator', // ✅ Asegurar que sea 'collaborator'
+            isActive: true,
+            emailVerified: false,
+            provider: 'email',
+            createdAt: new Date().toISOString(),
+            lastLogin: null,
+            updatedAt: null
+        };
 
-    return { 
-        user: firebaseUser, 
-        collaboratorData: collaboratorToSave 
-    };
+        console.log('💾 Guardando en Firestore:', collaboratorToSave); // Debug
+
+        await this.save(collaboratorToSave);
+
+        return { 
+            user: firebaseUser, 
+            collaboratorData: collaboratorToSave 
+        };
+    } finally {
+        await signOut(secondaryAuth).catch(() => {});
+    }
 },
 
     /**

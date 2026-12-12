@@ -1,41 +1,41 @@
 {
-  "name": "SHEKINAH",
+  "name": "SHEKINAH Logistics",
   "short_name": "SHEKINAH",
-  "description": "CONECTIVIDAD GLOBAL",
+  "description": "Agencia aduanal y logística de comercio exterior 100% mexicana. Importación, exportación, IMMEX y VUCEM.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#0a1a2e",
-  "background_color": "#060f1a",
+  "theme_color": "#040B14",
+  "background_color": "#040B14",
   "icons": [
     {
-      "src": "/assets/icons/logoShekinah.png",
+      "src": "/assets/icons/logoApp-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/icons/logoShekinah.png",
+      "src": "/assets/icons/logoApp-192.png",
       "sizes": "192x192",
-       "type": "image/png",
+      "type": "image/png",
       "purpose": "maskable"
     },
     {
-      "src": "/assets/icons/logoShekinah.png",
+      "src": "/assets/icons/logoApp-512.png",
       "sizes": "512x512",
-       "type": "image/png",
+      "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/assets/icons/logoShekinah.png",
+      "src": "/assets/icons/logoApp-512.png",
       "sizes": "512x512",
-       "type": "image/png",
+      "type": "image/png",
       "purpose": "maskable"
     }
   ],
-  "categories": ["fitness", "health", "lifestyle"],
-  "lang": "es",
+  "categories": ["business", "logistics"],
+  "lang": "es-MX",
   "dir": "ltr",
   "prefer_related_applications": false
 }
